@@ -32,4 +32,12 @@ El 30 de noviembre se revisó la versión final con un navegador y tres clientes
 
 Pasaron las 176 pruebas del portal, incluida la compatibilidad de Arena y 14 casos de deducción: privacidad de roles, colisiones, tareas reales y fingidas, fantasmas, sabotajes, reuniones, votos, mensajes, límites de salas, reconexión, abandono, cambio de organizador y revancha con rechazo de entradas de la ronda anterior. Compilación y lint de los archivos modificados aprobados.
 
-Queda pendiente el piloto humano en teléfonos físicos y redes distintas. La vista previa del cliente no habilita por sí sola el servidor público: publicar exige actualizar tanto Render como Firebase Hosting. La corrección de resultados del PR #21 permanece separada de esta entrega.
+## Publicación · 30 de noviembre de 2026
+
+Con autorización «publicalo por favor», se fusionó el [PR #22](https://github.com/Lacer13/geovictoria-intranet/pull/22) en `main` (commit `795a7bd882c37072d64c52001042416d84261000`). Render desplegó ese commit en el servicio Free existente, con rama `main` y despliegues automáticos desactivados. [Despliegue activo](https://dashboard.render.com/web/srv-dc05vvuc6qcc73b7l8jg/deploys/dep-dc6p6v7f3r2c73apm270).
+
+Se promovió la versión inmutable de Hosting `92d2c19dc1fa05a9` al [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion). Los 65 recursos del cliente coinciden por SHA-256 con la vista previa probada. `/health` anuncia Arena y Deducción y permite el origen principal. Las reglas de Firestore permanecen iguales. GitHub Actions aprobó 176 pruebas del portal y 53 de permisos.
+
+Comprobación pública con un navegador y tres clientes WebSocket: creación de sala, cuatro participantes listos, inicio, rol privado, movimiento por Internet, tarea de energía y progreso 1/9, recuperación tras recargar con la misma tarea completada, cierre sin ganador al expirar una desconexión y vuelta al mismo código de sala. Consola sin errores; sala de prueba cerrada. Captura `design/deduction/produccion-cuatro.jpg`. El registro técnico y la versión anterior de Hosting están en `docs/releases/deduccion-production-2026-11-30.json`.
+
+Queda pendiente el piloto humano en teléfonos físicos y redes distintas. La corrección de resultados del PR #21 permanece separada de esta entrega.

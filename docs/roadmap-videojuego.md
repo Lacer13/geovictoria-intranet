@@ -198,4 +198,4 @@ Cada entrega futura tendrá su cambio revisable en GitHub, comprobaciones corres
 
 ### Modalidad de deducción · 30 de noviembre de 2026
 
-Por elección del usuario se implementó [Sabotaje en el taller](sabotaje-en-el-taller.md), para 4–8 personas en línea con los guardianes existentes: sala privada, tareas, infiltrado, sabotaje, reuniones, mensajes y votación confirmada. La simulación y las pruebas locales están completas; faltan publicación del cliente y servidor y piloto humano en redes distintas. Esta entrega no declara terminadas las etapas de equipos o 5 contra 5 de este roadmap.
+Por elección del usuario se implementó [Sabotaje en el taller](sabotaje-en-el-taller.md), para 4–8 personas en línea con los guardianes existentes: sala privada, tareas, infiltrado, sabotaje, reuniones, mensajes y votación confirmada. Cliente y servidor publicados el 30 de noviembre con el PR #22; verificados cuatro clientes en producción, una tarea y recuperación tras recarga. Falta el piloto humano en teléfonos físicos y redes distintas. Esta entrega no declara terminadas las etapas de equipos o 5 contra 5 de este roadmap.
