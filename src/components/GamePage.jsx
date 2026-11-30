@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Brain, Crosshair, Gamepad2, Trophy, Users } from "lucide-react";
 import ActiveBreak from "./ActiveBreak";
@@ -8,6 +8,7 @@ import ScoreBoard from "../game/ScoreBoard.jsx";
 import { gameViewFromHash } from "../game/gameNavigation.js";
 import "../game/gameHub.css";
 import "../game/sessionLayout.css";
+const DeductionGame = lazy(() => import("../game/deduction/DeductionGame.jsx"));
 
 const games = [
   { id:"aventura", title:"Operación Estrella", tag:"Aventura · 3 niveles", time:"2–4 min por nivel", text:"Rescata regalos, repara el taller y acompaña al núcleo. Cada jefe tiene su estrategia.", image:"/scenery/bosque-preview.webp", action:"Elegir nivel" },
@@ -15,6 +16,7 @@ const games = [
   { id:"memoria", title:"Memoria de guardianes", tag:"Memoria", time:"Sin límite de tiempo", text:"Descubre las seis parejas con menos intentos.", icon:Brain, action:"Jugar memoria" },
   { id:"reflejos", title:"Faro de reflejos", tag:"Reflejos", time:"30 segundos", text:"Toca el faro encendido y encadena aciertos.", icon:Crosshair, action:"Jugar reflejos" },
   { id:"arena", title:"Arena · 1 contra 1", tag:"Con otra persona", time:"Sala privada", text:"Invita con un código y compitan desde sus dispositivos.", icon:Users, action:"Crear o unirme" },
+  { id:"deduccion", title:"Sabotaje en el taller", tag:"Deducción en equipo", time:"4–8 personas · En línea", text:"Un infiltrado se esconde entre los guardianes. Completen tareas, reparen sabotajes y compartan sus pistas.", icon:Users, action:"Reunir al equipo" },
 ];
 export default function GamePage() {
   const route = useLocation();
@@ -34,7 +36,7 @@ export default function GamePage() {
       </section> : <>
         <a href="#juegos" className="game-hub-return"><ArrowLeft size={16}/> Elegir otro juego</a>
         {view==="clasificaciones" ? <section className="game-hub-rankings"><span className="arcade-eyebrow">Cada partida cuenta</span><h1>Así juega el equipo</h1><p>Elige el juego o nivel. Cada tabla tiene sus propios puntos y sus mejores partidas.</p><ScoreBoard selectable/><p className="game-hub-arena-note">Arena 1 contra 1 muestra el marcador y el ganador en cada sala; todavía no tiene una clasificación histórica.</p></section>
-        : view==="arena" ? <ArenaOnline/> : mini ? <MiniGames key={view} initialSelected={view==="memoria"?"memory":view==="reflejos"?"aim":null}/> : <ActiveBreak key={view} initialAdventure={view!=="arcade"}/>}
+        : view==="deduccion" ? <Suspense fallback={<p role="status">Abriendo el taller…</p>}><DeductionGame/></Suspense> : view==="arena" ? <ArenaOnline/> : mini ? <MiniGames key={view} initialSelected={view==="memoria"?"memory":view==="reflejos"?"aim":null}/> : <ActiveBreak key={view} initialAdventure={view!=="arcade"}/>}
       </>}
     </div></div>
   </div>;

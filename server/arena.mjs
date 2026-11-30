@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { createArena, stepArena, finishArena, freshArenaInput, validArenaInput } from "../src/game/arenaSimulation.js";
+import { attachDeductionServer } from "./deduction.mjs";
 
 export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now } = {}) {
   const rooms = new Map(), clients = new Set();
@@ -11,11 +12,12 @@ export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now
     /^https:\/\/geovictoria-intranet-peru--[a-z0-9-]+\.web\.app$/.test(origin || "") ||
     process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || "");
   const server = http.createServer((req, res) => {
-    res.writeHead(req.url === "/health" ? 200 : 404, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-    res.end(JSON.stringify(req.url === "/health" ? { ok: true, version: 1 } : { error: "Not found" }));
+    res.writeHead(req.url === "/health" ? 200 : 404, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin", ...(allowed(req.headers.origin) ? { "Access-Control-Allow-Origin": req.headers.origin } : {}) });
+    res.end(JSON.stringify(req.url === "/health" ? { ok: true, version: 1, modes: ["arena", "deduction"] } : { error: "Not found" }));
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   server.on("upgrade", (req, socket, head) => {
+    if (req.url === "/deduccion") return;
     if (req.url !== "/arena" || !allowed(req.headers.origin) || clients.size >= 128) {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n"); return;
     }
@@ -91,6 +93,7 @@ export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now
       if (p?.ws === ws) { p.ws = null; p.ready = false; p.input = freshArenaInput(); p.disconnectedAt = now(); broadcast(ws.room); }
     });
   });
+  const deduction = attachDeductionServer({ server, allowed, now });
   let frame = 0, previous = now(), accumulator = 0;
   const timer = setInterval(() => {
     const time = now(); accumulator += Math.min(250, time - previous); previous = time;
@@ -120,7 +123,7 @@ export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now
     }
   }, 1000 / 60);
   const heartbeat = setInterval(() => { for (const ws of clients) { if (!ws.alive) ws.terminate(); else { ws.alive = false; ws.ping(); } } }, 20000);
-  return { server, rooms, close: async () => { clearInterval(timer); clearInterval(heartbeat); for (const ws of clients) ws.terminate(); await new Promise(resolve => wss.close(resolve)); if (server.listening) await new Promise(resolve => server.close(resolve)); } };
+  return { server, rooms, deductionRooms: deduction.rooms, close: async () => { clearInterval(timer); clearInterval(heartbeat); await deduction.close(); for (const ws of clients) ws.terminate(); await new Promise(resolve => wss.close(resolve)); if (server.listening) await new Promise(resolve => server.close(resolve)); } };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { server } = createArenaServer({ origins: (process.env.ARENA_ALLOWED_ORIGINS || "").split(",").filter(Boolean) });

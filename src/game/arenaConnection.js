@@ -8,7 +8,7 @@ export function arenaEndpoint() {
   return null;
 }
 
-export function connectArena({ url, onMessage, onStatus, credential = null }) {
+export function connectArena({ url, onMessage, onStatus, credential = null, inputHz = 30, reconnectMs = 14000 }) {
   let socket, closed = false, attempt = 0, reconnectTimer, sendTimer, pingTimer, pending = null;
   let seq = 0, round = null, credentials = credential, reconnectAt = null, joined = false;
   const open = () => {
@@ -36,7 +36,7 @@ export function connectArena({ url, onMessage, onStatus, credential = null }) {
     socket.onclose = () => {
       if (closed) return;
       reconnectAt ??= Date.now();
-      const canRetry = credentials ? Date.now() - reconnectAt < 14000 : pending && Date.now() - reconnectAt < 75000;
+      const canRetry = credentials ? Date.now() - reconnectAt < reconnectMs : pending && Date.now() - reconnectAt < 75000;
       if (canRetry) { onStatus(credentials ? "reconnecting" : "connecting"); attempt++; reconnectTimer = setTimeout(open, credentials ? 1000 : 4000); }
       else onStatus("offline");
     };
@@ -49,7 +49,7 @@ export function connectArena({ url, onMessage, onStatus, credential = null }) {
     startInputs(getInput) { clearInterval(sendTimer); sendTimer = setInterval(() => {
       if (!round || socket?.readyState !== WebSocket.OPEN) return;
       const input = getInput(); send({ t: "input", round, seq: seq++, input });
-    }, 1000 / 30); },
+    }, 1000 / inputHz); },
     close() { closed = true; clearTimeout(reconnectTimer); clearInterval(sendTimer); clearInterval(pingTimer); credentials = null; socket?.close(1000); },
   };
 }
