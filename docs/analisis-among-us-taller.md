@@ -29,7 +29,7 @@ La guía de Innersloth destaca explorar en Freeplay, observar recorridos y contr
 | Práctica | Explorar sin sala, elegir mapa y ensayar tareas sin presión. | Tres escenarios, iluminación opcional, traslado a la tarea elegida, pausa y reinicio. |
 | Accesibilidad | Símbolos además de color; controles grandes y alternativas al arrastre. | Circuitos por símbolos, reguladores con botones o deslizador y controles con teclado. |
 | Ambiente | Movimiento, sonidos y objetos relacionados con cada sala. | Volumen y luces en SVG; arte más elaborado, sonidos y animaciones adicionales pendientes. |
-| Red | Validar movimiento, visión y progreso en el servidor. | Versión 2 preparada y probada localmente; publicación de Render pendiente. |
+| Red | Validar movimiento, visión y progreso en el servidor. | Versión 2 publicada en Render; sala pública de cuatro conexiones comprobada en Aurora. |
 
 La [documentación de accesibilidad de Innersloth](https://innersloth.zendesk.com/hc/en-us/articles/8531332682004-What-accessibility-options-are-available-in-Among-Us) incluye símbolos en circuitos, ajustes de visión y controles que evitan pulsaciones rápidas o sostenidas. Por ello, nuestras misiones se pueden completar con pulsaciones separadas, teclado y controles alternativos al deslizador. No se exige precisión por tiempo en esta entrega.
 

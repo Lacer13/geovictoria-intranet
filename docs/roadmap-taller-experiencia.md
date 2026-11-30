@@ -79,7 +79,7 @@ Cada entrega conservará su implementación, pruebas, capturas y estado en GitHu
 
 Las pruebas de reglas cubrirán tareas, límites, colisiones y compatibilidad entre práctica y partidas. Las pruebas en navegador recorrerán entrada, pausa, reinicio, salida y las acciones nuevas. El piloto humano medirá si se entiende el siguiente paso, si alguna zona confunde y si la cámara o los controles dificultan jugar. Se registrará el dispositivo antes de atribuir mejoras de rendimiento.
 
-La publicación usará la versión de vista previa que se haya revisado. Esta ampliación exige actualizar Render y Hosting juntos: el cliente comprueba la versión 2 del taller antes de abrir una sala. Mientras el servidor público conserve la versión anterior, los escenarios nuevos se pueden probar a solas y el cliente explica que las salas están pendientes de activación. La corrección del PR #21 continúa fuera de esta entrega.
+La publicación usa la versión de vista previa revisada. Render y Hosting se actualizaron juntos el 30 de noviembre de 2026: el cliente comprueba la versión 2 del taller antes de abrir una sala. Los tres escenarios están disponibles para práctica y salas en línea. La corrección del PR #21 continúa fuera de esta entrega.
 
 ## Referencias de experiencia
 
@@ -98,3 +98,9 @@ La valoración en un teléfono físico continúa pendiente. La verificación sig
 La ampliación sustituye los pendientes de distribución, visión por paredes y primeras misiones interactivas descritos en la verificación inicial. Pasaron 184 pruebas del portal, con 22 casos de deducción y práctica. Se comprueban rutas transitables a todas las estaciones y paneles de los tres mapas, visión y reportes bloqueados por paredes, pasos inválidos o repetidos, coartadas, cancelación por movimiento y un mapa consistente para cuatro conexiones reales.
 
 En navegador local se completaron las seis familias de misiones, se recorrió Boreal, se abrió la vista general de los tres mapas y se probó el traslado de práctica. Se verificaron controles y misiones a 320×568 y el recorrido a 844×390 y 1366×768 sin desbordamiento del documento. Se corrigió el orden de capas de los diálogos en teléfono. Consola sin errores. Capturas `design/deduction/multimap-*.jpg`; la de Aurora corresponde a su recorrido final asimétrico. La prueba humana con redes distintas sigue pendiente.
+
+## Publicación de mapas y misiones · 30 de noviembre de 2026
+
+Con autorización «publicalo por favor», se fusionó el [PR #23](https://github.com/Lacer13/geovictoria-intranet/pull/23) en `main`, commit `2242dac2e9ef11a0088e17bf589b48164b17ba08`. El servicio Render Free existente desplegó ese commit (`dep-dc6vs08m7kps73c4oocg`); `/health` confirma `workshopVersion: 2`. Se promovió la versión inmutable de Hosting `8e96b44d56f64f14` al juego principal. Los 65 recursos de cliente coinciden por SHA-256 con la vista previa probada. GitHub Actions aprobó las 184 pruebas del portal, las 53 de permisos y la compilación. Las reglas de Firestore permanecen iguales.
+
+En producción se creó una sala de Estación Aurora con un navegador y tres clientes WebSocket, se confirmaron los cuatro participantes y se inició la ronda con el mapa elegido y rol privado. Se comprobó la entrada de movimiento y se cerró la ronda mediante su confirmación de salida. También se abrió la práctica pública de Jardín Nébula con visión limitada y seis tareas. Consola sin errores; conexiones de prueba cerradas. Evidencia en `design/deduction/multimap-produccion.jpg` y registro técnico en `docs/releases/taller-mapas-production-2026-11-30.json`. La prueba humana en teléfonos y redes distintas sigue pendiente.
