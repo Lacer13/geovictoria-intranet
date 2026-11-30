@@ -1,0 +1,117 @@
+.deduction { color:#eaf0e5;--deduction-gold:#ead39d;--deduction-line:#6c927354;--deduction-muted:#b9d1c2;max-width:1120px;margin:auto;font-family:var(--font-body); }
+.deduction h1 { font-size:clamp(29px,4vw,44px);line-height:1.15;color:#f3e6c3;margin:12px 0 16px; }
+.deduction h2 { font-size:20px;line-height:1.3;margin:0 0 14px;color:#eee2c2; }
+.deduction p { color:var(--deduction-muted);line-height:1.7; }
+.deduction button,.deduction input,.deduction select { font:inherit; }
+.deduction button { cursor:pointer; }
+.deduction button:disabled { cursor:default;opacity:.45; }
+.deduction :is(button,input,select,summary,a):focus-visible { outline:3px solid #a3dbdf;outline-offset:3px; }
+.deduction-eyebrow { color:var(--deduction-gold);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em; }
+.deduction-intro { max-width:760px;padding:10px 0 26px; }
+.deduction-how { display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:12px;color:#d4e4cd; }
+.deduction-how span { display:flex;gap:7px;align-items:center; }
+.deduction-entry { display:grid;grid-template-columns:1fr 1fr;gap:22px; }
+.deduction-entry>div,.deduction-lobby,.deduction-result { padding:26px;border:1px solid var(--deduction-line);border-radius:20px;background:linear-gradient(145deg,#1d493b,#10342e); }
+.deduction label { display:grid;gap:7px;margin:17px 0 10px;color:#d6e3cb;font-size:13px; }
+.deduction input,.deduction select { width:100%;min-height:46px;min-width:0;border:1px solid #7a9b7e88;border-radius:9px;padding:10px 12px;background:#0c2c25;color:#f4ecd4;font-size:16px; }
+.deduction input::placeholder { color:#a4bfae; }
+.deduction-chosen { display:flex;gap:14px;align-items:center;margin-top:18px; }
+.deduction-chosen img { width:70px;height:80px;object-fit:contain; }
+.deduction-chosen p { font-size:12px; }
+.deduction .deduction-button { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #ead39d;border-radius:10px;padding:11px 18px;background:#ead39d;color:#19382b;font-weight:700;font-size:14px; }
+.deduction .deduction-button.secondary { color:#e6dfbf;background:transparent;border-color:#98ad7c88; }
+.deduction-text-button { display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:transparent;color:#d5dfbd;padding:8px;text-decoration:underline;text-underline-offset:4px; }
+.deduction-rules { margin:24px 0;max-width:900px; }
+.deduction-rules summary { cursor:pointer;padding:14px;border:1px solid var(--deduction-line);border-radius:10px;color:#ead39d; }
+.deduction-rules ol { padding:20px 0 12px 24px;color:#c9dbc9;font-size:14px;line-height:1.8; }
+.deduction-rules li { margin-bottom:9px; }
+.deduction-lobby header { text-align:center; }
+.deduction-code { letter-spacing:.07em;font-variant-numeric:tabular-nums; }
+.deduction-roster { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0; }
+.deduction-roster article { min-width:0;padding:16px 10px;text-align:center;border:1px solid var(--player-color,var(--deduction-line));border-radius:14px;background:#0b30297d; }
+.deduction-roster img { width:75px;height:85px;object-fit:contain; }
+.deduction-roster strong,.deduction-roster span { display:block;overflow-wrap:anywhere; }
+.deduction-roster span { font-size:11px;color:#bbd5c1;margin-top:7px; }
+.deduction-lobby-actions { display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap; }
+.deduction-lobby>p { margin-top:20px;font-size:12px;text-align:center; }
+.deduction-notice { padding:12px 16px;background:#50462c;color:#f1e2b7!important;border:1px solid #bca66e;border-radius:10px;font-size:13px;margin:16px 0; }
+.deduction-notice button { border:1px solid #c3bc87;background:transparent;border-radius:8px;color:inherit;padding:8px 12px;margin:5px; }
+.game-page:has(.deduction-match) { position:fixed;inset:0;height:100dvh;min-height:0; }
+.game-page:has(.deduction-match) .game-page-header,.game-page:has(.deduction-match) .game-hub-return { display:none; }
+.game-page:has(.deduction-match) .game-page-content { min-height:0;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)); }
+.game-page:has(.deduction-match) .game-stage { height:100%;max-width:1400px;min-height:0; }
+.deduction-match { position:relative;display:flex;flex-direction:column;max-width:none;height:100%;min-height:0;background:#102e27;border:1px solid var(--deduction-line);border-radius:16px;overflow:hidden; }
+.deduction-hud { display:flex;align-items:center;gap:16px;padding:10px 16px;background:#183d31;flex-shrink:0; }
+.deduction-hud strong { font-size:14px; }
+.deduction-hud small { display:block;font-size:11px;color:#bcd5bf;margin-top:5px; }
+.deduction-team-progress { display:flex;align-items:center;gap:9px;margin-left:auto;font-size:12px; }
+.deduction-team-progress progress { accent-color:#b2d69c;width:110px;height:9px; }
+.deduction-exit { display:grid;place-items:center;width:44px;height:44px;color:#e8dfc5;background:#244e3d;border:1px solid var(--deduction-line);border-radius:10px;flex:none; }
+.deduction-alert { padding:7px 14px;background:#793d43;color:#fff0d2;font-size:12px;flex-shrink:0; }
+.deduction-play-area { display:grid;grid-template-columns:185px minmax(0,1fr);min-height:0;flex:1; }
+.deduction-tasks { padding:16px 12px;background:#13392e;overflow:auto; }
+.deduction-tasks h2 { font-size:16px;margin:16px 0 10px; }
+.deduction-tasks>button { display:flex;align-items:center;gap:7px;width:100%;border:1px solid var(--deduction-line);color:#dbe5c9;border-radius:9px;padding:10px 8px;background:transparent;margin-bottom:7px;text-align:left;font-size:12px;min-height:44px; }
+.deduction-tasks>button.is-pinned { background:#4b5235;border-color:#e0cc8d; }
+.deduction-tasks button small { display:block;font-size:10px;color:#afc6b1;margin-top:3px; }
+.deduction-tasks>small { font-size:11px;line-height:1.6;display:block;margin-top:14px;color:#afc8b4; }
+.deduction-map-space { position:relative;display:grid;place-items:center;min-width:0;min-height:0;container-type:size; }
+.deduction-map { display:block;width:min(100cqw,calc(100cqh * var(--map-ratio)));height:auto;max-height:100%;aspect-ratio:var(--map-ratio); }
+.deduction-compass { position:absolute;top:9px;left:12px;border:1px solid #d1c18a;border-radius:20px;padding:7px 11px;background:#183b2eee;color:#ead39d;font-size:12px;z-index:1; }
+.deduction-overlay:focus,.deduction h1[tabindex="-1"]:focus { outline:none; }
+.deduction-actor { transition:transform .1s linear; }
+.deduction-actor.is-moving .deduction-portrait { animation:deduction-float .35s ease-in-out infinite alternate; }
+.deduction-actor.is-ghost { opacity:.45; }
+@keyframes deduction-float { to { transform:translateY(-4px); } }
+.deduction-controls { display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#183d31;flex-shrink:0; }
+.deduction-context-actions { display:flex;gap:7px;flex-wrap:wrap;align-items:center; }
+.deduction-context-actions>button:not(.deduction-button) { min-height:44px;border:1px solid #71917988;border-radius:9px;background:transparent;color:#dfdec2;padding:8px 12px;font-size:12px; }
+.deduction-context-actions>button.deduction-danger { color:#ffc7be;border-color:#db8f7a88;background:#64393255; }
+.deduction-keyboard-help { color:#abc4af;font-size:11px;margin-left:auto; }
+.deduction-dpad { display:none; }
+.deduction-overlay { position:absolute;inset:0;z-index:10;display:flex;justify-content:center;align-items:center;padding:16px;background:#061c19ee;overflow:auto; }
+.deduction-role-card { max-width:520px;max-height:100%;overflow:auto;text-align:center;padding:28px;border:1px solid #839b68;border-radius:22px;background:linear-gradient(150deg,#27503b,#14372d); }
+.deduction-role-card img { width:130px;height:145px;object-fit:contain;display:block;margin:0 auto 14px; }
+.deduction-role-card h2 { font-size:28px;margin:10px 0 16px; }
+.deduction-role-card>span { color:#cce0b5;font-size:12px; }
+.deduction-role-card>strong { display:block;margin-top:18px;color:#ead39d; }
+.deduction-role-card.is-infiltrator,.deduction-roster article.is-infiltrator { border-color:#db9a86;background:linear-gradient(150deg,#643c3a,#3e2d2c); }
+.deduction-meeting { width:min(100%,800px);max-height:100%;overflow:auto;background:#173b30;border:1px solid #718b6d;border-radius:20px;padding:24px; }
+.deduction-meeting header p { font-size:13px; }
+.deduction-votes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0; }
+.deduction-votes button { display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:54px;border:1px solid var(--deduction-line);border-radius:10px;background:#103127;color:#d7e5ca;font-size:13px;padding:8px; }
+.deduction-votes button[aria-pressed=true] { border-color:#e3ca89;background:#4d5435; }
+.deduction-votes button img { width:34px;height:39px;object-fit:contain; }
+.deduction-votes button span { overflow-wrap:anywhere; }
+.deduction-vote-confirm { display:flex;align-items:center;gap:14px; }
+.deduction-vote-confirm>span { color:#b0c9b4;font-size:11px; }
+.deduction-chat { margin-top:18px; }
+.deduction-chat summary { padding:10px 0;color:#ded9b6;cursor:pointer; }
+.deduction-message-feed { max-height:140px;overflow:auto;padding:12px;border:1px solid var(--deduction-line);border-radius:10px; }
+.deduction-message-feed p { font-size:12px;margin:4px 0; }
+.deduction-quick-messages { display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:12px; }
+.deduction-quick-messages button { border:1px solid var(--deduction-line);border-radius:9px;background:#234c39;color:#dfdfc1;min-height:44px;padding:8px 12px;font-size:12px; }
+.deduction-quick-messages label { margin:0;font-size:11px;max-width:180px; }
+.deduction-quick-messages select { font-size:13px;min-height:44px; }
+.deduction-quick-messages small { width:100%;color:#afc7b0;font-size:11px; }
+.deduction-match>.deduction-notice { position:absolute;bottom:0;left:10px;right:10px;z-index:12; }
+@media(pointer:coarse),(max-width:720px){
+ .deduction-dpad { display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:3px;flex:none;touch-action:none; }
+ .deduction-dpad button { display:grid;place-items:center;border:1px solid #8da682;border-radius:8px;background:#33553e;color:#e3e3be;touch-action:none;user-select:none; }
+ .direction-up { grid-column:2; }.direction-left { grid-row:2;grid-column:1; }.direction-down { grid-row:2;grid-column:2; }.direction-right { grid-row:2;grid-column:3; }
+ .deduction-keyboard-help { display:none; }
+}
+@media(max-width:720px){
+ .deduction-entry { grid-template-columns:1fr;gap:14px; }.deduction-entry>div,.deduction-lobby,.deduction-result { padding:18px; }.deduction-roster { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .deduction-hud { padding:7px 9px;gap:8px;flex-wrap:wrap; }.deduction-hud>div:first-child { flex:1; }.deduction-hud strong { font-size:12px; }.deduction-team-progress { order:3;width:100%;margin:0; }.deduction-team-progress progress { flex:1; }
+ .deduction-play-area { display:flex;flex-direction:column; }.deduction-map-space { flex:1; }.deduction-tasks { display:flex;align-items:center;gap:5px;padding:6px;overflow-x:auto;flex-shrink:0; }.deduction-tasks h2,.deduction-tasks>small { display:none; }.deduction-tasks>button { width:auto;flex:1;min-width:0;font-size:10px;padding:6px;margin:0;line-height:1.3; }.deduction-tasks>button>span:first-child { display:none; }.deduction-tasks button small { font-size:9px; }.deduction-tasks>.deduction-role-toggle { max-width:80px;font-size:10px; }
+ .deduction-controls { padding:6px;gap:6px;flex-wrap:nowrap;align-items:center; }.deduction-context-actions { flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px; }.deduction .deduction-context-actions>button { min-height:36px;padding:6px;font-size:10px;line-height:1.25; }.deduction-context-actions>.deduction-button { grid-column:1/-1; }.deduction-context-actions>button.deduction-danger { font-size:10px; }
+ .deduction-overlay { padding:8px; }.deduction-role-card,.deduction-meeting { padding:18px; }.deduction-role-card h2 { font-size:24px; }.deduction-votes { grid-template-columns:1fr 1fr;gap:6px; }.deduction-votes button { font-size:12px; }.deduction-votes button img { width:27px; }.deduction-vote-confirm { flex-direction:column;align-items:start;gap:8px; }.deduction-quick-messages select { font-size:16px; }
+}
+@media(max-height:520px) and (orientation:landscape){
+ .deduction-hud { flex-wrap:nowrap;padding:3px 8px; }.deduction-team-progress { order:0;width:auto;margin-left:auto; }.deduction-team-progress>span { display:none; }.deduction-team-progress progress { width:70px; }.deduction-play-area { display:grid;grid-template-columns:135px minmax(0,1fr); }.deduction-tasks { display:block;overflow:auto;padding:8px; }.deduction-tasks h2 { display:none; }.deduction-tasks>button { display:flex;width:100%;margin-bottom:5px;max-width:none!important; }.deduction-tasks>small { display:none; }.deduction-controls { padding:4px 8px; }.deduction-context-actions { display:flex; }.deduction-dpad { grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px); }.deduction .deduction-context-actions>button { min-height:40px; }.deduction-overlay { padding:8px; }
+}
+@media(prefers-reduced-motion:reduce){.deduction-actor { transition:none; }.deduction-actor.is-moving .deduction-portrait { animation:none; }}
+.deduction-vote-record,.deduction-final-votes ul { text-align:left;display:grid;gap:7px;padding:16px 0 16px 20px;font-size:12px;color:#c5d9bc; }
+.deduction-final-votes { margin:20px 0;color:#dcd2a7; }
+.deduction-final-votes summary { min-height:44px;padding:12px;cursor:pointer;border:1px solid var(--deduction-line);border-radius:10px; }
