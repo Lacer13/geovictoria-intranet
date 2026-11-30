@@ -103,17 +103,7 @@ export function stepDeduction(g, inputs = {}, dt = .05) {
   if (g.phase === "meeting") { if (g.time + 1e-8 >= g.phaseEndsAt) resolveMeeting(g); return; }
   if (g.phase !== "playing") return;
   g.playTime += dt;
-  for (const p of g.players) {
-    const input = validDeductionInput(inputs[p.id]) ? inputs[p.id] : { x: 0, y: 0 }, length = Math.max(1, Math.hypot(input.x, input.y));
-    const dx = input.x / length * DEDUCTION.speed * dt, dy = input.y / length * DEDUCTION.speed * dt;
-    p.moving = !!(dx || dy);
-    if (canStand(p.x + dx, p.y)) p.x += dx;
-    if (canStand(p.x, p.y + dy)) p.y += dy;
-    if (p.channel) {
-      if (distance(p, p.channel) > 5 || p.moving) p.channel = null;
-      else if (g.time + 1e-8 >= p.channel.end) { p.tasks.find(t => t.id === p.channel.station).done = true; p.channel = null; }
-    }
-  }
+  stepWorkshopPlayers(g, inputs, dt);
   checkWinner(g);
   if (g.phase === "finished") return;
   if (g.sabotage && g.playTime + 1e-8 >= g.sabotage.endsAt) finishDeduction(g, "infiltrator", "sabotage");
@@ -130,4 +120,19 @@ export function deductionView(g, id) {
     sabotage: g.sabotage ? { remaining: Math.max(0, Math.ceil(g.sabotage.endsAt - g.playTime)), repaired: [...g.sabotage.repaired] } : null,
     meeting: g.phase === "meeting" ? { startedAt: g.meeting.startedAt, caller: g.meeting.caller, kind: g.meeting.kind, body: g.meeting.body, discussionRemaining: Math.max(0, Math.ceil(g.meeting.discussionUntil - g.time)), votesCast: Object.keys(g.meeting.votes).length, hasVoted: Object.hasOwn(g.meeting.votes, id), eligible: g.players.filter(m => m.alive).length, messages: g.meeting.messages.map(m => ({ ...m })) } : null,
     lastVerdict: g.lastVerdict ? structuredClone(g.lastVerdict) : null };
+}
+
+// Shared movement and task timing keep practice aligned with the online workshop.
+export function stepWorkshopPlayers(g, inputs = {}, dt = .05) {
+  for (const p of g.players) {
+    const input = validDeductionInput(inputs[p.id]) ? inputs[p.id] : { x: 0, y: 0 }, length = Math.max(1, Math.hypot(input.x, input.y));
+    const dx = input.x / length * DEDUCTION.speed * dt, dy = input.y / length * DEDUCTION.speed * dt;
+    p.moving = !!(dx || dy);
+    if (canStand(p.x + dx, p.y)) p.x += dx;
+    if (canStand(p.x, p.y + dy)) p.y += dy;
+    if (p.channel) {
+      if (distance(p, p.channel) > 5 || p.moving) p.channel = null;
+      else if (g.time + 1e-8 >= p.channel.end) { p.tasks.find(t => t.id === p.channel.station).done = true; p.channel = null; }
+    }
+  }
 }

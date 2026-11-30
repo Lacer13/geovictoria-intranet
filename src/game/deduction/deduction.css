@@ -115,3 +115,31 @@
 .deduction-vote-record,.deduction-final-votes ul { text-align:left;display:grid;gap:7px;padding:16px 0 16px 20px;font-size:12px;color:#c5d9bc; }
 .deduction-final-votes { margin:20px 0;color:#dcd2a7; }
 .deduction-final-votes summary { min-height:44px;padding:12px;cursor:pointer;border:1px solid var(--deduction-line);border-radius:10px; }
+.deduction-practice-entry { padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--deduction-line); }
+.deduction-practice-entry h2 { margin-top:10px; }
+.practice-toolbar { display:flex;align-items:center;gap:6px;padding:8px 12px;background:#122d35;flex-shrink:0;flex-wrap:wrap; }
+.deduction .practice-title { font-size:14px;line-height:1.3;margin:0;color:#eaf0e5; }
+.practice-toolbar button { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 10px;border:1px solid #758e9166;border-radius:9px;background:#223f49;color:#dce9dc;font-size:12px; }
+.practice-toolbar button[aria-pressed="true"] { background:#475a51;border-color:#d2c28d;color:#fff1bf; }
+.practice-options { position:relative;z-index:14; }
+.practice-options summary { display:flex;align-items:center;justify-content:center;min-height:44px;list-style:none;padding:7px 12px;border:1px solid #758e9166;border-radius:9px;background:#223f49;color:#dce9dc;font-size:12px;cursor:pointer; }
+.practice-options summary::after { content:"⌄";margin-left:8px; }.practice-options summary::-webkit-details-marker { display:none; }
+.practice-options>div { position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:6px;width:210px;padding:9px;border:1px solid #799ba3;border-radius:12px;background:#15313c;box-shadow:0 10px 30px #0007; }
+.practice-options>div button { justify-content:flex-start; }
+.practice-location { display:flex;align-items:center;gap:6px;color:#b9d2d5;font-size:12px;margin-right:auto; }
+.practice-tip { padding:8px 14px;color:#d6dabe;background:#223e40;font-size:12px;line-height:1.45;flex-shrink:0; }
+.practice-action { display:flex;align-items:center;gap:14px;flex:1;min-width:0; }
+.practice-action>span { font-size:12px;color:#c7d9c8;line-height:1.4; }
+.deduction-practice .deduction-map-space { background:radial-gradient(ellipse at center,#233b4c,#0b1e29); }
+.deduction-practice .deduction-tasks { background:#172f39; }
+@media(max-width:720px){
+ .practice-toolbar { padding:6px;gap:5px;flex-wrap:nowrap; }
+ .practice-toolbar>* { flex-shrink:0; }.practice-toolbar button { font-size:11px;padding:6px 8px; }.practice-toolbar button span,.practice-location { display:none; }.practice-options summary { font-size:11px;padding:6px 9px; }
+ .practice-tip { font-size:11px;padding:6px 9px; }
+ .practice-tasks>button { flex:0 0 112px;min-height:48px; }.practice-tasks>button>span:first-child { display:block; }
+ .practice-action { flex-direction:column;gap:5px;align-items:stretch; }.practice-action>span { font-size:10px; }.practice-action>.deduction-button { font-size:12px;padding:7px;min-height:44px; }
+}
+@media(max-height:520px) and (orientation:landscape){
+ .practice-toolbar { padding:3px 8px; }.practice-toolbar button { min-height:32px;font-size:11px;padding:4px 8px; }.practice-options summary { min-height:32px;font-size:11px;padding:4px 8px; }.practice-tip { font-size:10px;padding:4px 9px; }
+ .practice-tasks>button { min-height:38px;font-size:10px; }.practice-action { flex-direction:row;align-items:center; }.practice-action>.deduction-button { min-height:40px; }.practice-action>span { font-size:10px; }
+}

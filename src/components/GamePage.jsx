@@ -16,7 +16,7 @@ const games = [
   { id:"memoria", title:"Memoria de guardianes", tag:"Memoria", time:"Sin límite de tiempo", text:"Descubre las seis parejas con menos intentos.", icon:Brain, action:"Jugar memoria" },
   { id:"reflejos", title:"Faro de reflejos", tag:"Reflejos", time:"30 segundos", text:"Toca el faro encendido y encadena aciertos.", icon:Crosshair, action:"Jugar reflejos" },
   { id:"arena", title:"Arena · 1 contra 1", tag:"Con otra persona", time:"Sala privada", text:"Invita con un código y compitan desde sus dispositivos.", icon:Users, action:"Crear o unirme" },
-  { id:"deduccion", title:"Sabotaje en el taller", tag:"Deducción en equipo", time:"4–8 personas · En línea", text:"Un infiltrado se esconde entre los guardianes. Completen tareas, reparen sabotajes y compartan sus pistas.", icon:Users, action:"Reunir al equipo" },
+  { id:"deduccion", title:"Sabotaje en el taller", tag:"Deducción y exploración", time:"Práctica o 4–8 en línea", text:"Conoce el taller a solas o descubre al infiltrado junto a tu equipo. Completen tareas y reparen sabotajes.", icon:Users, action:"Entrar al taller" },
 ];
 export default function GamePage() {
   const route = useLocation();

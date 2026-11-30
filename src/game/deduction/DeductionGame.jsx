@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Copy, DoorOpen, Eye, Search, Shield, Users } from "lucide-react";
+import { Check, Copy, DoorOpen, Eye, Search, Shield, Users } from "lucide-react";
 import { AREA_CHARACTERS } from "../roster.js";
 import { arenaEndpoint, connectArena } from "../arenaConnection.js";
 import { readPlayerName, savePlayerName } from "../scoreboard.js";
-import { PLAYER_COLORS, REACTORS, STATIONS, WALLS, distance } from "./rules.js";
+import { PLAYER_COLORS, REACTORS, STATIONS, distance } from "./rules.js";
+import { DeductionOverlay } from "./controls.jsx";
+import { DirectionPad } from "./controls.jsx";
+import WorkshopMap from "./WorkshopMap.jsx";
+import PracticeWorkshop from "./PracticeWorkshop.jsx";
 import "./deduction.css";
 
 const sessionKey = "geo_deduction_session_v1";
@@ -12,54 +16,6 @@ function endpoint() { const arena = arenaEndpoint(); return arena ? arena.replac
 const portrait = id => AREA_CHARACTERS.find(c => c.id === id)?.thumbnail;
 const fmt = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-function DeductionOverlay({ children, label }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const node = ref.current, previous = document.activeElement;
-    node.focus({ preventScroll: true });
-    const trap = event => {
-      if (event.key !== "Tab") return;
-      const items = [...node.querySelectorAll("button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,a[href]")].filter(n => n.getClientRects().length);
-      if (!items.length) { event.preventDefault(); return; }
-      const index = items.indexOf(document.activeElement);
-      if (index === -1 || event.shiftKey && index === 0 || !event.shiftKey && index === items.length - 1) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0]).focus(); }
-    };
-    node.addEventListener("keydown", trap);
-    return () => { node.removeEventListener("keydown", trap); if (previous?.isConnected) previous.focus({ preventScroll: true }); };
-  }, []);
-  return <div className="deduction-overlay" ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
-}
-function WorkshopMap({ game, pinned }) {
-  const me = game.self, roster = game.roster;
-  const [portraitCamera, setPortraitCamera] = useState(() => matchMedia("(max-width: 720px) and (orientation: portrait)").matches);
-  useEffect(() => { const media = matchMedia("(max-width: 720px) and (orientation: portrait)"), change = () => setPortraitCamera(media.matches); media.addEventListener("change", change); return () => media.removeEventListener("change", change); }, []);
-  const width = portraitCamera ? 560 : 1000, height = portraitCamera ? 420 : 640, x = Math.max(0, Math.min(1000 - width, me.x - width / 2)), y = Math.max(0, Math.min(640 - height, me.y - height / 2));
-  return <svg className="deduction-map" viewBox={`${x} ${y} ${width} ${height}`} style={{ "--map-ratio": width / height }} role="img" aria-label="Mapa del taller. Energía al norte, Envíos al sur, Luces y Regalos a la izquierda, Comunicaciones y Faro a la derecha.">
-    <defs><pattern id="deduction-floor" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#537465" strokeWidth="1" opacity=".18"/></pattern><mask id="deduction-vision"><rect width="1000" height="640" fill="white"/><circle cx={me.x} cy={me.y} r={game.vision} fill="black"/></mask></defs>
-    <rect x="20" y="20" width="960" height="600" rx="30" fill="#183d35" stroke="#88a693" strokeWidth="5"/>
-    <rect x="24" y="24" width="952" height="592" rx="28" fill="url(#deduction-floor)"/>
-    {STATIONS.map(station => { const task = me.tasks.find(t => t.id === station.id), active = task && !task.done; return <g key={station.id} className={pinned === station.id ? "is-pinned" : ""}>
-      <rect x={station.x - 51} y={station.y - 40} width="102" height="76" rx="14" fill={task?.done ? "#315c45" : active ? "#74633a" : "#254d43"} stroke={active ? "#e7c674" : "#6a8f7c"} strokeWidth={pinned === station.id ? 5 : 2}/>
-      <text x={station.x} y={station.y + 5} textAnchor="middle" fontSize="30" fill="#ead7a8" aria-hidden="true">{task?.done ? "✓" : station.icon}</text>
-      <text x={station.x} y={station.y + 62} textAnchor="middle" fontSize="18" fill="#c8ded0">{station.area}</text>
-    </g>; })}
-    {WALLS.map((wall, i) => <rect key={i} x={wall.x} y={wall.y} width={wall.w} height={wall.h} rx="5" fill="#759c85"/>)}
-    <circle cx="500" cy="320" r="67" fill="#345446" stroke="#bad19b" strokeWidth="2" strokeDasharray="7 7"/>
-    <rect x="476" y="301" width="48" height="30" rx="10" fill="#c1535b"/><text x="500" y="357" textAnchor="middle" fontSize="14" fill="#e9dcc1">REUNIÓN</text>
-    {game.sabotage && REACTORS.map(r => <g key={r.id}><circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
-    <rect width="1000" height="640" fill="#061e1be8" mask="url(#deduction-vision)" pointerEvents="none"/>
-    {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id}><circle cx={b.x} cy={b.y} r="23" fill="#422d40" stroke={owner.color} strokeWidth="3"/><text x={b.x} y={b.y + 7} textAnchor="middle" fill="#f5d7a6" fontSize="22">!</text><text x={b.x} y={b.y + 42} textAnchor="middle" fill="#efdcbd" fontSize="15">Señal perdida</text></g>; })}
-    {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
-      <ellipse cx="0" cy="23" rx="27" ry="11" fill="#0005"/>
-      <circle cx="0" cy="0" r="27" fill="none" stroke={member.color} strokeWidth={p.id === me.id ? 4 : 2}/>
-      <image href={portrait(member.character)} x="-31" y="-43" width="62" height="68" className="deduction-portrait"/>
-      <text x="0" y="44" textAnchor="middle" fill={member.color} fontSize="16" fontWeight="700" stroke="#0b2b25" strokeWidth="4" paintOrder="stroke">{member.name}{p.id === me.id ? " · tú" : ""}</text>
-    </g>; })}
-  </svg>;
-}
-function DirectionPad({ pointers }) {
-  return <div className="deduction-dpad" aria-label="Mover al guardián">{[["up", ArrowUp, 0, -1], ["left", ArrowLeft, -1, 0], ["down", ArrowDown, 0, 1], ["right", ArrowRight, 1, 0]].map(([id, Icon, x, y]) => <button key={id} className={`direction-${id}`} aria-label={`Mover ${id === "up" ? "arriba" : id === "down" ? "abajo" : id === "left" ? "a la izquierda" : "a la derecha"}`} onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); pointers.current.set(e.pointerId, { x, y }); }} onPointerUp={e => pointers.current.delete(e.pointerId)} onPointerCancel={e => pointers.current.delete(e.pointerId)} onLostPointerCapture={e => pointers.current.delete(e.pointerId)} onKeyDown={e => { if ([" ", "Enter"].includes(e.key)) { e.preventDefault(); pointers.current.set(id, { x, y }); } }} onKeyUp={() => pointers.current.delete(id)} onBlur={() => pointers.current.delete(id)}><Icon size={19}/></button>)}</div>;
-}
 function Meeting({ game, act, connected, onLeave }) {
   const [vote, setVote] = useState(null), [target, setTarget] = useState(""), [area, setArea] = useState(STATIONS[0].id);
   const meeting = game.meeting, live = game.roster.filter(p => p.alive), caller = game.roster.find(p => p.id === meeting.caller), canVote = game.self.alive && !meeting.discussionRemaining && !meeting.hasVoted && connected;
@@ -75,6 +31,7 @@ function Meeting({ game, act, connected, onLeave }) {
   </section>;
 }
 export default function DeductionGame() {
+  const [practice, setPractice] = useState(false);
   const [name, setName] = useState(readPlayerName), [character, setCharacter] = useState("tecnoia"), [code, setCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get("deduccion") || "");
   const [state, setState] = useState(null), [selfId, setSelfId] = useState(null), [status, setStatus] = useState("idle"), [error, setError] = useState(""), [saved, setSaved] = useState(readSession), [copied, setCopied] = useState(false), [roleShown, setRoleShown] = useState(false), [pinned, setPinned] = useState(null), [leaving, setLeaving] = useState(false);
   const resultHeading = useRef(null), connection = useRef(null), latest = useRef(null), keys = useRef(new Set()), pointers = useRef(new Map()), mounted = useRef(true), pendingAttempt = useRef(0);
@@ -123,9 +80,10 @@ export default function DeductionGame() {
   const ownMember = state?.players.find(p => p.id === selfId);
   const closeTask = me && STATIONS.find(s => me.tasks.some(t => t.id === s.id && !t.done) && distance(me, s) <= 64), closeReactor = me && game.sabotage && REACTORS.find(r => !game.sabotage.repaired.includes(r.id) && distance(me, r) <= 64);
   const closeBody = me?.alive && game.bodies.some(b => distance(me, b) <= 80), closeTarget = me?.role === "infiltrator" && game.players.some(p => p.id !== me.id && p.alive && distance(me, p) <= 66);
+  if (practice) return <PracticeWorkshop name={name} character={character} onExit={() => setPractice(false)}/>;
   return <section className={`deduction ${active ? "deduction-match" : ""}`} aria-label="Sabotaje en el taller">
-    {!state && <><header className="deduction-intro"><span className="deduction-eyebrow">Deducción · 4–8 personas · Sala privada</span><h1>Sabotaje en el taller</h1><p>Un infiltrado se esconde entre los guardianes. Completen las tareas, compartan pistas y decidan en quién confiar.</p><div className="deduction-how"><span><Shield size={19}/> Guardianes: terminar tareas o encontrar al infiltrado</span><span><Eye size={19}/> Infiltrado: confundir y sabotear sin ser descubierto</span></div></header>
-      <div className="deduction-entry"><div><h2>Tu lugar en el equipo</h2><label>Tu alias<input value={name} onChange={e => setName(e.target.value)} maxLength={24} autoComplete="nickname" placeholder="Cómo te verá el equipo"/></label><label>Guardián<select value={character} onChange={e => setCharacter(e.target.value)}>{AREA_CHARACTERS.map(c => <option key={c.id} value={c.id}>{c.name} · {c.area}</option>)}</select></label><div className="deduction-chosen"><img src={portrait(character)} alt=""/><p>Todos se mueven a la misma velocidad. El rol se asigna en secreto al empezar.</p></div></div><div><h2>Invita a tu equipo</h2><p>Se necesitan cuatro personas conectadas para empezar; pueden entrar hasta ocho.</p><button className="deduction-button" disabled={!url || status === "connecting" || name.trim().length < 2} onClick={() => begin("create")}><Users size={18}/> Crear sala</button><label>Código de sala<input value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 8))} placeholder="8 caracteres" maxLength={8} autoCapitalize="characters"/></label><button className="deduction-button secondary" disabled={!url || status === "connecting" || name.trim().length < 2 || !/^[A-F0-9]{8}$/.test(code)} onClick={() => begin("join")}>Entrar con código</button>{saved && <button className="deduction-text-button" disabled={status === "connecting"} onClick={() => begin("resume", saved)}>Recuperar mi sala anterior</button>}</div></div>
+    {!state && <><header className="deduction-intro"><span className="deduction-eyebrow">1 en práctica · 4–8 en línea</span><h1>Sabotaje en el taller</h1><p>Un infiltrado se esconde entre los guardianes. Completen las tareas, compartan pistas y decidan en quién confiar.</p><div className="deduction-how"><span><Shield size={19}/> Guardianes: terminar tareas o encontrar al infiltrado</span><span><Eye size={19}/> Infiltrado: confundir y sabotear sin ser descubierto</span></div></header>
+      <div className="deduction-entry"><div><h2>Tu lugar en el equipo</h2><label>Tu alias<input value={name} onChange={e => setName(e.target.value)} maxLength={24} autoComplete="nickname" placeholder="Cómo te verá el equipo"/></label><label>Guardián<select value={character} onChange={e => setCharacter(e.target.value)}>{AREA_CHARACTERS.map(c => <option key={c.id} value={c.id}>{c.name} · {c.area}</option>)}</select></label><div className="deduction-chosen"><img src={portrait(character)} alt=""/><p>Todos se mueven a la misma velocidad. El rol se asigna en secreto al empezar.</p></div></div><div><div className="deduction-practice-entry"><span className="deduction-eyebrow">Un jugador · Sin espera</span><h2>Conoce el taller a tu ritmo</h2><p>Recorre el mapa, prueba las seis tareas y ensaya una reparación. Sin sala ni rivales.</p><button className="deduction-button" disabled={status === "connecting"} onClick={() => { pendingAttempt.current++; connection.current?.close(); connection.current = null; setStatus("idle"); setError(""); setPractice(true); }}>Probar en solitario</button></div><h2>Juega con tu equipo</h2><p>Se necesitan cuatro personas conectadas para empezar; pueden entrar hasta ocho.</p><button className="deduction-button" disabled={!url || status === "connecting" || name.trim().length < 2} onClick={() => begin("create")}><Users size={18}/> Crear sala</button><label>Código de sala<input value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 8))} placeholder="8 caracteres" maxLength={8} autoCapitalize="characters"/></label><button className="deduction-button secondary" disabled={!url || status === "connecting" || name.trim().length < 2 || !/^[A-F0-9]{8}$/.test(code)} onClick={() => begin("join")}>Entrar con código</button>{saved && <button className="deduction-text-button" disabled={status === "connecting"} onClick={() => begin("resume", saved)}>Recuperar mi sala anterior</button>}</div></div>
       <details className="deduction-rules"><summary>Cómo se juega</summary><ol><li>Cada persona elige un guardián y marca «Estoy listo». Quien creó la sala inicia con 4–8 participantes.</li><li>Los guardianes tienen tres tareas. Acércate a una estación dorada y pulsa Trabajar; quédate quieto unos segundos.</li><li>El infiltrado puede simular tareas, desactivar guardianes cercanos y sabotear la energía. Para repararla, activen los dos paneles centrales.</li><li>Reporta una señal perdida o convoca tu única reunión desde la mesa central. Conversen 20 segundos y voten durante los siguientes 25.</li><li>Si pierdes tu señal, puedes seguir terminando tareas, pero ya no votas ni envías mensajes. La ronda continúa aunque cambies de pestaña.</li></ol><p>Ganan los guardianes al completar todas sus tareas o expulsar al infiltrado. El infiltrado gana si queda solo un guardián activo, falla la reparación o pasan ocho minutos de exploración.</p></details>
     </>}
     {state && !game && <div className="deduction-lobby"><header><span className="deduction-eyebrow">Tu equipo se está reuniendo</span><h1>Sala <span className="deduction-code">{state.code}</span></h1><p>{state.players.length}/8 participantes · Mínimo 4 · Un infiltrado</p><button className="deduction-button secondary" onClick={invite}><Copy size={17}/>{copied ? "Invitación copiada" : "Copiar invitación"}</button></header><div className="deduction-roster">{state.players.map(p => <article key={p.id} style={{ "--player-color": PLAYER_COLORS[p.id] }}><img src={portrait(p.character)} alt=""/><strong>{p.name}</strong><span>{!p.connected ? "Reconectando…" : p.ready ? "Listo ✓" : "Preparándose"}{p.id === state.host ? " · Organiza" : ""}</span></article>)}</div><div className="deduction-lobby-actions"><button className="deduction-button" disabled={!connected} onClick={() => connection.current.send({ t: "ready", ready: !ownMember?.ready })}>{ownMember?.ready ? "Dejar de estar listo" : "Estoy listo"}</button>{isHost && <button className="deduction-button secondary" disabled={!connected || state.players.length < 4 || !state.players.every(p => p.ready && p.connected)} onClick={() => connection.current.send({ t: "start" })}>Iniciar partida</button>}<button className="deduction-text-button" onClick={leave}>Salir de la sala</button></div><p>Cuando todas las personas estén listas, quien organiza podrá iniciar. Cada rol se mostrará solo en su dispositivo.</p></div>}

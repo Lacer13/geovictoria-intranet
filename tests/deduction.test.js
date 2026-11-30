@@ -4,9 +4,43 @@ import WebSocket from "ws";
 import { createArenaServer } from "../server/arena.mjs";
 import { createDeduction, deductionAction as act, deductionProgress, deductionView, finishDeduction, stepDeduction as step, STATIONS, REACTORS, validDeductionInput } from "../src/game/deduction/rules.js";
 import { gameViewFromHash } from "../src/game/gameNavigation.js";
+import { createPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
 const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `Persona ${id}`, character: "tecnoia" }));
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
+
+test("practice is a single guardian with six tasks and no timed or artificial rival outcome", () => {
+  const g = createPractice({ name: "  Exploradora  ", character: "armonia" });
+  assert.equal(g.players.length, 1); assert.equal(g.players[0].name, "Exploradora"); assert.equal(g.players[0].character, "armonia");
+  for (const station of STATIONS) {
+    Object.assign(g.players[0], { x: station.x, y: station.y }); assert.equal(practiceAction(g, "task"), true);
+    for (let n = 0; n < 51; n++) stepPractice(g);
+  }
+  for (let n = 0; n < 10000; n++) stepPractice(g);
+  assert.deepEqual(practiceView(g).progress, { done: 6, total: 6 }); assert.equal(g.phase, "playing");
+  assert.equal(practiceAction(g, "meeting"), false); assert.equal(practiceAction(g, "eliminate"), false);
+  assert.equal(createPractice({ character: "inventado" }).players[0].character, "tecnoia");
+});
+
+test("practice uses the same collision and movement as a guardian online and moving cancels a task", () => {
+  const solo = createPractice(), online = playing();
+  for (const p of [solo.players[0], online.players[1]]) Object.assign(p, { x: 285, y: 100 });
+  for (let n = 0; n < 80; n++) { stepPractice(solo, { x: 1, y: -1 }); step(online, { 1: { x: 1, y: -1 } }); }
+  assert.equal(solo.players[0].x, online.players[1].x); assert.equal(solo.players[0].y, online.players[1].y);
+  Object.assign(solo.players[0], { x: 140, y: 125 }); practiceAction(solo, "task"); stepPractice(solo, { x: 1, y: 0 });
+  assert.equal(solo.players[0].channel, null); assert.equal(solo.players[0].tasks.some(t => t.done), false);
+  const x = solo.players[0].x; stepPractice(solo, { x: 400, y: 0 }); assert.equal(solo.players[0].x, x);
+  assert.equal(practiceView(solo).vision, 280); assert.equal(practiceView(solo, false).vision, 1200);
+});
+
+test("practice repair requires both nearby panels, has no countdown and restarts cleanly", () => {
+  const g = createPractice(); assert.equal(practiceAction(g, "sabotage"), true); assert.equal(practiceAction(g, "repair"), false);
+  for (let n = 0; n < 1200; n++) stepPractice(g);
+  assert.equal(g.phase, "playing"); assert.ok(g.sabotage); assert.equal(practiceView(g, true).vision, 145);
+  Object.assign(g.players[0], { x: REACTORS[0].x, y: REACTORS[0].y }); assert.equal(practiceAction(g, "repair"), true); assert.ok(g.sabotage); assert.equal(practiceAction(g, "repair"), false);
+  Object.assign(g.players[0], { x: REACTORS[1].x, y: REACTORS[1].y }); assert.equal(practiceAction(g, "repair"), true); assert.equal(g.sabotage, null);
+  const fresh = createPractice(); assert.deepEqual(practiceView(fresh).progress, { done: 0, total: 6 }); assert.equal(fresh.players[0].x, 500);
+});
 
 test("deduction invitations are distinct from arena invitations and rooms require 4–8 distinct players", () => {
   assert.equal(gameViewFromHash("#deduccion"), "deduccion"); assert.equal(gameViewFromHash("#deduccion=ABCDEF12"), "deduccion"); assert.equal(gameViewFromHash("#sala=ABCDEF12"), "arena");
