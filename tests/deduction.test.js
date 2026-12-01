@@ -6,10 +6,57 @@ import { createDeduction, deductionAction as act, deductionProgress, deductionVi
 import { gameViewFromHash } from "../src/game/gameNavigation.js";
 import { createPractice as createMapPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
 import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, getWorkshopMap, visionPolygon } from "../src/game/deduction/maps.js";
+import { lobbyGuidance, workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
 const createPractice = (options = {}) => createMapPractice({ ...options, mapId: "clasico" });
 const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `Persona ${id}`, character: "tecnoia" }));
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
+
+test("the consultation plan exposes only the viewer's position and tasks across all maps", () => {
+  for (const map of WORKSHOP_MAPS) {
+    const g = createDeduction(roster(4), 0, map.id), view = deductionView(g, 1);
+    const plan = workshopPlan(view);
+    assert.deepEqual(plan.position, { x: view.self.x, y: view.self.y });
+    assert.deepEqual(plan.tasks.map(t => t.id), view.self.tasks.map(t => t.id));
+    assert.equal("players" in plan, false); assert.equal("roster" in plan, false);
+    // The plan must not even read other participants, roles or lost signals.
+    const minimal = { mapId: map.id, self: { x: view.self.x, y: view.self.y, tasks: view.self.tasks } };
+    assert.deepEqual(workshopPlan(minimal), plan);
+    g.sabotage = { endsAt: 45, repaired: [map.reactors[0].id] };
+    const panels = workshopPlan(deductionView(g, 1)).panels;
+    assert.equal(panels.length, 2); assert.deepEqual(panels.map(p => p.done), [true, false]);
+  }
+});
+
+test("objectives follow pending tasks, prioritize reachable repairs and keep ghosts on tasks", () => {
+  const g = playing(), view = deductionView(g, 1), me = view.self;
+  const chosen = me.tasks[1];
+  assert.equal(workshopObjective(view, chosen.id).target.id, chosen.id);
+  chosen.done = true;
+  assert.notEqual(workshopObjective(view, chosen.id).target.id, chosen.id);
+  view.sabotage = { repaired: [REACTORS[0].id] };
+  assert.equal(workshopObjective(view, chosen.id).target.id, REACTORS[1].id);
+  Object.assign(me, REACTORS[1]);
+  assert.match(workshopObjective(view, chosen.id).hint, /Pulsa Reparar/);
+  me.alive = false;
+  assert.ok(me.tasks.some(t => t.id === workshopObjective(view, chosen.id).target.id));
+  me.tasks.forEach(t => { t.done = true; });
+  assert.equal(workshopObjective(view, chosen.id).target, null);
+  assert.equal(workshopObjective(view, chosen.id, false).target, null);
+});
+
+test("lobby guidance identifies missing players, connection, readiness and host start", () => {
+  const players = roster(4).map(p => ({ ...p, connected: true, ready: true }));
+  assert.match(lobbyGuidance(players.slice(0, 1), 0, 0), /Faltan 3 personas/);
+  assert.match(lobbyGuidance(players.slice(0, 3), 0, 0), /Falta 1 persona/);
+  players[1].connected = false; assert.match(lobbyGuidance(players, 0, 0), /recupere la conexión/);
+  players[1].connected = true; players[1].ready = false;
+  assert.match(lobbyGuidance(players, 1, 0), /Confirma/);
+  assert.match(lobbyGuidance(players, 0, 0), /Falta 1 persona por confirmar/);
+  players[1].ready = true;
+  assert.match(lobbyGuidance(players, 0, 0), /puedes iniciar/);
+  assert.match(lobbyGuidance(players, 1, 0), /Esperando que quien organiza/);
+});
 
 test("three large maps have distinct geometry and walkable routes to every mission and repair panel", () => {
   const layouts = new Set();

@@ -142,6 +142,29 @@
 @media(max-width:720px){.workshop-map-picker{grid-template-columns:1fr;gap:10px}.workshop-map-picker>button{display:grid;grid-template-columns:94px 1fr;gap:0 13px;padding:12px}.map-thumb{grid-row:span 2;height:90px}.workshop-map-picker strong{font-size:14px}.workshop-map-picker small{font-size:11px;margin-top:6px}.task-panel{padding:18px}.task-panel h2{font-size:21px}.task-panel p{font-size:13px}.task-manifest li{padding:10px 14px}}
 .practice-toolbar button { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 10px;border:1px solid #758e9166;border-radius:9px;background:#223f49;color:#dce9dc;font-size:12px; }
 .practice-toolbar button[aria-pressed="true"] { background:#475a51;border-color:#d2c28d;color:#fff1bf; }
+.deduction-objective { display:flex;align-items:center;gap:12px;padding:9px 14px;background:#223e40;flex-shrink:0;border-bottom:1px solid var(--deduction-line); }
+.deduction-objective>div { flex:1;min-width:0; }
+.deduction-objective strong,.deduction-objective span { display:block;font-size:12px;line-height:1.4; }
+.deduction-objective span { color:#c2d5c7;font-size:11px;margin-top:3px; }
+.deduction-objective>button { display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #a2b9a0;border-radius:9px;background:#2f5144;color:#f2e6bb;flex:none; }
+.workshop-plan { width:min(100%,780px);max-height:100%;overflow:auto;padding:20px;border:1px solid #92b8bb;border-radius:18px;background:#122e3b;color:#e5ebd5; }
+.workshop-plan h2 { font-size:23px;margin:8px 0; }
+.workshop-plan header p { font-size:12px;line-height:1.5;margin:0 0 12px; }
+.workshop-plan-canvas { position:relative;width:100%;max-width:620px;margin:auto;background:#091c28;border:1px solid #6d929c;border-radius:12px;overflow:hidden; }
+.workshop-plan-canvas svg { display:block;width:100%;height:100%; }
+.deduction .workshop-plan-task { position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:44px;width:max-content;padding:5px 7px;border:1px solid #ebcf8b;border-radius:8px;background:#504b32;color:#fff0bd;font-size:11px;line-height:1.2; }
+.workshop-plan-task>span { font-size:17px; }.workshop-plan-task.is-done { background:#244e41;color:#cae5c2;border-color:#87b89b; }.workshop-plan-task[aria-pressed=true] { outline:2px solid #fff0bd;outline-offset:3px; }
+.workshop-plan-legend { display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:#cbd9c5;font-size:11px; }
+.workshop-plan-legend>span:first-child { color:#a8edff; }
+.workshop-plan-privacy { display:block;font-size:11px;line-height:1.5;margin-top:12px;color:#b9cec5; }
+@media(max-width:720px){
+ .deduction-objective { padding:5px 8px;gap:7px; }.deduction-objective strong { font-size:11px; }.deduction-objective span { font-size:10px; }.deduction-objective>button { padding:6px 8px;font-size:11px; }
+ .workshop-plan { padding:12px; }.workshop-plan h2 { font-size:20px; }.deduction .workshop-plan-task { font-size:10px;padding:4px;max-width:80px;overflow-wrap:anywhere; }
+}
+@media(max-height:520px) and (orientation:landscape){
+ .deduction-objective { padding:3px 8px; }.deduction-objective>div { display:flex;align-items:center;gap:10px; }.deduction-objective span { margin:0; }.deduction-objective>button { min-height:32px;padding:4px 8px; }
+ .workshop-plan-canvas { max-width:420px; }
+}
 .practice-options { position:relative;z-index:14; }
 .practice-options summary { display:flex;align-items:center;justify-content:center;min-height:44px;list-style:none;padding:7px 12px;border:1px solid #758e9166;border-radius:9px;background:#223f49;color:#dce9dc;font-size:12px;cursor:pointer; }
 .practice-options summary::after { content:"⌄";margin-left:8px; }.practice-options summary::-webkit-details-marker { display:none; }
