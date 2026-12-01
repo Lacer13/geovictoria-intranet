@@ -5,12 +5,113 @@ import { createArenaServer } from "../server/arena.mjs";
 import { createDeduction, deductionAction as act, deductionProgress, deductionView, finishDeduction, stepDeduction as step, STATIONS, REACTORS, validDeductionInput } from "../src/game/deduction/rules.js";
 import { gameViewFromHash } from "../src/game/gameNavigation.js";
 import { createPractice as createMapPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
-import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, getWorkshopMap, visionPolygon } from "../src/game/deduction/maps.js";
+import { WORKSHOP_MAPS, WORKSHOP_VERSION, canStandOnMap, canSeeOnMap, getWorkshopMap, visionPolygon } from "../src/game/deduction/maps.js";
 import { lobbyGuidance, workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
+import { receiveSignalEvents } from "../src/game/deduction/signalEvents.js";
+import { guardianFrame, guardianMotion } from "../src/game/deduction/guardianMotion.js";
+import fs from "node:fs/promises";
+import path from "node:path";
 const createPractice = (options = {}) => createMapPractice({ ...options, mapId: "clasico" });
 const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `Persona ${id}`, character: "tecnoia" }));
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
+
+test("the production Docker image includes every relative server dependency", async () => {
+  const docker = await fs.readFile("server/Dockerfile", "utf8");
+  const copied = new Set(docker.split("\n").filter(line=>line.startsWith("COPY ")).flatMap(line=>line.split(/\s+/).slice(1,-1)));
+  for(const source of copied) if(/\.(?:mjs|js)$/.test(source)) {
+    const text=await fs.readFile(source,"utf8");
+    for(const match of text.matchAll(/(?:from\s+|import\s*)["'](\.[^"']+)["']/g)) {
+      const dependency=path.posix.normalize(path.posix.join(path.posix.dirname(source),match[1]));
+      assert.ok(copied.has(dependency), `${source}: Docker must include ${dependency}`);
+    }
+  }
+});
+
+test("signal loss events are private to participants and witnesses with direct sight at the instant of the action", () => {
+  const g = playing(8); advance(g, 16);
+  for (const p of g.players) Object.assign(p, { x: 880, y: 550 });
+  Object.assign(g.players[0], { x: 500, y: 320 }); Object.assign(g.players[1], { x: 520, y: 320 });
+  Object.assign(g.players[2], { x: 550, y: 320 });
+  g.players[3].alive = false; Object.assign(g.players[3], { x: 540, y: 320 });
+  assert.equal(act(g, 0, { kind: "eliminate" }), true);
+  for (const [id, perspective] of [[0,"actor"],[1,"victim"],[2,"witness"]]) {
+    const events = deductionView(g, id).signalEvents;
+    assert.equal(events.length, 1); assert.equal(events[0].perspective, perspective);
+    assert.equal("witnesses" in events[0], false); assert.equal("role" in events[0], false);
+  }
+  assert.deepEqual(deductionView(g, 3).signalEvents, [], "other ghosts get no incident broadcast");
+  assert.deepEqual(deductionView(g, 4).signalEvents, [], "distant viewers get no action metadata");
+  Object.assign(g.players[4], { x: 540, y: 320 });
+  assert.deepEqual(deductionView(g, 4).signalEvents, [], "arriving later does not reveal an unwitnessed attacker");
+  Object.assign(g.players[2], { x: 880, y: 550 });
+  assert.deepEqual(deductionView(g, 2).signalEvents, [], "a witness out of range no longer sees the effect");
+  advance(g, 2.3);
+  assert.deepEqual(deductionView(g, 0).signalEvents, []); assert.equal(g.signalEvents.length, 0);
+});
+
+test("walls and sabotaged vision also filter deactivation effects before serialization", () => {
+  const map = getWorkshopMap("boreal"), g = createDeduction(roster(8), 0, "boreal"); advance(g, 26);
+  const a = { x:490,y:220 }, hidden = { x:540,y:268 };
+  Object.assign(g.players[0], a); Object.assign(g.players[1], { x:480,y:220 }); Object.assign(g.players[2], hidden);
+  Object.assign(g.players[3], { x:320,y:220 });
+  assert.ok(canSeeOnMap(map, a, g.players[1])); assert.equal(canSeeOnMap(map, a, hidden), false);
+  assert.equal(act(g, 0, { kind:"sabotage" }), true);
+  assert.equal(act(g, 0, { kind:"eliminate" }), true);
+  assert.deepEqual(deductionView(g, 2).signalEvents, [], "no identities or effects through the wall");
+  assert.deepEqual(deductionView(g, 3).signalEvents, [], "145-unit emergency vision is respected");
+  g.sabotage = null;
+  assert.deepEqual(deductionView(g, 3).signalEvents, [], "restoring power cannot create a witness retroactively");
+});
+
+test("a meeting clears effects and a final elimination retains its victim transition without changing the winner", () => {
+  const g = playing(); advance(g,16);
+  Object.assign(g.players[0], { x:500,y:320 }); Object.assign(g.players[1], { x:520,y:320 });
+  assert.equal(act(g,0,{kind:"eliminate"}),true); assert.equal(g.phase,"playing");
+  Object.assign(g.players[2], { x:500,y:320 }); assert.equal(act(g,2,{kind:"report"}),true);
+  assert.equal(g.signalEvents.length,0); assert.deepEqual(deductionView(g,1).signalEvents,[]);
+  const final = playing(); advance(final,16); final.players[2].alive = false;
+  Object.assign(final.players[0], { x:500,y:320 }); Object.assign(final.players[1], { x:520,y:320 });
+  assert.equal(act(final,0,{kind:"eliminate"}),true); assert.equal(final.phase,"finished");
+  assert.equal(final.winner,"infiltrator"); assert.equal(deductionView(final,1).signalEvents[0].perspective,"victim");
+});
+
+test("repeated snapshots, reconnection baselines and new rounds cannot replay the same personal scene", () => {
+  const initial = { round:"one", game:{self:{id:1},signalEvents:[]} };
+  let value = receiveSignalEvents(null, initial);
+  const hit = { ...initial, game:{self:{id:1},signalEvents:[{id:"signal-1",perspective:"victim"}]} };
+  value = receiveSignalEvents(value.receipt,hit); assert.equal(value.reaction.perspective,"victim");
+  assert.equal(receiveSignalEvents(value.receipt,hit).reaction,null);
+  assert.equal(receiveSignalEvents(null,hit).reaction,null,"reconnecting as a ghost does not replay the cinematic");
+  value = receiveSignalEvents(value.receipt,{...initial,round:"two"});
+  assert.equal(receiveSignalEvents(value.receipt,{...hit,round:"two"}).reaction.perspective,"victim");
+});
+
+test("all twelve workshop guardians resolve movement, work and reaction frames; reduced motion stays still", async () => {
+  for (const member of roster(12)) {
+    const id = ["tecnoia","ordenia","balance","conectia","norte","cierreia","festivia","aliania","prisma","armonia","radaria","agilia"][member.id];
+    const atlas = ["tecnoia","conectia","cierreia"].includes(id) ? JSON.parse(await fs.readFile(`public/characters/${id}/sprites-v2.json`,"utf8")) : null;
+    const frames = [];
+    for (const motion of [{pose:"idle",seconds:.3},{pose:"moving",seconds:.3},{pose:"power",seconds:.3},{pose:"damage",seconds:.2},{pose:"defeat",seconds:.5}]) {
+      const frame = guardianFrame(id,motion,atlas); frames.push(frame);
+      assert.ok(frame.x >= 0 && frame.y >= 0 && frame.x+frame.w <= frame.sheetWidth && frame.y+frame.h <= frame.sheetHeight);
+      const reduced = guardianFrame(id,motion,atlas,true);
+      assert.deepEqual(reduced, guardianFrame(id,{...motion,seconds:9},atlas,true));
+    }
+    assert.notDeepEqual(frames[0],frames[1]);
+  }
+  assert.equal(guardianMotion({id:1,moving:true}).pose,"moving");
+  assert.equal(guardianMotion({id:1,working:true}).pose,"power");
+  assert.equal(guardianMotion({id:1},[{target:1,age:.1}]).pose,"damage");
+  assert.equal(guardianMotion({id:1},[{target:1,age:.5}]).pose,"defeat");
+});
+
+test("working animations do not distinguish real tasks from an infiltrator's coartada", () => {
+  const g = createDeduction(roster(4),0,"boreal"); advance(g,5.05);
+  const map=getWorkshopMap("boreal");
+  for (const id of [0,1]) { const station=map.stations.find(s=>s.id===g.players[id].tasks[0].id); Object.assign(g.players[id],{x:station.x,y:station.y}); assert.equal(act(g,id,{kind:"task"}),true); }
+  for (const id of [0,1]) { const self=deductionView(g,id).players.find(p=>p.id===id); assert.equal(self.working,true); assert.equal(guardianMotion(self).pose,"power"); }
+});
 
 test("the consultation plan exposes only the viewer's position and tasks across all maps", () => {
   for (const map of WORKSHOP_MAPS) {
@@ -58,9 +159,10 @@ test("lobby guidance identifies missing players, connection, readiness and host 
   assert.match(lobbyGuidance(players, 1, 0), /Esperando que quien organiza/);
 });
 
-test("three large maps have distinct geometry and walkable routes to every mission and repair panel", () => {
+test("three large maps each have seven locations and walkable routes to every mission and repair panel", () => {
   const layouts = new Set();
   for (const map of WORKSHOP_MAPS) {
+    assert.equal(map.zones.length,7); assert.equal(map.stations.length,7); assert.equal(new Set(map.zones.map(z=>z.id)).size,7); assert.ok(map.stations.some(s=>s.id==="archivo"));
     assert.ok(map.width * map.height >= 4 * 1000 * 640); layouts.add(JSON.stringify(map.walls));
     assert.ok(canStandOnMap(map, map.meeting.x, map.meeting.y));
     const queue = [{ x: Math.floor(map.meeting.x / 40) * 40 + 20, y: Math.floor(map.meeting.y / 40) * 40 + 20 }], seen = new Set();
@@ -74,7 +176,7 @@ test("three large maps have distinct geometry and walkable routes to every missi
   assert.equal(layouts.size,3);
 });
 
-test("six interactive mission types require valid ordered inputs and completion is counted once", () => {
+test("seven interactive mission types require valid ordered inputs and completion is counted once", () => {
   for(const map of WORKSHOP_MAPS){
     const g=createMapPractice({mapId:map.id});
     for(const station of map.stations){
@@ -89,7 +191,7 @@ test("six interactive mission types require valid ordered inputs and completion 
       if(station.id==='regalos')assert.equal(targets.size,3);
       assert.equal(practiceAction(g,'taskStep',last),false);
     }
-    assert.deepEqual(practiceView(g).progress,{done:6,total:6});assert.equal(g.phase,'playing');
+    assert.deepEqual(practiceView(g).progress,{done:7,total:7});assert.equal(g.phase,'playing');
   }
 });
 
@@ -208,7 +310,21 @@ async function peer(url, origin = "http://127.0.0.1:5174") {
   return { ws, messages, send: m => ws.send(JSON.stringify(m)), async wait(predicate) { const until = Date.now() + 4000; while (Date.now() < until) { const found = messages.find(predicate); if (found) return found; await new Promise(r => setTimeout(r, 10)); } throw Error("Timed out waiting for deduction message"); } };
 }
 
-test("network rooms retain the host map for all clients, reject unknown maps and advertise version 2", async () => {
+test("the shared room always uses code 7 and a second creation cannot replace its host or map", async () => {
+  const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));
+  const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,peers=[];
+  try {
+    const host=await peer(url);peers.push(host);host.send({t:"create",name:"Organiza siete",character:"tecnoia",mapId:"boreal"});
+    const first=await host.wait(m=>m.t==="joined");assert.equal(first.code,"7");const original=server.deductionRooms.get("7");
+    const second=await peer(url);peers.push(second);second.send({t:"create",name:"Otro equipo",character:"ordenia",mapId:"aurora"});
+    assert.match((await second.wait(m=>m.t==="error")).message,/sala 7 ya/);
+    assert.equal(server.deductionRooms.size,1);assert.equal(server.deductionRooms.get("7"),original);assert.equal(original.mapId,"boreal");
+    second.send({t:"join",code:"7",name:"Otro equipo",character:"ordenia"});assert.equal((await second.wait(m=>m.t==="joined")).code,"7");
+    assert.equal(original.players.size,2);assert.equal(original.host,first.side);
+  } finally {for(const p of peers)p.ws.terminate();await server.close();}
+});
+
+test("network rooms retain the host map for all clients, reject unknown maps and advertise the current map version", async () => {
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,'127.0.0.1',r));const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,peers=[];
   try{
     const a=await peer(url);peers.push(a);a.send({t:'create',name:'Anfitrion',character:'tecnoia',mapId:'inventado'});assert.match((await a.wait(m=>m.t==='error')).message,/mapa/);
@@ -224,7 +340,7 @@ test("network rooms retain the host map for all clients, reject unknown maps and
       await a.wait(m=>m.t==='state'&&(m.game?.self.puzzle?.step===c.step+1||m.game?.self.tasks.some(t=>t.id==='luces'&&t.done)));
     }
     assert.equal(room.game.players[0].tasks[0].done,true);
-    const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);assert.equal((await health.json()).workshopVersion,2);
+    const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);assert.equal((await health.json()).workshopVersion,WORKSHOP_VERSION);
   }finally{for(const p of peers)p.ws.terminate();await server.close();}
 });
 test("four real clients receive different private roles, shared rounds and token-based recovery without leaking secrets", async () => {
@@ -243,6 +359,27 @@ test("four real clients receive different private roles, shared rounds and token
     const resumed = await recovered.wait(m => m.t === "state" && m.game); assert.equal(resumed.game.self.role, snapshots[0].game.self.role);
     recovered.send({ t: "leave" }); const result = await peers[1].wait(m => m.t === "state" && m.game?.phase === "finished"); assert.equal(result.game.reason, "abandon"); assert.equal(result.game.winner, null);
   } finally { for (const p of peers) p.ws.terminate(); await server.close(); }
+});
+test("real WebSocket snapshots deliver the victim, actor and witness effects without broadcasting a distant attack", async () => {
+  const server = createArenaServer(); await new Promise(r => server.server.listen(0,"127.0.0.1",r));
+  const url = `ws://127.0.0.1:${server.server.address().port}/deduccion`, peers = [];
+  try {
+    const host=await peer(url);peers.push(host);host.send({t:"create",name:"Escena 0",character:"tecnoia"});const joined=await host.wait(m=>m.t==="joined");
+    for(let i=1;i<4;i++){const p=await peer(url);peers.push(p);p.send({t:"join",code:joined.code,name:`Escena ${i}`,character:"ordenia"});await p.wait(m=>m.t==="joined");}
+    for(const p of peers)p.send({t:"ready",ready:true});await new Promise(r=>setTimeout(r,50));host.send({t:"start"});
+    const first=await host.wait(m=>m.t==="state"&&m.game);const room=server.deductionRooms.get(joined.code),g=room.game;
+    advance(g,21);const actor=g.players.find(p=>p.role==="infiltrator"),[victim,witness,far]=g.players.filter(p=>p.id!==actor.id);
+    Object.assign(actor,{x:500,y:320});Object.assign(victim,{x:520,y:320});Object.assign(witness,{x:550,y:320});Object.assign(far,{x:900,y:550});
+    peers[actor.id].send({t:"act",round:first.round,action:"eliminate"});
+    for(const [p,perspective] of [[actor,"actor"],[victim,"victim"],[witness,"witness"]]){
+      const received=await peers[p.id].wait(m=>m.t==="state"&&m.game?.signalEvents?.length);
+      assert.equal(received.game.signalEvents[0].perspective,perspective);assert.equal("witnesses" in received.game.signalEvents[0],false);
+      assert.equal(received.game.roster.some(member=>"role" in member),false);
+    }
+    const distant=await peers[far.id].wait(m=>m.t==="state"&&m.game?.phase==="playing");assert.deepEqual(distant.game.signalEvents,[]);
+    assert.equal(victim.alive,false);assert.equal(g.phase,"playing");assert.equal(deductionProgress(g).total,9);
+    const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);assert.equal((await health.json()).signalEffectsVersion,1);
+  } finally { for(const p of peers)p.ws.terminate();await server.close(); }
 });
 test("room admission prevents duplicate aliases, a ninth player and joins after start; invalid origins are rejected", async () => {
   const server = createArenaServer(); await new Promise(r => server.server.listen(0, "127.0.0.1", r)); const url = `ws://127.0.0.1:${server.server.address().port}/deduccion`, peers = [];

@@ -8,6 +8,7 @@ export default function WorkshopPlan({ game, pinned, onSelect, onClose, practice
       <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Pasillos, salas, mesa de reunión y tu ubicación">
         {map.floors.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="#365361"/>)}
         {map.zones.map(zone => <rect key={zone.id} x={zone.x+8} y={zone.y+8} width={zone.w-16} height={zone.h-16} rx="20" fill={zone.color} fillOpacity=".6"/>)}
+        {map.zones.map(zone => <text key={`label-${zone.id}`} x={zone.x+zone.w/2} y={zone.y+38} textAnchor="middle" fontSize="29" fontWeight="600" fill={zone.accent}>{zone.label}</text>)}
         {map.walls.map((wall, i) => <rect key={i} x={wall.x} y={wall.y} width={wall.w} height={wall.h} fill="#b1c3c0"/>)}
         <circle cx={map.meeting.x} cy={map.meeting.y} r="44" fill="#a8c0ad"/><text x={map.meeting.x} y={map.meeting.y+85} textAnchor="middle" fontSize="32" fill="#e6e8c7">Reunión</text>
         {panels.map(panel => <g key={panel.id}><circle cx={panel.x} cy={panel.y} r="30" fill={panel.done ? "#94d59b" : "#f5a08d"}/><text x={panel.x} y={panel.y+10} textAnchor="middle" fontSize="32" fill="#132b2d">{panel.done ? "✓" : "!"}</text></g>)}

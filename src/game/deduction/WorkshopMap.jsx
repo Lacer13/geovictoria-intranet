@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { AREA_CHARACTERS } from "../roster.js";
+import WorkshopGuardian from "./WorkshopGuardian.jsx";
+import { useReducedWorkshopMotion } from "./useReducedWorkshopMotion.js";
+import { guardianMotion } from "./guardianMotion.js";
 import { getWorkshopMap, visionPolygon } from "./maps.js";
 import { RoomMarkings, WorkshopFurniture } from "./WorkshopDecor.jsx";
 
@@ -26,12 +28,15 @@ function StationArt({ id, active, done }) {
     {id === "regalos" && <g stroke={glow} strokeWidth="2" fill="#774555"><rect x="-20" y="-10" width="40" height="28" rx="2"/><path d="M0-10V18M-20-2H20M0-10C-26-34-24 0 0-10C26-34 24 0 0-10" fill="none"/></g>}
     {id === "envios" && <g stroke={glow} strokeWidth="2" fill="none"><path d="M-25-12H4V12H-25ZM4-3H17L25 5V12H4"/><circle cx="-16" cy="14" r="5"/><circle cx="16" cy="14" r="5"/></g>}
     {id === "faro" && <g stroke={glow} strokeWidth="2" fill="none"><path d="M-13 17L-8-8H8L13 17ZM-14-8V-19H14V-8ZM-18-19L0-29L18-19M-19-13H-30M19-13H30"/><path d="M-7 5H7"/></g>}
+    {id === "archivo" && <g stroke={glow} strokeWidth="2" fill="none"><path d="M-26-13H2V16H-26ZM-20-5H-4M-20 2H-4M-20 9H-9M12 10H30V17H12ZM17 10V-2H25V10Z"/><circle cx="21" cy="-7" r="7"/></g>}
     <circle cx="-28" cy="29" r="3" fill={glow}/><path d="M-18 29H22" stroke="#62888c" strokeWidth="3"/>
     {done && <g><circle cx="44" cy="-30" r="14" fill="#b7e3af"/><path d="M37-30L42-25L51-35" stroke="#193f32" strokeWidth="3" fill="none"/></g>}
   </g>;
 }
 
 export default function WorkshopMap({ game, pinned, overview = false }) {
+  const reduced = useReducedWorkshopMotion();
+  const events = game.signalEvents || [];
   const map = getWorkshopMap(game.mapId), STATIONS = map.stations, REACTORS = map.reactors, WALLS = map.walls;
   const me = game.self, roster = game.roster, id = useId().replaceAll(":", ""), floor = `${id}-floor`, vision = `${id}-vision`, light = `${id}-light`, sight = `${id}-sight`, radial = `${id}-radial`;
   const [portraitCamera, setPortraitCamera] = useState(() => matchMedia("(max-width: 720px) and (orientation: portrait)").matches);
@@ -73,9 +78,16 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
     {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
       <ellipse cy="23" rx="27" ry="11" fill="#0005"/>
       <circle r="27" fill="none" stroke={member.color} strokeWidth={p.id === me.id ? 4 : 2}/>
-      <image href={AREA_CHARACTERS.find(c => c.id === member.character)?.thumbnail} x="-31" y="-43" width="62" height="68" className="deduction-portrait"/>
+      <WorkshopGuardian character={member.character} motion={guardianMotion(p, events, game.time || 0)} reduced={reduced} facing={p.facing} size={84}/>
       <text y="44" textAnchor="middle" fill={member.color} fontSize="16" fontWeight="700" stroke="#0b2b25" strokeWidth="4" paintOrder="stroke">{member.name}{p.id === me.id ? " · tú" : ""}</text>
     </g>; })}
+    {events.map(event => <g key={event.id} className="signal-map-effect" aria-hidden="true">
+      <path d={`M${event.actorX} ${event.actorY}L${event.x} ${event.y}`} stroke="#edb296" strokeWidth="5" strokeDasharray="5 7"/>
+      <g transform={`translate(${event.x},${event.y})`}>
+        <circle className="signal-map-ring" r="36" fill="none" stroke="#a8dfe5" strokeWidth="3"/>
+        {!game.players.some(p => p.id === event.target) && <g className="signal-event-victim"><WorkshopGuardian character={roster.find(p => p.id === event.target)?.character} motion={guardianMotion({ id:event.target },[event])} reduced={reduced} size={84}/></g>}
+      </g>
+    </g>)}
     </g>
   </svg>;
 }

@@ -13,7 +13,7 @@ Este roadmap amplía la modalidad publicada del [taller](sabotaje-en-el-taller.m
 | 3. Visión y descubrimiento | Ver solo el entorno cercano y necesitar desplazarse para investigar. | Rango y bloqueo por paredes implementados; equilibrio pendiente. | Nadie ve personajes, nombres o señales a través de paredes durante la exploración; las acciones respetan la misma visibilidad que el servidor. |
 | 4. Orientación y controles | Saber qué hacer, dónde ir y por qué una acción está disponible. | Plano de tareas, objetivo contextual, guía de vestíbulo y confirmación de voto publicados. Piloto humano pendiente. | Personas nuevas completan dos tareas y participan en una reunión sin explicación externa. |
 | 5. Tareas interactivas | Manipular luces, regalos y dispositivos en lugar de esperar siempre la misma barra. | Seis familias implementadas; tareas entre salas pendientes. | Cada tarea funciona con toque y teclado y el servidor valida su resultado una sola vez. |
-| 6. Ambiente y personajes | Dar vida al taller con movimiento y sonido discretos. | Pendiente. | Los efectos ayudan a reconocer acciones y se pueden reducir o silenciar. |
+| 6. Ambiente y personajes | Dar vida al taller con movimiento y sonido discretos. | Desactivación, transición a apoyo y sprites de guardianes en revisión local. Ambiente y sonido pendientes. | Los efectos ayudan a reconocer acciones y se pueden reducir o silenciar. |
 | 7. Piloto y publicación | Jugar una ronda clara y estable en los dispositivos del equipo. | Pendiente por entrega. | Prueba humana con cuatro y ocho participantes, reconexión, votación y ganador consistente. |
 
 Las etapas siguen este orden. No se fijan fechas de las siguientes entregas hasta validar la primera con el usuario.
@@ -69,7 +69,7 @@ Las reuniones tendrán una secuencia clara: quién convoca, conversación, selec
 
 Las seis familias ya tienen pasos interactivos: circuitos, clasificación, reguladores, manifiesto, sintonización y orientación del faro. Se puede cerrar una tarea y volver al mapa; el servidor comprueba proximidad, visibilidad y avance. Una coartada del infiltrado no suma al equipo. La siguiente tanda añadirá misiones de varias salas y acciones propias de cada escenario.
 
-Los efectos se incorporarán después de tener controles claros: caminar, usar una estación, reparar energía, perder la señal y celebrar. El sonido tendrá control de volumen y silencio. La iluminación de un sabotaje y los indicadores de reparación comunicarán el problema sin destellos intensos. Se respetará la preferencia de movimiento reducido.
+La tanda de animación en revisión añade reposo, movimiento, trabajo y reacción de los guardianes, una escena de pérdida de señal y una guía de apoyo. La demostración se abre desde práctica sin cambiar su avance. Los efectos ambientales, de reparación y celebración y el sonido se incorporarán después. El sonido tendrá control de volumen y silencio. La iluminación de un sabotaje y los indicadores de reparación comunicarán el problema sin destellos intensos. La reproducción de sprites y los efectos respetan la preferencia de movimiento reducido.
 
 La primera entrega utiliza SVG, CSS y los personajes existentes. Este roadmap no añade suscripciones, compras de recursos ni servicios de pago. Cualquier recurso nuevo tendrá una licencia compatible y registrada en el repositorio.
 
@@ -108,3 +108,25 @@ En producción se creó una sala de Estación Aurora con un navegador y tres cli
 ## Publicación de plano y ambiente · 1 de diciembre de 2026
 
 Se fusionó el [PR #24](https://github.com/Lacer13/geovictoria-intranet/pull/24), commit `7b0aa4940751c29c499bfee8a271d98a0bf74e59`, y se promovió la vista previa revisada `5e72f5e52ceea455` a Hosting principal. Los 65 recursos del cliente coinciden con la compilación local y la vista previa. Pasaron 187 pruebas del portal y las verificaciones de GitHub Actions, incluidas compilación y reglas en emulador. En producción se comprobaron la sala y reunión de cuatro conexiones, plano, selección de tarea, voto confirmado, resultado compartido y práctica de Nébula. Consola sin errores. Esta mejora conserva el servidor y las reglas publicados. Registro técnico: `docs/releases/taller-plano-ambiente-production-2026-12-01.json`.
+
+## Secuencia de mejoras acordada · 1 de diciembre de 2026
+
+El siguiente trabajo se divide en entregas que se puedan probar por separado. No se considera implementada una etapa solo por quedar incluida en esta lista.
+
+| Entrega | Alcance | Estado |
+| --- | --- | --- |
+| 1. Desactivación y guardianes | Escena de interferencia, transición a fantasma, guía de apoyo, reacción del infiltrado y testigos y sprites de los doce guardianes. | Implementada en local; publicación pendiente. |
+| 2. Salas con vida y sonido | Cintas de Envíos, luces y monitores, movimiento discreto en Nébula; efectos con silencio, volumen y movimiento reducido. | Siguiente entrega. |
+| 3. Sabotajes distintos | Luces, comunicaciones y puertas temporales con reparaciones y límites propios, sin revelar posiciones ocultas. | Pendiente. |
+| 4. Tareas entre salas | Recoger y entregar objetos o activar estaciones en orden, con avance validado por servidor y recuperación al volver. | Pendiente. |
+| 5. Partida individual con bots | Guardianes automáticos, infiltrado, reuniones y resultado completo; modalidad distinta de la práctica actual. | Pendiente. |
+
+La primera entrega añade eventos de pérdida de señal al servidor y requiere publicar Render y Hosting juntos. `/health` anuncia `signalEffectsVersion: 1`; el cliente comprueba esa capacidad antes de abrir una sala. Los clientes anteriores siguen entendiendo los datos existentes. No se añaden dependencias ni se cambian reglas de Firestore.
+
+La validación local aprobó 194 pruebas del portal, incluidas 32 de deducción. Los casos nuevos cubren efectos personalizados en cuatro conexiones WebSocket, visión por paredes, reducción de alcance por sabotaje, testigos que llegan tarde, fantasmas, caducidad, reunión, desactivación final, deduplicación tras reconexión y fotogramas de los doce guardianes. La demostración se revisó a 320×568, 844×390 y escritorio; no desborda el documento. En una sala local con un navegador y tres clientes se comprobó la pérdida de señal y el movimiento posterior como apoyo. Consola sin errores. Capturas `design/deduction/2026-12-01/senal-*.jpg`. El piloto humano en teléfonos físicos continúa pendiente.
+
+## Ajustes solicitados antes de continuar con ambiente
+
+La siguiente publicación de la entrega 1 incorpora código de entrada fijo **7** y siete habitaciones por escenario. Archivo se añade con una tarea interactiva de sellado de registros; la plaza central conserva su función de reunión. El reparto de tareas en línea usa las siete estaciones sin cambiar las tres tareas por participante. Se incrementa la versión de mapas a 3 y se prueba que todos sus destinos sean transitables. La sala compartida 7 no se sobrescribe al intentar crearla otra vez.
+
+Después de publicar y comprobar esta entrega se retomará la entrega 2, salas con vida y sonido. Las etapas posteriores conservan su orden.

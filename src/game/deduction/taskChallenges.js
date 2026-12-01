@@ -1,4 +1,4 @@
-const types = { luces: "wires", regalos: "sort", energia: "power", envios: "sequence", antena: "signal", faro: "align" };
+const types = { luces: "wires", regalos: "sort", energia: "power", envios: "sequence", antena: "signal", faro: "align", archivo: "stamp" };
 export function beginChallenge(station, player, time) {
   const seed = (player.id + Math.floor(time * 10)) % 4;
   const type = types[station.id], total = ["wires","sequence"].includes(type) ? 4 : 3;
@@ -9,6 +9,7 @@ function expected(c) {
   if(c.type === "signal") return [3,7,5][c.step] + c.seed;
   if(c.type === "align") return (c.seed + c.step * 2) % 8;
   if(c.type === "sort") return (c.seed + c.step) % 3;
+  if(c.type === "stamp") return (c.seed + c.step * 2) % 4;
   return (c.seed + c.step * 3) % 4;
 }
 export function advanceChallenge(c, action, time) {

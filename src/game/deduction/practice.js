@@ -25,8 +25,8 @@ export function practiceAction(g, kind, values = {}) {
 export function practiceView(g, limitedVision = true) {
   const map = getWorkshopMap(g.mapId), p = g.players[0], station = map.stations.find(s => distance(p, s) <= 90);
   return {
-    mapId: map.id, phase: "playing", self: { ...structuredClone(p), puzzle: challengeView(p.puzzle) }, roster: [{ id: 0, name: p.name, character: p.character, color: p.color }],
-    players: [{ id: 0, x: p.x, y: p.y, alive: true, moving: p.moving }], bodies: [],
+    mapId: map.id, phase: "playing", time: g.time, self: { ...structuredClone(p), puzzle: challengeView(p.puzzle) }, roster: [{ id: 0, name: p.name, character: p.character, color: p.color }],
+    players: [{ id: 0, x: p.x, y: p.y, alive: true, moving: p.moving, facing: p.facing || 1, working: !!(p.channel || p.puzzle) }], bodies: [], signalEvents: [],
     vision: limitedVision ? g.sabotage ? 145 : 280 : Math.hypot(map.width, map.height),
     sabotage: g.sabotage ? { repaired: [...g.sabotage.repaired] } : null,
     progress: { done: p.tasks.filter(t => t.done).length, total: p.tasks.length },

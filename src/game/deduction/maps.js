@@ -1,7 +1,8 @@
 import { WALLS, STATIONS, REACTORS } from "./legacyMap.js";
 
-const colors = ["#7169a2", "#a26274", "#518a7d", "#a68b52", "#527da3", "#588d9c"];
-const accents = ["#c9b6ef", "#efbdc8", "#a5e0c2", "#f1d399", "#b5dafa", "#b4e9eb"];
+const MAP_STATIONS = [...STATIONS, { id: "archivo", name: "Sellar registros", area: "Archivo", icon: "▤" }];
+const colors = ["#7169a2", "#a26274", "#518a7d", "#a68b52", "#527da3", "#588d9c", "#82684e"];
+const accents = ["#c9b6ef", "#efbdc8", "#a5e0c2", "#f1d399", "#b5dafa", "#b4e9eb", "#edcfae"];
 const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 const rect = (x, y, w, h) => ({ x, y, w, h });
 function perimeter(floors, width, height) {
@@ -25,29 +26,29 @@ function perimeter(floors, width, height) {
   return walls;
 }
 function makeMap({ id, name, description, width, height, theme, rooms, corridors, meeting }) {
-  const zones = rooms.map((r, i) => ({ ...r, id: STATIONS[i].id, label: STATIONS[i].area, color: colors[i], accent: accents[i], number: String(i + 1).padStart(2, "0") }));
+  const zones = rooms.map((r, i) => ({ ...r, id: MAP_STATIONS[i].id, label: MAP_STATIONS[i].area, color: colors[i], accent: accents[i], number: String(i + 1).padStart(2, "0") }));
   const floors = [...rooms, ...corridors], obstacles = rooms.map(r=>rect(r.x+r.w-140,r.y+60,80,40)), walls = [...perimeter(floors, width, height), ...obstacles];
   return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, meeting, interactive: true,
-    stations: STATIONS.map((s, i) => ({ ...s, x: rooms[i].x + rooms[i].w / 2, y: rooms[i].y + rooms[i].h / 2 })),
+    stations: MAP_STATIONS.map((s, i) => ({ ...s, x: rooms[i].x + rooms[i].w / 2, y: rooms[i].y + rooms[i].h / 2 })),
     reactors: [{ id: "norte", name: "Panel norte", x: meeting.x, y: meeting.y - 90 }, { id: "sur", name: "Panel sur", x: meeting.x, y: meeting.y + 90 }],
   };
 }
 const legacy = { id: "clasico", name: "Taller original", description: "El recorrido compacto de la primera versión.", width: 1000, height: 640, theme: "boreal", interactive: false, walls: WALLS, stations: STATIONS, reactors: REACTORS, meeting: { x: 500, y: 320 }, floors: [rect(20, 20, 960, 600)], zones: [] };
 export const WORKSHOP_MAPS = [
   makeMap({ id: "boreal", name: "Taller Boreal", description: "Tres circuitos conectan talleres, almacenes y la plaza central.", width: 2000, height: 1280, theme: "boreal", meeting: { x: 1000, y: 640 },
-    rooms: [rect(120,80,400,320),rect(120,840,440,320),rect(800,80,400,320),rect(800,880,400,320),rect(1480,120,400,320),rect(1480,840,400,320)],
+    rooms: [rect(120,80,400,320),rect(120,840,440,320),rect(800,80,400,320),rect(800,880,400,320),rect(1480,120,400,320),rect(1480,840,400,320),rect(80,440,440,360)],
     corridors: [rect(240,560,1520,160),rect(280,240,160,800),rect(920,240,160,800),rect(1600,280,160,760),rect(280,240,1480,120),rect(320,960,1400,120),rect(800,520,400,280)],
   }),
   makeMap({ id: "aurora", name: "Estación Aurora", description: "Un anillo exterior y un pasillo de observación largo cambian los encuentros.", width: 2320, height: 1440, theme: "aurora", meeting: { x: 1160, y: 720 },
-    rooms: [rect(120,120,520,360),rect(80,960,480,320),rect(920,80,480,320),rect(960,1080,560,240),rect(1720,160,480,400),rect(1760,1000,440,320)],
+    rooms: [rect(120,120,520,360),rect(80,960,480,320),rect(920,80,480,320),rect(960,1080,560,240),rect(1720,160,480,400),rect(1760,1000,440,320),rect(120,560,520,320)],
     corridors: [rect(320,360,160,840),rect(1920,400,160,800),rect(1160,640,920,160),rect(400,240,1640,120),rect(320,1160,1760,120),rect(1080,800,160,200),rect(400,920,840,120),rect(1000,560,320,320)],
   }),
   makeMap({ id: "nebula", name: "Jardín Nébula", description: "Dos alas de invernaderos, galerías y un jardín central para orientarse.", width: 1920, height: 1680, theme: "nebula", meeting: { x: 960, y: 840 },
-    rooms: [rect(80,80,480,360),rect(80,680,400,360),rect(1200,80,560,360),rect(200,1240,480,320),rect(1320,640,480,400),rect(1160,1280,560,280)],
+    rooms: [rect(80,80,480,360),rect(80,680,400,360),rect(1200,80,560,360),rect(200,1240,480,320),rect(1320,640,480,400),rect(1160,1280,560,280),rect(680,80,360,360)],
     corridors: [rect(360,280,160,1160),rect(1400,280,160,1160),rect(400,240,1120,160),rect(360,800,1200,160),rect(400,1360,1120,120),rect(880,840,160,600),rect(760,640,400,400)],
   }),
 ];
-export const WORKSHOP_VERSION = 2;
+export const WORKSHOP_VERSION = 3;
 export const isWorkshopMap = id => id === "clasico" || WORKSHOP_MAPS.some(m => m.id === id);
 export const getWorkshopMap = (id = "clasico") => WORKSHOP_MAPS.find(m => m.id === id) || legacy;
 export function canStandOnMap(map, x, y, radius = 18) {
