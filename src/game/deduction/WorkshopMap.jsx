@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { AREA_CHARACTERS } from "../roster.js";
 import { getWorkshopMap, visionPolygon } from "./maps.js";
+import { RoomMarkings, WorkshopFurniture } from "./WorkshopDecor.jsx";
 
 const zones = [
   { x: 32, y: 32, w: 276, h: 252, color: "#525c8a", accent: "#b8c1f0", label: "LUCES", number: "01" },
@@ -42,7 +43,7 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
   const x = Math.max(0, Math.min(map.width - width, me.x - width / 2)), y = Math.max(0, Math.min(map.height - height, me.y - height / 2));
   return <svg className="deduction-map" viewBox={`${x} ${y} ${width} ${height}`} style={{ "--map-ratio": width / height }} role="img" aria-label={`Mapa ${map.name}. Consulta la vista general para localizar las salas y los pasillos.`}>
     <defs>
-      <pattern id={floor} width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#b7cfdf" strokeWidth=".7" opacity=".12"/></pattern>
+      <pattern id={floor} width={map.theme === "nebula" ? 48 : 32} height={map.theme === "nebula" ? 48 : 32} patternUnits="userSpaceOnUse">{map.theme === "nebula" ? <path d="M0 12H48M0 36H48M12 0V12M36 12V36M12 36V48" fill="none" stroke="#b6d3bb" strokeWidth="1" opacity=".13"/> : map.theme === "aurora" ? <path d="M8 0H24L32 16L24 32H8L0 16Z" fill="none" stroke="#bdb9e5" strokeWidth=".8" opacity=".16"/> : <path d="M32 0H0V32M4 4H8M24 28H28" fill="none" stroke="#b7cfdf" strokeWidth=".7" opacity=".16"/>}</pattern>
       <radialGradient id={light}><stop stopColor="#ecda9e" stopOpacity=".16"/><stop offset="1" stopColor="#ecda9e" stopOpacity="0"/></radialGradient>
       <radialGradient id={sight}><stop offset=".84" stopColor="black"/><stop offset="1" stopColor="white"/></radialGradient>
       <mask id={vision}><rect width={map.width} height={map.height} fill="white"/>{lit ? <rect width={map.width} height={map.height} fill="black"/> : <polygon points={polygon} fill="black"/>}</mask>
@@ -50,8 +51,9 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
       <clipPath id={`${id}-visible`}>{lit ? <rect width={map.width} height={map.height}/> : <polygon points={polygon}/>}</clipPath>
     </defs>
     <rect width={map.width} height={map.height} fill={map.theme === "nebula" ? "#09251f" : "#091b2d"}/>
-    {map.floors.map((r,i)=><g key={i} aria-hidden="true"><rect {...r} fill={map.theme === "nebula" ? "#264b43" : "#273e51"}/><rect {...r} fill={`url(#${floor})`}/></g>)}
+    {map.floors.map((r,i)=><g key={i} aria-hidden="true"><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={map.theme === "nebula" ? "#264b43" : map.theme === "aurora" ? "#343a59" : "#273e51"}/><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#${floor})`}/></g>)}
     {(map.zones.length ? map.zones : zones).map(zone => <g key={zone.number} aria-hidden="true"><rect x={zone.x+8} y={zone.y+8} width={zone.w-16} height={zone.h-16} rx="16" fill={zone.color} fillOpacity=".5"/><path d={`M${zone.x+24} ${zone.y+20}h${zone.w-48}`} stroke={zone.accent} strokeOpacity=".7" strokeWidth="4"/><text x={zone.x+24} y={zone.y+46} fontSize="18" fontWeight="700" letterSpacing="2" fill={zone.accent}>{zone.number} · {zone.label}</text></g>)}
+    {map.zones.map(zone => <RoomMarkings key={zone.id} zone={zone} theme={map.theme}/>)}
     {map.corridors?.map((r,i)=><path key={i} d={r.w>r.h ? `M${r.x+30} ${r.y+r.h/2}h${r.w-60}` : `M${r.x+r.w/2} ${r.y+30}v${r.h-60}`} stroke="#c3d9bb" strokeWidth="2" strokeOpacity=".2" strokeDasharray="8 16" aria-hidden="true"/>)}
     {STATIONS.map(station => { const task = me.tasks.find(t => t.id === station.id), active = task && !task.done; return <g key={station.id} transform={`translate(${station.x},${station.y})`} className={pinned === station.id ? "is-pinned" : ""}>
       <ellipse cy="10" rx="90" ry="80" fill={`url(#${light})`} aria-hidden="true"/>
@@ -61,8 +63,9 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
       <text y="63" textAnchor="middle" fontSize="15" fontWeight="600" fill={task?.done ? "#bee8b4" : "#e4e8df"}>{station.area}</text>
     </g>; })}
     {WALLS.map((wall, i) => <g key={i} aria-hidden="true"><rect x={wall.x + 5} y={wall.y + 7} width={wall.w} height={wall.h} rx="5" fill="#07151d" fillOpacity=".6"/><rect x={wall.x} y={wall.y} width={wall.w} height={wall.h} rx="5" fill="#637d89"/><path d={`M${wall.x + 3} ${wall.y + 4}v${wall.h - 8}`} stroke="#b4c9c5" strokeOpacity=".6" strokeWidth="3"/></g>)}
+    {map.obstacles?.map((item,i) => <WorkshopFurniture key={i} item={item} theme={map.theme}/>)}
     <g aria-hidden="true" transform={`translate(${map.meeting.x-500},${map.meeting.y-320})`}><ellipse cx="500" cy="330" rx="66" ry="48" fill="#0b202d"/><ellipse cx="500" cy="317" rx="65" ry="48" fill="#426271" stroke="#95b4b5" strokeWidth="3"/><ellipse cx="500" cy="310" rx="48" ry="32" fill="#233e51"/><path d="M482 310H518M500 292V328" stroke="#adbea4" strokeWidth="2"/><circle cx="500" cy="310" r="12" fill="#e0c57c"/><text x="500" y="393" textAnchor="middle" fontSize="13" letterSpacing="2" fill="#d1dccb">PLAZA DEL EQUIPO</text></g>
-    {game.sabotage && REACTORS.map(r => <g key={r.id}><circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
+    {game.sabotage && REACTORS.map(r => <g key={r.id}>{pinned === r.id && <circle cx={r.x} cy={r.y} r="37" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}<circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
     <rect width={map.width} height={map.height} fill="#06121dfd" mask={`url(#${vision})`} pointerEvents="none"/>
     <rect width={map.width} height={map.height} fill="#06121df0" mask={`url(#${radial})`} pointerEvents="none"/>
     <g clipPath={`url(#${id}-visible)`}>

@@ -5,7 +5,7 @@ Modalidad de deducción para 4–8 personas, cada una desde su dispositivo, con 
 ## Cómo jugar
 
 - El servidor asigna un infiltrado en secreto. Cada guardián tiene tres tareas; el equipo gana al completarlas todas o expulsar al infiltrado.
-- En computadora se usan las flechas o WASD. En teléfono se usa la cruceta. Seleccionar una tarea muestra su dirección; al acercarse se habilita Trabajar. Hay que permanecer quieto 2,5 segundos.
+- En computadora se usan las flechas o WASD. En teléfono se usa la cruceta. Seleccionar una tarea muestra su dirección; al acercarse se habilita Trabajar. Los tres escenarios tienen misiones interactivas; el taller original conserva el trabajo de 2,5 segundos sin moverse.
 - El infiltrado puede fingir tareas, desactivar a un guardián cercano y sabotear la energía. Las tareas fingidas no aumentan el progreso del equipo. Un sabotaje exige reparar los dos paneles centrales en 45 segundos.
 - Se puede reportar una señal perdida cercana o convocar una reunión desde la mesa central, una vez por persona. Primero hay 20 segundos para conversar; después, 25 para elegir y confirmar el voto. Los mensajes rápidos sirven para compartir pistas sin escribir en el teléfono.
 - Los votos se revelan juntos al cerrar. Empate u omisión no expulsan a nadie. Quien queda fuera puede seguir completando tareas como fantasma, pero no vota ni envía mensajes.
@@ -13,6 +13,16 @@ Modalidad de deducción para 4–8 personas, cada una desde su dispositivo, con 
 - Tras el resultado, quien organiza puede volver al vestíbulo y reutilizar el mismo código. Todos deben confirmar otra vez que están listos.
 
 La partida ocupa la pantalla disponible. En móvil vertical la cámara sigue al guardián con una vista más cercana. El rol se puede consultar de nuevo; los demás dispositivos no reciben esa información antes del resultado.
+
+## Mejoras locales en revisión · 1 de diciembre de 2026
+
+El botón **Plano** abre un esquema de salas y pasillos con tu ubicación, tus tareas y los paneles de una emergencia. Elegir una tarea la marca al regresar al recorrido; Escape cierra el plano y devuelve el foco al botón. No muestra posiciones ajenas, señales perdidas ni roles. En línea la ronda continúa y el personaje deja de moverse mientras consultas; en práctica se detiene la simulación.
+
+Durante la ronda aparece el objetivo pendiente y una indicación para actuar o consultar los pasillos. Una emergencia dirige al panel pendiente más cercano; los fantasmas siguen recibiendo sus tareas. El vestíbulo indica cuántas personas faltan, quién debe confirmar que está listo y cuándo puede empezar quien organiza. La confirmación del voto muestra el nombre elegido. Se corrigió el acceso a las estaciones antes de inicializarlas, que podía impedir abrir una reunión.
+
+Los escenarios comparten la geometría publicada y suman detalles propios: controles de taller en Boreal, consolas de observación y baldosas hexagonales en Aurora, y jardineras y suelo de invernadero en Nébula. El mobiliario elevado coincide con los obstáculos existentes; las marcas decorativas están pintadas en el suelo. Se corrigieron las dimensiones SVG de los suelos para que se dibujen los pasillos.
+
+Verificación local: 187 pruebas del portal aprobadas, incluidas 25 de deducción; lint de los archivos del juego y compilación aprobados. En navegador se revisaron los tres escenarios, selección de tareas y cierre del plano con Escape; en una sala local con un navegador y tres clientes WebSocket se comprobó preparación, inicio, reunión y confirmación del voto. Se revisó el plano a 320×568 y 844×390, y el mapa a 1366×768, sin desbordamiento del documento. Consola sin errores. Capturas en `design/deduction/2026-12-01/`. Esta entrega aún no está publicada; continúa pendiente la valoración en teléfonos físicos.
 
 ## Red y operación
 

@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 
-export function DeductionOverlay({ children, label }) {
-  const ref = useRef(null);
+export function DeductionOverlay({ children, label, onClose }) {
+  const ref = useRef(null), closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const node = ref.current, previous = document.activeElement;
     node.focus({ preventScroll: true });
     const trap = event => {
+      if (event.key === "Escape" && closeRef.current) { event.preventDefault(); event.stopPropagation(); closeRef.current(); return; }
       if (event.key !== "Tab") return;
       const items = [...node.querySelectorAll("button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,a[href]")].filter(n => n.getClientRects().length);
       if (!items.length) { event.preventDefault(); return; }

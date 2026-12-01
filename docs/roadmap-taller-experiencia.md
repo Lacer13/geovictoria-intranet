@@ -2,16 +2,16 @@
 
 El taller debe sentirse como un lugar que se pueda reconocer, explorar y aprender a jugar. Por indicación del usuario, Among Us es la referencia de experiencia: recorrer salas conectadas, realizar tareas, observar lo que ocurre cerca y discutir con información incompleta. La prioridad es poder probar a solas ese recorrido con visión limitada alrededor del personaje. La dirección visual será una vista desde arriba con volumen, iluminación suave y objetos propios del taller, usando los guardianes actuales.
 
-Este roadmap amplía la modalidad publicada del [taller](sabotaje-en-el-taller.md). La entrega en revisión incorpora práctica, tres escenarios grandes, bloqueo de visión por paredes y seis familias de misiones interactivas. El [análisis de Among Us](analisis-among-us-taller.md) explica las decisiones y las mejoras que faltan. Estado actualizado al 30 de noviembre de 2026.
+Este roadmap amplía la modalidad publicada del [taller](sabotaje-en-el-taller.md). La versión publicada incorpora práctica, tres escenarios grandes, bloqueo de visión por paredes y seis familias de misiones interactivas. La revisión local añade orientación y una primera tanda de arte temático. El [análisis de Among Us](analisis-among-us-taller.md) explica las decisiones y las mejoras que faltan. Estado actualizado al 1 de diciembre de 2026.
 
 ## Orden de entrega
 
 | Etapa | Resultado para quien juega | Estado inicial | Criterio para cerrarla |
 | --- | --- | --- | --- |
 | 1. Práctica individual | Entrar a explorar sin reunir cuatro personas, probar tareas y reparar energía. | Implementada para revisión. | Entrar sin servidor, recorrer las seis zonas, completar tareas, pausar, reiniciar y salir desde computadora y móvil. |
-| 2. Identidad del mapa | Reconocer cada sala y sentir profundidad sin perder legibilidad. | Tres planos implementados; arte detallado y valoración humana pendientes. | Zonas reconocibles, rutas claras, objetos coherentes con las colisiones y ninguna tarea inaccesible. |
+| 2. Identidad del mapa | Reconocer cada sala y sentir profundidad sin perder legibilidad. | Tres planos publicados; primera tanda de suelos, marcas y muebles temáticos en revisión local. Valoración humana pendiente. | Zonas reconocibles, rutas claras, objetos coherentes con las colisiones y ninguna tarea inaccesible. |
 | 3. Visión y descubrimiento | Ver solo el entorno cercano y necesitar desplazarse para investigar. | Rango y bloqueo por paredes implementados; equilibrio pendiente. | Nadie ve personajes, nombres o señales a través de paredes durante la exploración; las acciones respetan la misma visibilidad que el servidor. |
-| 4. Orientación y controles | Saber qué hacer, dónde ir y por qué una acción está disponible. | Guía contextual en práctica; mejora del multijugador pendiente. | Personas nuevas completan dos tareas y participan en una reunión sin explicación externa. |
+| 4. Orientación y controles | Saber qué hacer, dónde ir y por qué una acción está disponible. | Plano de tareas, objetivo contextual, guía de vestíbulo y confirmación de voto en revisión local. Piloto humano pendiente. | Personas nuevas completan dos tareas y participan en una reunión sin explicación externa. |
 | 5. Tareas interactivas | Manipular luces, regalos y dispositivos en lugar de esperar siempre la misma barra. | Seis familias implementadas; tareas entre salas pendientes. | Cada tarea funciona con toque y teclado y el servidor valida su resultado una sola vez. |
 | 6. Ambiente y personajes | Dar vida al taller con movimiento y sonido discretos. | Pendiente. | Los efectos ayudan a reconocer acciones y se pueden reducir o silenciar. |
 | 7. Piloto y publicación | Jugar una ronda clara y estable en los dispositivos del equipo. | Pendiente por entrega. | Prueba humana con cuatro y ocho participantes, reconexión, votación y ganador consistente. |
