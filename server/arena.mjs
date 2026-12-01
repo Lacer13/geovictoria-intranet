@@ -5,6 +5,7 @@ import path from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { createArena, stepArena, finishArena, freshArenaInput, validArenaInput } from "../src/game/arenaSimulation.js";
 import { WORKSHOP_VERSION } from "../src/game/deduction/maps.js";
+import { DEDUCTION_ROOM_CODE_VERSION } from "../src/game/deduction/roomConfig.js";
 import { attachDeductionServer } from "./deduction.mjs";
 
 export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now } = {}) {
@@ -14,7 +15,7 @@ export function createArenaServer({ origins = [], roomLimit = 32, now = Date.now
     process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || "");
   const server = http.createServer((req, res) => {
     res.writeHead(req.url === "/health" ? 200 : 404, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin", ...(allowed(req.headers.origin) ? { "Access-Control-Allow-Origin": req.headers.origin } : {}) });
-    res.end(JSON.stringify(req.url === "/health" ? { ok: true, version: 1, modes: ["arena", "deduction"], workshopVersion: WORKSHOP_VERSION, signalEffectsVersion: 1 } : { error: "Not found" }));
+    res.end(JSON.stringify(req.url === "/health" ? { ok: true, version: 1, modes: ["arena", "deduction"], workshopVersion: WORKSHOP_VERSION, signalEffectsVersion: 1, roomCodeVersion: DEDUCTION_ROOM_CODE_VERSION } : { error: "Not found" }));
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   server.on("upgrade", (req, socket, head) => {
