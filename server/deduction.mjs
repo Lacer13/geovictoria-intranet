@@ -1,5 +1,6 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { isWorkshopMap } from "../src/game/deduction/maps.js";
+import { DEDUCTION_ROOM_CODE } from "../src/game/deduction/roomConfig.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { createDeduction, deductionAction, deductionView, finishDeduction, stepDeduction, validDeductionInput, DEDUCTION_CHARACTERS } from "../src/game/deduction/rules.js";
 
@@ -47,8 +48,9 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
         let room;
         if (m.t === "create") {
           if (m.mapId !== undefined && !isWorkshopMap(m.mapId)) return fail(ws, "Elige un mapa disponible.");
+          if (rooms.has(DEDUCTION_ROOM_CODE)) return fail(ws, "La sala 7 ya está creada. Entra con el código 7; si hay una ronda en curso, espera a que el equipo vuelva a la sala.");
           if (rooms.size >= roomLimit) return fail(ws, "Las salas están ocupadas. Intenta en unos minutos.");
-          let code; do { code = randomBytes(4).toString("hex").toUpperCase(); } while (rooms.has(code));
+          const code = DEDUCTION_ROOM_CODE;
           room = { mapId: m.mapId || "clasico", code, players: new Map(), host: 0, round: null, game: null, createdAt: now(), finishedAt: null }; rooms.set(code, room);
         } else {
           room = rooms.get(m.code);

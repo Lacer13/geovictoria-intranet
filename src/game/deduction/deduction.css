@@ -60,9 +60,8 @@
 .deduction-compass { position:absolute;top:9px;left:12px;border:1px solid #d1c18a;border-radius:20px;padding:7px 11px;background:#183b2eee;color:#ead39d;font-size:12px;z-index:1; }
 .deduction-overlay:focus,.deduction h1[tabindex="-1"]:focus { outline:none; }
 .deduction-actor { transition:transform .1s linear; }
-.deduction-actor.is-moving .deduction-portrait { animation:deduction-float .35s ease-in-out infinite alternate; }
+.deduction-actor .workshop-guardian { pointer-events:none; }
 .deduction-actor.is-ghost { opacity:.45; }
-@keyframes deduction-float { to { transform:translateY(-4px); } }
 .deduction-controls { display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#183d31;flex-shrink:0; }
 .deduction-context-actions { display:flex;gap:7px;flex-wrap:wrap;align-items:center; }
 .deduction-context-actions>button:not(.deduction-button) { min-height:44px;border:1px solid #71917988;border-radius:9px;background:transparent;color:#dfdec2;padding:8px 12px;font-size:12px; }
@@ -111,7 +110,7 @@
 @media(max-height:520px) and (orientation:landscape){
  .deduction-hud { flex-wrap:nowrap;padding:3px 8px; }.deduction-team-progress { order:0;width:auto;margin-left:auto; }.deduction-team-progress>span { display:none; }.deduction-team-progress progress { width:70px; }.deduction-play-area { display:grid;grid-template-columns:135px minmax(0,1fr); }.deduction-tasks { display:block;overflow:auto;padding:8px; }.deduction-tasks h2 { display:none; }.deduction-tasks>button { display:flex;width:100%;margin-bottom:5px;max-width:none!important; }.deduction-tasks>small { display:none; }.deduction-controls { padding:4px 8px; }.deduction-context-actions { display:flex; }.deduction-dpad { grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px); }.deduction .deduction-context-actions>button { min-height:40px; }.deduction-overlay { padding:8px; }
 }
-@media(prefers-reduced-motion:reduce){.deduction-actor { transition:none; }.deduction-actor.is-moving .deduction-portrait { animation:none; }}
+@media(prefers-reduced-motion:reduce){.deduction-actor { transition:none; }}
 .deduction-vote-record,.deduction-final-votes ul { text-align:left;display:grid;gap:7px;padding:16px 0 16px 20px;font-size:12px;color:#c5d9bc; }
 .deduction-final-votes { margin:20px 0;color:#dcd2a7; }
 .deduction-final-votes summary { min-height:44px;padding:12px;cursor:pointer;border:1px solid var(--deduction-line);border-radius:10px; }
@@ -134,6 +133,8 @@
 .task-feedback { min-height:24px;color:#e0d6ad!important; }.task-panel>.deduction-text-button { width:100%; }
 .task-wires { position:relative;display:grid;grid-template-columns:72px 72px;justify-content:space-between;gap:80px;margin:18px 5px; }.task-wires>div { display:grid;gap:8px;z-index:1; }.task-wires svg { position:absolute;inset:0;width:100%;height:100%; }.task-wires button { font-size:21px!important;min-height:44px; }
 .task-parcel { display:grid;place-items:center;font-size:60px;color:#f2d298;background:#71624a;border:2px solid #d1b983;border-radius:18px;width:120px;height:120px;margin:20px auto;box-shadow:8px 8px 0 #0b202c; }
+.task-document { display:grid;justify-items:center;gap:10px;max-width:260px;margin:18px auto;padding:22px 18px;border:2px solid #d5c4a0;border-radius:5px 5px 20px 5px;background:#e0d4b3;color:#29434a;box-shadow:8px 8px 0 #0b202c; }
+.task-document>span { font-size:13px; }.task-document>strong { font-size:52px;line-height:1.2; }.task-document>small { font-size:12px; }
 .task-bins { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px; }
 .task-manifest { padding:0;list-style:none;display:flex;gap:10px;justify-content:center; }.task-manifest li { border:1px solid #91b5b2;padding:14px 18px;border-radius:9px;font-weight:700; }.task-manifest .is-current { background:#e0c782;color:#15363c; }.task-manifest .is-done { opacity:.35; }
 .task-meter { border:1px solid #91b5b2;border-radius:10px;padding:16px;margin-top:18px;text-align:center; }.task-meter>div { background:#76bbd3;height:10px;border-radius:5px;margin-top:12px; }.task-meter.is-aligned>div { background:#c5db8e; }
@@ -157,13 +158,42 @@
 .workshop-plan-legend { display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:#cbd9c5;font-size:11px; }
 .workshop-plan-legend>span:first-child { color:#a8edff; }
 .workshop-plan-privacy { display:block;font-size:11px;line-height:1.5;margin-top:12px;color:#b9cec5; }
+.signal-loss-scene { width:min(100%,540px);max-height:100%;overflow:auto;padding:24px;border:1px solid #b59c83;border-radius:22px;text-align:center;background:radial-gradient(ellipse at 70% 44%,#385768,#18323d 65%);box-shadow:0 20px 70px #0007; }
+.signal-loss-scene h2 { font-size:30px;margin:12px 0 0;color:#f3e4c7; }
+.signal-scene-art { display:block;width:100%;max-height:210px;margin:5px auto 12px;overflow:visible; }
+.signal-loss-scene p { font-size:15px;line-height:1.6;margin:0 0 10px; }
+.signal-loss-scene small { display:block;color:#c0d3cb;font-size:12px;line-height:1.5;margin-bottom:18px; }
+.signal-scene-actor { animation:signal-actor-push .7s ease-out both;transform-box:fill-box;transform-origin:center; }
+.signal-scene-victim { animation:signal-to-ghost 1.8s ease-out both; }
+.signal-scene-link { stroke-dasharray:180;animation:signal-interference .8s ease-out both; }
+.signal-scene-rings { opacity:0;animation:signal-scene-rings 1.6s .2s ease-out both;transform-box:fill-box;transform-origin:center; }
+.signal-map-ring { animation:signal-map-ring 1.4s ease-out both;transform-box:fill-box;transform-origin:center; }
+.signal-map-effect { pointer-events:none; }
+.signal-event-victim { animation:signal-to-ghost 1.8s ease-out both; }
+.signal-map-effect>path { animation:signal-interference .65s ease-out both; }
+.signal-actor-feedback { position:absolute;left:50%;bottom:155px;transform:translateX(-50%);z-index:15;max-width:calc(100% - 24px);width:max-content;padding:12px 18px;border:1px solid #d2ab88;border-radius:12px;background:#503d35;color:#f6e3c8;font-size:13px;box-shadow:0 8px 30px #0006;pointer-events:none; }
+.deduction-ghost-guide { flex-shrink:0;background:#1f3e4b;border-bottom:1px solid #77a4ac;color:#c4e1de;font-size:12px; }
+.deduction-ghost-guide summary { padding:8px 14px;min-height:36px;cursor:pointer; }
+.deduction-ghost-guide p { padding:0 14px 10px;margin:0;font-size:12px;line-height:1.5;color:#bfd4d3; }
+@keyframes signal-actor-push { 0% { translate:0 0; } 45% { translate:12px 0; } 100% { translate:0 0; } }
+@keyframes signal-to-ghost { 0%,15% { opacity:1;filter:none; } 50% { opacity:.7;filter:grayscale(.8); } 100% { opacity:.4;filter:grayscale(.6); } }
+@keyframes signal-interference { 0% { opacity:0;stroke-dashoffset:180; } 25%,65% { opacity:1; } 100% { opacity:0;stroke-dashoffset:0; } }
+@keyframes signal-scene-rings { 0% { opacity:.7;scale:.75; } 100% { opacity:0;scale:1.15; } }
+@keyframes signal-map-ring { 0% { opacity:1;scale:.5; } 100% { opacity:0;scale:1.6; } }
+@media(prefers-reduced-motion:reduce){
+ .signal-scene-actor,.signal-scene-victim,.signal-scene-link,.signal-scene-rings,.signal-map-ring,.signal-map-effect>path,.signal-event-victim { animation:none; }
+ .signal-event-victim { opacity:.45; }
+ .signal-scene-victim { opacity:.45; }.signal-scene-link,.signal-map-effect>path { opacity:.65; }.signal-scene-rings { display:none; }
+}
 @media(max-width:720px){
  .deduction-objective { padding:5px 8px;gap:7px; }.deduction-objective strong { font-size:11px; }.deduction-objective span { font-size:10px; }.deduction-objective>button { padding:6px 8px;font-size:11px; }
  .workshop-plan { padding:12px; }.workshop-plan h2 { font-size:20px; }.deduction .workshop-plan-task { font-size:10px;padding:4px;max-width:80px;overflow-wrap:anywhere; }
+ .signal-loss-scene { padding:18px 14px; }.signal-loss-scene h2 { font-size:25px; }.signal-loss-scene p { font-size:13px; }.signal-loss-scene small { font-size:11px; }.deduction-ghost-guide { font-size:11px; }.deduction-ghost-guide summary { padding:6px 9px; }.signal-actor-feedback { bottom:150px;padding:10px;font-size:11px; }
 }
 @media(max-height:520px) and (orientation:landscape){
  .deduction-objective { padding:3px 8px; }.deduction-objective>div { display:flex;align-items:center;gap:10px; }.deduction-objective span { margin:0; }.deduction-objective>button { min-height:32px;padding:4px 8px; }
  .workshop-plan-canvas { max-width:420px; }
+ .signal-loss-scene { padding:12px;max-width:620px; }.signal-loss-scene h2 { font-size:22px;margin:6px 0; }.signal-scene-art { max-height:125px;margin:0 auto 6px; }.signal-loss-scene p { font-size:12px;margin-bottom:4px; }.signal-loss-scene small { margin-bottom:8px;font-size:11px; }.signal-loss-scene .deduction-button { min-height:40px;padding:7px 12px; }
 }
 .practice-options { position:relative;z-index:14; }
 .practice-options summary { display:flex;align-items:center;justify-content:center;min-height:44px;list-style:none;padding:7px 12px;border:1px solid #758e9166;border-radius:9px;background:#223f49;color:#dce9dc;font-size:12px;cursor:pointer; }

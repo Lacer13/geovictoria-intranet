@@ -1,7 +1,7 @@
-import { STATIONS } from "./legacyMap.js";
 export { WALLS, STATIONS, REACTORS } from "./legacyMap.js";
 import { getWorkshopMap, isWorkshopMap, canStandOnMap, canSeeOnMap } from "./maps.js";
 import { beginChallenge, advanceChallenge, challengeView } from "./taskChallenges.js";
+import { recordSignalLoss, signalEventsFor, SIGNAL_EFFECT_SECONDS } from "./signalEvents.js";
 export const DEDUCTION = Object.freeze({ minPlayers: 4, maxPlayers: 8, width: 1000, height: 640, radius: 18, speed: 150, reveal: 5, discussion: 20, voting: 25, verdict: 5, task: 2.5, killCooldown: 25, sabotageCooldown: 40, critical: 45, emergencyCooldown: 30, duration: 480 });
 export const DEDUCTION_CHARACTERS = ["tecnoia", "ordenia", "balance", "conectia", "norte", "cierreia", "festivia", "aliania", "prisma", "armonia", "radaria", "agilia"];
 export const PLAYER_COLORS = ["#83c9f0", "#f0c76c", "#f292a3", "#8ed5aa", "#c4a3ef", "#eea66f", "#7ee0d5", "#d4df80"];
@@ -13,7 +13,8 @@ export function validDeductionInput(v) { return !!v && typeof v === "object" && 
 export function createDeduction(players, infiltratorIndex, mapId = "clasico") {
   if (players.length < 4 || players.length > 8 || players.some(p => !Number.isInteger(p.id) || p.id < 0 || p.id > 7) || !Number.isInteger(infiltratorIndex) || infiltratorIndex < 0 || infiltratorIndex >= players.length || new Set(players.map(p => p.id)).size !== players.length) throw Error("Se necesitan de 4 a 8 participantes distintos.");
   if (!isWorkshopMap(mapId)) throw Error("Mapa desconocido.");
-  return { mapId, phase: "reveal", time: 0, playTime: 0, phaseEndsAt: DEDUCTION.reveal, players: players.map((p, i) => ({ id: p.id, name: p.name, character: p.character, color: PLAYER_COLORS[p.id], ...spawn(i, players.length, mapId), alive: true, moving: false, role: i === infiltratorIndex ? "infiltrator" : "guardian", tasks: Array.from({ length: 3 }, (_, j) => ({ id: STATIONS[(i + j * 2) % 6].id, done: false })), channel: null, emergencyUsed: false, killAt: DEDUCTION.reveal + 15, sabotageAt: DEDUCTION.reveal + 20, messageAt: 0 })), bodies: [], sabotage: null, meeting: null, lastVerdict: null, nextEmergencyAt: DEDUCTION.reveal, winner: null, reason: null };
+  const stations = getWorkshopMap(mapId).stations;
+  return { mapId, phase: "reveal", time: 0, playTime: 0, phaseEndsAt: DEDUCTION.reveal, players: players.map((p, i) => ({ id: p.id, name: p.name, character: p.character, color: PLAYER_COLORS[p.id], ...spawn(i, players.length, mapId), alive: true, moving: false, role: i === infiltratorIndex ? "infiltrator" : "guardian", tasks: Array.from({ length: 3 }, (_, j) => ({ id: stations[(i + j * 2) % stations.length].id, done: false })), channel: null, emergencyUsed: false, killAt: DEDUCTION.reveal + 15, sabotageAt: DEDUCTION.reveal + 20, messageAt: 0 })), bodies: [], sabotage: null, meeting: null, lastVerdict: null, nextEmergencyAt: DEDUCTION.reveal, winner: null, reason: null };
 }
 export function finishDeduction(g, winner, reason) { if (g.phase === "finished") return; g.phase = "finished"; g.winner = winner; g.reason = reason; for (const p of g.players) { p.channel = null; p.puzzle = null; p.moving = false; } }
 export function deductionProgress(g) { const tasks = g.players.filter(p => p.role === "guardian").flatMap(p => p.tasks); return { done: tasks.filter(t => t.done).length, total: tasks.length }; }
@@ -25,6 +26,7 @@ function checkWinner(g) {
   const tasks = deductionProgress(g); if (tasks.done === tasks.total) finishDeduction(g, "guardians", "tasks");
 }
 function startMeeting(g, p, body) {
+  g.signalEvents = [];
   g.phase = "meeting"; g.phaseEndsAt = g.time + DEDUCTION.discussion + DEDUCTION.voting;
   g.meeting = { startedAt: g.time, caller: p.id, kind: body ? "report" : "emergency", body: body?.id ?? null, discussionUntil: g.time + DEDUCTION.discussion, votes: {}, messages: [] };
   for (const member of g.players) { member.channel = null; member.puzzle = null; member.moving = false; }
@@ -90,6 +92,7 @@ export function deductionAction(g, id, action) {
   if (action.kind === "eliminate" && p.role === "infiltrator" && g.time >= p.killAt) {
     const target = near(p, g.players.filter(m => m.id !== id && m.alive), 66, map);
     if (!target) return false;
+    recordSignalLoss(g, p, target, map);
     target.alive = false; target.channel = null; target.puzzle = null; g.bodies.push({ id: target.id, x: target.x, y: target.y }); p.killAt = g.time + DEDUCTION.killCooldown; checkWinner(g); return true;
   }
   if (action.kind === "report") { const body = near(p, g.bodies, 80, map); if (!body) return false; startMeeting(g, p, body); return true; }
@@ -116,7 +119,8 @@ export function deductionView(g, id) {
   return { mapId: map.id, phase: g.phase, time: g.time, countdown: Math.max(0, Math.ceil(g.phaseEndsAt - g.time)), remaining: Math.max(0, Math.ceil(DEDUCTION.duration - g.playTime)), progress: deductionProgress(g), winner: g.winner, reason: g.reason,
     self: { puzzle: challengeView(p.puzzle), id, role: p.role, alive: p.alive, x: p.x, y: p.y, tasks: p.tasks.map(t => ({ ...t })), channel: p.channel ? { station: p.channel.station, remaining: Math.max(0, p.channel.end - g.time) } : null, killIn: Math.max(0, Math.ceil(p.killAt - g.time)), sabotageIn: Math.max(0, Math.ceil(p.sabotageAt - g.time)), meetingIn: Math.max(0, Math.ceil(g.nextEmergencyAt - g.time)), emergencyUsed: p.emergencyUsed },
     roster: g.players.map(m => ({ id: m.id, name: m.name, character: m.character, color: m.color, ...(publicPhase ? { alive: m.alive } : {}), ...(g.phase === "finished" ? { role: m.role } : {}) })),
-    players: g.players.filter(m => (m.alive || m.id === id) && distance(m, p) <= vision && (!p.alive || publicPhase || canSeeOnMap(map, p, m))).map(m => ({ id: m.id, x: m.x, y: m.y, moving: m.moving, alive: m.alive })),
+    signalEvents: signalEventsFor(g, p, map),
+    players: g.players.filter(m => (m.alive || m.id === id) && distance(m, p) <= vision && (!p.alive || publicPhase || canSeeOnMap(map, p, m))).map(m => ({ id: m.id, x: m.x, y: m.y, moving: m.moving, alive: m.alive, facing: m.facing || 1, working: !!(m.channel || m.puzzle) })),
     bodies: g.bodies.filter(b => distance(b, p) <= vision && (!p.alive || publicPhase || canSeeOnMap(map, p, b))).map(b => ({ ...b })), vision: Number.isFinite(vision) ? vision : Math.hypot(map.width, map.height),
     sabotage: g.sabotage ? { remaining: Math.max(0, Math.ceil(g.sabotage.endsAt - g.playTime)), repaired: [...g.sabotage.repaired] } : null,
     meeting: g.phase === "meeting" ? { startedAt: g.meeting.startedAt, caller: g.meeting.caller, kind: g.meeting.kind, body: g.meeting.body, discussionRemaining: Math.max(0, Math.ceil(g.meeting.discussionUntil - g.time)), votesCast: Object.keys(g.meeting.votes).length, hasVoted: Object.hasOwn(g.meeting.votes, id), eligible: g.players.filter(m => m.alive).length, messages: g.meeting.messages.map(m => ({ ...m })) } : null,
@@ -126,10 +130,12 @@ export function deductionView(g, id) {
 // Shared movement and task timing keep practice aligned with the online workshop.
 export function stepWorkshopPlayers(g, inputs = {}, dt = .05) {
   const map = getWorkshopMap(g.mapId);
+  if (g.signalEvents?.length) g.signalEvents = g.signalEvents.filter(e => g.time - e.at < SIGNAL_EFFECT_SECONDS);
   for (const p of g.players) {
     const input = validDeductionInput(inputs[p.id]) ? inputs[p.id] : { x: 0, y: 0 }, length = Math.max(1, Math.hypot(input.x, input.y));
     const dx = input.x / length * DEDUCTION.speed * dt, dy = input.y / length * DEDUCTION.speed * dt;
     p.moving = !!(dx || dy);
+    if (dx) p.facing = dx < 0 ? -1 : 1;
     if (canStandOnMap(map, p.x + dx, p.y)) p.x += dx;
     if (canStandOnMap(map, p.x, p.y + dy)) p.y += dy;
     if (p.moving) p.puzzle = null;
