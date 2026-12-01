@@ -14,7 +14,7 @@ Modalidad de deducción para 4–8 personas, cada una desde su dispositivo, con 
 
 La partida ocupa la pantalla disponible. En móvil vertical la cámara sigue al guardián con una vista más cercana. El rol se puede consultar de nuevo; los demás dispositivos no reciben esa información antes del resultado.
 
-## Mejoras locales en revisión · 1 de diciembre de 2026
+## Plano y ambiente publicados · 1 de diciembre de 2026
 
 El botón **Plano** abre un esquema de salas y pasillos con tu ubicación, tus tareas y los paneles de una emergencia. Elegir una tarea la marca al regresar al recorrido; Escape cierra el plano y devuelve el foco al botón. No muestra posiciones ajenas, señales perdidas ni roles. En línea la ronda continúa y el personaje deja de moverse mientras consultas; en práctica se detiene la simulación.
 
@@ -22,7 +22,7 @@ Durante la ronda aparece el objetivo pendiente y una indicación para actuar o c
 
 Los escenarios comparten la geometría publicada y suman detalles propios: controles de taller en Boreal, consolas de observación y baldosas hexagonales en Aurora, y jardineras y suelo de invernadero en Nébula. El mobiliario elevado coincide con los obstáculos existentes; las marcas decorativas están pintadas en el suelo. Se corrigieron las dimensiones SVG de los suelos para que se dibujen los pasillos.
 
-Verificación local: 187 pruebas del portal aprobadas, incluidas 25 de deducción; lint de los archivos del juego y compilación aprobados. En navegador se revisaron los tres escenarios, selección de tareas y cierre del plano con Escape; en una sala local con un navegador y tres clientes WebSocket se comprobó preparación, inicio, reunión y confirmación del voto. Se revisó el plano a 320×568 y 844×390, y el mapa a 1366×768, sin desbordamiento del documento. Consola sin errores. Capturas en `design/deduction/2026-12-01/`. Esta entrega aún no está publicada; continúa pendiente la valoración en teléfonos físicos.
+Verificación local: 187 pruebas del portal aprobadas, incluidas 25 de deducción; lint de los archivos del juego y compilación aprobados. En navegador se revisaron los tres escenarios, selección de tareas y cierre del plano con Escape; en una sala local con un navegador y tres clientes WebSocket se comprobó preparación, inicio, reunión y confirmación del voto. Se revisó el plano a 320×568 y 844×390, y el mapa a 1366×768, sin desbordamiento del documento. Consola sin errores. Capturas en `design/deduction/2026-12-01/`. La entrega se publicó mediante el [PR #24](https://github.com/Lacer13/geovictoria-intranet/pull/24) y la promoción de Hosting `5e72f5e52ceea455`; continúa pendiente la valoración en teléfonos físicos.
 
 ## Red y operación
 
@@ -51,3 +51,5 @@ Se promovió la versión inmutable de Hosting `92d2c19dc1fa05a9` al [juego princ
 Comprobación pública con un navegador y tres clientes WebSocket: creación de sala, cuatro participantes listos, inicio, rol privado, movimiento por Internet, tarea de energía y progreso 1/9, recuperación tras recargar con la misma tarea completada, cierre sin ganador al expirar una desconexión y vuelta al mismo código de sala. Consola sin errores; sala de prueba cerrada. Captura `design/deduction/produccion-cuatro.jpg`. El registro técnico y la versión anterior de Hosting están en `docs/releases/deduccion-production-2026-11-30.json`.
 
 Queda pendiente el piloto humano en teléfonos físicos y redes distintas. La corrección de resultados del PR #21 permanece separada de esta entrega.
+
+La comprobación pública usó un navegador y tres clientes WebSocket en Estación Aurora: sala de cuatro, preparación, inicio, plano, selección de tarea, reunión, confirmación de omisión, resultado compartido y salida confirmada. También se abrió la práctica de Nébula con visión limitada y su plano. Consola sin errores; conexiones de prueba cerradas. Los 65 recursos del cliente coinciden por SHA-256 con la vista previa y la compilación local. GitHub Actions aprobó las pruebas del portal, la compilación y las reglas en emulador. Se conserva el servidor publicado y no se desplegaron reglas de Firestore. Registro y recuperación: `docs/releases/taller-plano-ambiente-production-2026-12-01.json`.
