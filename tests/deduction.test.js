@@ -9,6 +9,7 @@ import { WORKSHOP_MAPS, WORKSHOP_VERSION, canStandOnMap, canSeeOnMap, getWorksho
 import { lobbyGuidance, workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
 import { receiveSignalEvents } from "../src/game/deduction/signalEvents.js";
 import { guardianFrame, guardianMotion } from "../src/game/deduction/guardianMotion.js";
+import { DEDUCTION_ROOM_CODE_COUNT, DEDUCTION_ROOM_CODE_VERSION, deductionCodeFromHash, isDeductionRoomCode, nextDeductionRoomCode, normalizeDeductionRoomCode } from "../src/game/deduction/roomConfig.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 const createPractice = (options = {}) => createMapPractice({ ...options, mapId: "clasico" });
@@ -310,17 +311,37 @@ async function peer(url, origin = "http://127.0.0.1:5174") {
   return { ws, messages, send: m => ws.send(JSON.stringify(m)), async wait(predicate) { const until = Date.now() + 4000; while (Date.now() < until) { const found = messages.find(predicate); if (found) return found; await new Promise(r => setTimeout(r, 10)); } throw Error("Timed out waiting for deduction message"); } };
 }
 
-test("the shared room always uses code 7 and a second creation cannot replace its host or map", async () => {
+test("room codes always alternate seven and letters, handle collisions and stop at exhaustion", () => {
+  const occupied = new Set();
+  for (let i = 0; i < DEDUCTION_ROOM_CODE_COUNT; i++) {
+    const code = nextDeductionRoomCode(occupied, 675);
+    assert.match(code, /^7[A-Z]7[A-Z]7$/);
+    assert.equal(occupied.has(code), false); occupied.add(code);
+  }
+  assert.equal(occupied.size, 676);
+  assert.equal(nextDeductionRoomCode(occupied, 0), null);
+  assert.equal(normalizeDeductionRoomCode(" 7a7b7 "), "7A7B7");
+  for (const code of ["7", "77777", "A7B77", "7A7B", "7A7B77", "7Á7B7", null, 7]) assert.equal(isDeductionRoomCode(code), false);
+  assert.equal(deductionCodeFromHash("#deduccion=7a7b7"), "7A7B7");
+  for (const hash of ["#deduccion", "#deduccion=7", "#deduccion=7A7B77", "#arena=7A7B7"]) assert.equal(deductionCodeFromHash(hash), "");
+});
+
+test("separate teams receive unique 7-letter-7-letter-7 codes and join only the selected room", async () => {
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));
   const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,peers=[];
   try {
     const host=await peer(url);peers.push(host);host.send({t:"create",name:"Organiza siete",character:"tecnoia",mapId:"boreal"});
-    const first=await host.wait(m=>m.t==="joined");assert.equal(first.code,"7");const original=server.deductionRooms.get("7");
+    const first=await host.wait(m=>m.t==="joined");assert.match(first.code,/^7[A-Z]7[A-Z]7$/);const original=server.deductionRooms.get(first.code);
     const second=await peer(url);peers.push(second);second.send({t:"create",name:"Otro equipo",character:"ordenia",mapId:"aurora"});
-    assert.match((await second.wait(m=>m.t==="error")).message,/sala 7 ya/);
-    assert.equal(server.deductionRooms.size,1);assert.equal(server.deductionRooms.get("7"),original);assert.equal(original.mapId,"boreal");
-    second.send({t:"join",code:"7",name:"Otro equipo",character:"ordenia"});assert.equal((await second.wait(m=>m.t==="joined")).code,"7");
-    assert.equal(original.players.size,2);assert.equal(original.host,first.side);
+    const other=await second.wait(m=>m.t==="joined");assert.match(other.code,/^7[A-Z]7[A-Z]7$/);assert.notEqual(other.code,first.code);
+    assert.equal(server.deductionRooms.size,2);assert.equal(server.deductionRooms.get(first.code),original);assert.equal(original.mapId,"boreal");
+    const guest=await peer(url);peers.push(guest);
+    guest.send({t:"join",code:"7",name:"Invitada",character:"armonia"});assert.match((await guest.wait(m=>m.t==="error")).message,/formato 7A7B7/);
+    guest.send({t:"join",code:` ${first.code.toLowerCase()} `,name:"Invitada",character:"armonia"});assert.equal((await guest.wait(m=>m.t==="joined")).code,first.code);
+    assert.equal(original.players.size,2);assert.equal(original.host,first.side);assert.equal(server.deductionRooms.get(other.code).players.size,1);
+    for(let i=2;i<8;i++) {const p=await peer(url);peers.push(p);p.send({t:"create",name:`Equipo ${i}`,character:"conectia"});assert.match((await p.wait(m=>m.t==="joined")).code,/^7[A-Z]7[A-Z]7$/);}
+    const full=await peer(url);peers.push(full);full.send({t:"create",name:"Equipo extra",character:"conectia"});assert.match((await full.wait(m=>m.t==="error")).message,/ocupadas/);
+    assert.equal(server.deductionRooms.size,8);assert.equal(new Set(server.deductionRooms.keys()).size,8);
   } finally {for(const p of peers)p.ws.terminate();await server.close();}
 });
 
@@ -340,7 +361,7 @@ test("network rooms retain the host map for all clients, reject unknown maps and
       await a.wait(m=>m.t==='state'&&(m.game?.self.puzzle?.step===c.step+1||m.game?.self.tasks.some(t=>t.id==='luces'&&t.done)));
     }
     assert.equal(room.game.players[0].tasks[0].done,true);
-    const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);assert.equal((await health.json()).workshopVersion,WORKSHOP_VERSION);
+    const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);const capabilities=await health.json();assert.equal(capabilities.workshopVersion,WORKSHOP_VERSION);assert.equal(capabilities.roomCodeVersion,DEDUCTION_ROOM_CODE_VERSION);
   }finally{for(const p of peers)p.ws.terminate();await server.close();}
 });
 test("four real clients receive different private roles, shared rounds and token-based recovery without leaking secrets", async () => {

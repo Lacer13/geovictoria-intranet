@@ -134,3 +134,7 @@ Después de publicar y comprobar esta entrega se retomará la entrega 2, salas c
 ## Publicación de señales, sala 7 y siete ubicaciones · 1 de diciembre de 2026
 
 El [PR #25](https://github.com/Lacer13/geovictoria-intranet/pull/25) quedó fusionado en `87c2d721bd2da8c23cff90162050bc3bb4fcd42c`. Render y Hosting se actualizaron juntos, con `workshopVersion: 3`, `signalEffectsVersion: 1` y Hosting `6b86f772ec8dc9dc`. Pasaron 196 pruebas, incluidas las 34 de deducción y las comprobaciones de rutas, tarea de Archivo y contenedor de producción. GitHub Actions aprobó la compilación y las reglas en emulador. Se comprobó una sala pública 7 de cuatro conexiones en Aurora, su plano de siete habitaciones y la práctica de Nébula con siete tareas y demostración de señal. Los 65 recursos del cliente coinciden con la vista previa y la compilación local. Registro: `docs/releases/taller-senales-sala7-production-2026-12-01.json`. El siguiente bloque sigue siendo salas con vida y sonido.
+
+### Corrección de códigos · 1 de diciembre de 2026
+
+La aclaración del usuario sustituye la sala única 7 por salas independientes con código **7A7B7**: tres sietes fijos alternados con dos letras variables. Se conservan las siete ubicaciones, las animaciones y el orden de las próximas mejoras.
