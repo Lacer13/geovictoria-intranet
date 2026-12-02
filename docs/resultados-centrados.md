@@ -14,3 +14,11 @@ Los títulos que reciben foco programático conservan ese foco para anunciar el 
 - Compilación aprobada, sin errores de consola y hashes de Hosting verificados. No se publicaron puntajes de prueba; la apertura automática posterior a publicar no se ejercitó contra producción. Falta valoración en un teléfono físico.
 
 El registro de vista previa incluye medidas y hashes. No cambia la simulación ni las reglas de Firestore.
+
+## Integración con la otra laptop · 2 de diciembre de 2026
+
+Se incorporó `main` hasta `26b62ba`, incluyendo los PR #22–#26, en el PR #21. El conflicto de `GamePage.jsx` se resolvió conservando la hoja de resultados y la carga del juego de deducción. Pasaron las 197 pruebas del portal, lint de los archivos modificados y compilación. GitHub Actions aprobó la integración en la ejecución `46902286890`, incluida la verificación de reglas en emulador.
+
+Se terminó una partida real de Arcade en la vista previa nueva y se comprobaron 1366×768, 1280×600 y 320×568, clasificación abierta y cerrada, título de ranking a 18 píxeles y foco de teclado visible en «Jugar otra vez». No hay desbordamiento horizontal ni errores de consola; en móvil y al abrir el ranking se conserva el desplazamiento vertical. No se publicaron puntajes de prueba. Evidencia: `design/resultados-sync-2026-12-02.png` y `docs/releases/resultados-centrados-preview-2026-12-02.json`.
+
+La revisión automática rechazó fusionar el PR #21 por falta de autorización explícita para ese PR concreto. Queda listo para aprobar la fusión y promoción de Hosting; no requiere actualizar Render ni Firestore. La vista previa anterior de noviembre se conserva como evidencia histórica.
