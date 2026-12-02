@@ -24,6 +24,14 @@ La instrumentación local de desarrollo observa intervalos entre fotogramas y ti
 
 ## Publicación y siguiente revisión
 
-Esta etapa requiere publicar el servidor que confirma entradas y el cliente probado para activar toda la respuesta anticipada en línea. La práctica funciona sin servidor. No cambia Firestore, los mapas, el número de tareas, la velocidad de juego ni las condiciones de victoria. No incorpora dependencias ni servicios de pago.
+Esta etapa se publicó el 2 de diciembre de 2026 actualizando el servidor que confirma entradas y promoviendo el cliente probado. La práctica funciona sin servidor. No cambia Firestore, los mapas, el número de tareas, la velocidad de juego ni las condiciones de victoria. No incorpora dependencias ni servicios de pago.
 
 Antes de añadir efectos nuevos se debe comparar la sensación de control en un teléfono y una laptop, comprobar parada y esquinas y distinguir retraso de conexión de falta de fotogramas. La siguiente entrega aborda el joystick y la disposición de controles, siguiendo el orden actualizado del roadmap.
+
+## Publicación verificada · 2 de diciembre de 2026
+
+Con autorización «publicalo por favor», se fusionó el [PR #27](https://github.com/Lacer13/geovictoria-intranet/pull/27) en `main`, commit `27f0adbe16dea640384212a4f8560c56fb1264e9`. Render Free desplegó ese commit en `dep-dc83jsp5efls73a7hku0`. Se promovió la versión inmutable de Hosting `6c46e3d31cf9cc74` al [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion), sustituyendo `0e92adbea6957525`. Los 65 recursos coinciden por SHA-256 con la vista previa. GitHub Actions aprobó 208 pruebas del portal, 53 de permisos y compilación. Las reglas de Firestore permanecen iguales.
+
+Se comprobó una sala pública de Boreal con un navegador y tres clientes WebSocket: preparación, inicio, movimiento propio con cámara alineada, un participante remoto en movimiento y confirmación de entradas aplicadas. La salida se confirmó y se cerraron las conexiones de prueba. La primera apertura encontró un error de precarga de CSS; una recarga completa recuperó la página y la ronda posterior no produjo errores nuevos de consola. No se publicaron puntajes. El registro está en `docs/releases/taller-fluidez-production-2026-12-02.json` y la captura en `design/deduction/2026-12-02/fluidez-produccion.png`.
+
+La validación humana en teléfonos y redes distintas sigue pendiente. La publicación activa la primera etapa; no significa que ya estén implementados el joystick, el ambiente adicional, las nuevas misiones o las etapas posteriores.
