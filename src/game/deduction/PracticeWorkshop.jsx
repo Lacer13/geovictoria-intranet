@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Compass, Map as MapIcon, Pause, Play, RotateCcw } from "lucide-react";
 import { DeductionOverlay, DirectionPad } from "./controls.jsx";
 import WorkshopMap from "./WorkshopMap.jsx";
+import { createWorkshopMotion, workshopInput } from "./motion.js";
 import { distance } from "./rules.js";
 import { getWorkshopMap, canSeeOnMap } from "./maps.js";
 import TaskPanel from "./TaskPanel.jsx";
@@ -17,6 +18,9 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const [notice, setNotice] = useState("Elige una tarea, sigue su dirección y acércate a su estación.");
   const [signalDemo, setSignalDemo] = useState(false);
   const [demoEvent] = useState({ id:"practice-signal", actor:1, target:0, age:0 });
+  const motion = useRef(null);
+  if (!motion.current) motion.current = createWorkshopMotion();
+  const readInput = useCallback(() => document.hidden ? { x:0, y:0 } : workshopInput(keys.current, pointers.current), []);
   const solving = !!game.self.puzzle;
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   const neutral = useCallback(() => { keys.current.clear(); pointers.current.clear(); }, []);
@@ -42,16 +46,19 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     const up = event => keys.current.delete(moveKeys[event.code]);
     const suspend = () => { neutral(); setPaused(true); };
     const visibility = () => { if (document.hidden) suspend(); };
-    let tick = 0;
-    const timer = setInterval(() => {
-      if (document.hidden) return;
-      const values = [...pointers.current.values()], x = Number(keys.current.has("right")) - Number(keys.current.has("left")) + values.reduce((v, p) => v + p.x, 0), y = Number(keys.current.has("down")) - Number(keys.current.has("up")) + values.reduce((v, p) => v + p.y, 0);
-      stepPractice(model.current, { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) });
-      if (++tick % 2 === 0) refresh();
-    }, 50);
+    let frame, previous = performance.now(), lastView = previous, accumulated = 0;
+    const tick = now => {
+      accumulated += Math.min(250, Math.max(0, now - previous)); previous = now;
+      if (document.hidden) { frame = requestAnimationFrame(tick); return; }
+      let changed = false;
+      while (accumulated >= 50) { stepPractice(model.current, solving ? { x:0,y:0 } : readInput()); accumulated -= 50; changed = true; }
+      if (changed && now - lastView >= 90) { refresh(); lastView = now; }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
     window.addEventListener("keydown", down); window.addEventListener("keyup", up); window.addEventListener("blur", suspend); document.addEventListener("visibilitychange", visibility);
-    return () => { clearInterval(timer); neutral(); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", suspend); document.removeEventListener("visibilitychange", visibility); };
-  }, [paused, planShown, signalDemo, act, refresh, neutral, solving]);
+    return () => { cancelAnimationFrame(frame); neutral(); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", suspend); document.removeEventListener("visibilitychange", visibility); };
+  }, [paused, planShown, signalDemo, act, refresh, neutral, solving, readInput]);
 
   const map = getWorkshopMap(game.mapId), STATIONS = map.stations, REACTORS = map.reactors;
   const me = game.self, done = game.progress.done === game.progress.total;
@@ -80,7 +87,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     {game.sabotage && <div className="deduction-alert" role="status">Ensayo de energía · Paneles reparados: {game.sabotage.repaired.length}/2 · Sin límite de tiempo</div>}
     <div className="practice-tip" role="status">{done ? `¡Ya probaste las ${STATIONS.length} tareas! Sigue explorando o reinicia cuando quieras.` : notice}</div>
     <div className="deduction-play-area"><aside className="deduction-tasks practice-tasks" aria-label="Tareas para explorar"><h2>Tu recorrido</h2>{me.tasks.map(task => { const s = STATIONS.find(s => s.id === task.id); return <button key={task.id} className={pinned === task.id ? "is-pinned" : ""} aria-pressed={pinned === task.id} onClick={() => setPinned(task.id)}><span>{task.done ? "✓" : "◇"}</span><span>{s.name}<small>{task.done ? "Probada" : s.area}</small></span></button>; })}<small>Los números y colores distinguen las zonas. Las estaciones iluminadas tienen tareas pendientes.</small></aside>
-      <div className="deduction-map-space">{destination && <span className="deduction-compass">{destination.area} · {direction}</span>}<WorkshopMap game={game} pinned={pinned} overview={overview}/></div>
+      <div className="deduction-map-space">{destination && <span className="deduction-compass">{destination.area} · {direction}</span>}<WorkshopMap game={game} pinned={pinned} overview={overview} motion={motion.current} readInput={readInput} practice enabled={!paused && !planShown && !signalDemo && !solving}/></div>
     </div>
     <footer className="deduction-controls"><DirectionPad pointers={pointers}/><div className="practice-action"><button className="deduction-button" disabled={paused || !!me.channel || !(game.sabotage ? reactor : station)} onClick={act}>{me.channel ? `Trabajando… ${Math.max(1, Math.ceil(me.channel.end - model.current.time))} s` : game.sabotage ? "Reparar panel · E" : "Trabajar · E"}</button><span>{me.channel ? "Quédate quieto para completar la tarea." : game.sabotage ? reactor ? "Panel al alcance. Pulsa Reparar." : "Busca los dos paneles con ! en el pasillo central." : station ? `${station.name}: pulsa Trabajar.` : "Acércate a una estación para activar su tarea."}</span></div><small className="deduction-keyboard-help">Flechas o WASD · E para actuar · Esc para pausar</small></footer>
     {planShown && !paused && <DeductionOverlay label="Plano del taller" onClose={() => setPlanShown(false)}><WorkshopPlan game={game} pinned={pinned} practice onSelect={id => { setPinned(id); setPlanShown(false); }} onClose={() => setPlanShown(false)}/></DeductionOverlay>}

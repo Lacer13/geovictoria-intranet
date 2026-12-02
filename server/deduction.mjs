@@ -13,7 +13,7 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
   const members = room => [...room.players.values()];
   const broadcast = room => {
     const players = members(room).map(p => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, connected: connected(p) }));
-    for (const p of members(room)) send(p.ws, { t: "state", mapId: room.mapId, code: room.code, round: room.round, host: room.host, players, game: room.game ? deductionView(room.game, p.id) : null });
+    for (const p of members(room)) send(p.ws, { t: "state", motionVersion: 1, inputAck: p.appliedSeq ?? -1, mapId: room.mapId, code: room.code, round: room.round, host: room.host, players, game: room.game ? deductionView(room.game, p.id) : null });
   };
   const hostTransfer = room => { if (!room.players.has(room.host) || !connected(room.players.get(room.host))) room.host = members(room).find(connected)?.id ?? members(room)[0]?.id ?? null; };
   const bind = (ws, room, p) => {
@@ -71,12 +71,12 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
         const list = members(room);
         if (list.length < 4 || !list.every(p => p.ready && connected(p))) return fail(ws, "Se necesitan de 4 a 8 personas conectadas y listas.");
         room.round = randomBytes(8).toString("hex"); room.game = createDeduction(list, randomInt(list.length), room.mapId); room.finishedAt = null;
-        for (const member of list) { member.ready = false; member.seq = -1; member.input = { x: 0, y: 0 }; }
+        for (const member of list) { member.ready = false; member.seq = -1; member.appliedSeq = -1; member.input = { x: 0, y: 0 }; }
         broadcast(room); return;
       }
       if (m.t === "reset" && room.host === p.id && room.game?.phase === "finished") {
         room.game = null; room.round = null; room.createdAt = now(); room.finishedAt = null;
-        for (const member of members(room)) { member.ready = false; member.seq = -1; }
+        for (const member of members(room)) { member.ready = false; member.seq = -1; member.appliedSeq = -1; }
         broadcast(room); return;
       }
       if (!room.game || room.game.phase === "finished" || m.round !== room.round) return;
@@ -110,6 +110,7 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
       for (const room of rooms.values()) if (room.game?.phase !== "finished" && room.game) {
         const inputs = Object.fromEntries(members(room).map(p => [p.id, connected(p) && time - p.lastInput < 350 ? p.input : { x: 0, y: 0 }]));
         stepDeduction(room.game, inputs);
+        for (const p of members(room)) p.appliedSeq = p.seq;
       }
     }
     frames++;
