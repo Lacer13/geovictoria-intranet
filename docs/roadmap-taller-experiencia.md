@@ -138,3 +138,20 @@ El [PR #25](https://github.com/Lacer13/geovictoria-intranet/pull/25) quedó fusi
 ### Corrección de códigos · 1 de diciembre de 2026
 
 La aclaración del usuario sustituye la sala única 7 por salas independientes con código **7A7B7**: tres sietes fijos alternados con dos letras variables. Se conservan las siete ubicaciones, las animaciones y el orden de las próximas mejoras.
+
+## Prioridad de experiencia actualizada · 2 de diciembre de 2026
+
+El usuario confirmó que la lentitud consiste en tirones y respuesta tardía, y pidió implementar las ideas por partes. La fluidez y los controles pasan delante de añadir efectos. Se conservan los avances ya publicados y cada etapa tendrá pruebas, vista previa y estado en GitHub.
+
+| Etapa | Resultado esperado | Estado |
+| --- | --- | --- |
+| 1. Movimiento y cámara | Respuesta visual local, confirmaciones del servidor, movimiento remoto suavizado, cámara y luz coordinadas. | Implementada y probada localmente; revisión y publicación pendientes. [Detalle y límites](taller-fluidez.md). |
+| 2. Controles | Joystick móvil, acciones claras y ajustes de tamaño y posición con opciones accesibles. | Siguiente, tras revisar la fluidez en dispositivos físicos. |
+| 3. Ambiente y sonido | Maquinaria, cintas, monitores y vegetación con movimiento discreto; efectos con volumen, silencio y movimiento reducido. | Pendiente. |
+| 4. Misiones en el escenario | Resultados visibles al completar tareas y misiones de varias salas con avance validado. | Pendiente. |
+| 5. Sabotajes variados | Luces, comunicaciones y puertas temporales con reparaciones distintas. | Pendiente. |
+| 6. Información y reuniones | Cámaras limitadas o registros parciales, mensajes más útiles y lectura clara del voto. | Pendiente. |
+| 7. Recorridos e identidad | Revisar encuentros para 4–8 personas y acciones propias de Boreal, Aurora y Nébula. | Pendiente. |
+| 8. Partida individual con bots | Ronda completa con guardianes automáticos, infiltrado, reuniones y resultado, separada de la práctica actual. | Pendiente. |
+
+El objetivo es mejorar la continuidad y respuesta, sin prometer una tasa de fotogramas que no se haya medido en el dispositivo del usuario. Antes de la etapa 3 se revisará el costo de dibujo y se ajustará la calidad si hace falta. Todas las etapas mantienen recursos propios y el piloto sin nuevos servicios de pago.

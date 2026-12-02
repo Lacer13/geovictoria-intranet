@@ -326,6 +326,21 @@ test("room codes always alternate seven and letters, handle collisions and stop 
   for (const hash of ["#deduccion", "#deduccion=7", "#deduccion=7A7B77", "#arena=7A7B7"]) assert.equal(deductionCodeFromHash(hash), "");
 });
 
+test("movement acknowledgements describe only the recipient's applied input and keep server movement authoritative", async () => {
+  const server=createArenaServer();await new Promise(resolve=>server.server.listen(0,'127.0.0.1',resolve));const peers=[];
+  try{
+    const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,host=await peer(url);peers.push(host);host.send({t:'create',name:'Movimiento',character:'tecnoia',mapId:'boreal'});const joined=await host.wait(m=>m.t==='joined');
+    for(let i=1;i<4;i++){const p=await peer(url);peers.push(p);p.send({t:'join',code:joined.code,name:`Prueba ${i}`,character:'armonia'});await p.wait(m=>m.t==='joined');}
+    for(const p of peers)p.send({t:'ready',ready:true});await host.wait(m=>m.t==='state'&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:'start'});await host.wait(m=>m.t==='state'&&m.game);
+    const room=server.deductionRooms.get(joined.code);room.game.phase='playing';const initial=room.game.players[0].x;
+    host.send({t:'input',round:room.round,seq:7,input:{x:1,y:0},x:99999});peers[1].send({t:'input',round:room.round,seq:3,input:{x:0,y:1}});
+    const a=await host.wait(m=>m.t==='state'&&m.inputAck===7),b=await peers[1].wait(m=>m.t==='state'&&m.inputAck===3);
+    assert.equal(a.motionVersion,1);assert.equal(b.motionVersion,1);assert.ok(a.game.self.x>initial&&a.game.self.x<initial+60);assert.ok(a.players.every(p=>!('inputAck'in p)&&!('input'in p)));
+    assert.equal(room.players.get(0).appliedSeq,7);assert.equal(room.players.get(1).appliedSeq,3);
+    host.send({t:'input',round:'old-round',seq:999,input:{x:1,y:0}});await new Promise(r=>setTimeout(r,70));assert.equal(room.players.get(0).seq,7);
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
+
 test("separate teams receive unique 7-letter-7-letter-7 codes and join only the selected room", async () => {
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));
   const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,peers=[];

@@ -4,6 +4,7 @@ import { useReducedWorkshopMotion } from "./useReducedWorkshopMotion.js";
 import { guardianMotion } from "./guardianMotion.js";
 import { getWorkshopMap, visionPolygon } from "./maps.js";
 import { RoomMarkings, WorkshopFurniture } from "./WorkshopDecor.jsx";
+import { useWorkshopFrame } from "./useWorkshopFrame.js";
 
 const zones = [
   { x: 32, y: 32, w: 276, h: 252, color: "#525c8a", accent: "#b8c1f0", label: "LUCES", number: "01" },
@@ -34,26 +35,28 @@ function StationArt({ id, active, done }) {
   </g>;
 }
 
-export default function WorkshopMap({ game, pinned, overview = false }) {
+export default function WorkshopMap({ game, pinned, overview = false, motion, readInput, round, ackSeq, practice = false, enabled = true }) {
   const reduced = useReducedWorkshopMotion();
   const events = game.signalEvents || [];
   const map = getWorkshopMap(game.mapId), STATIONS = map.stations, REACTORS = map.reactors, WALLS = map.walls;
   const me = game.self, roster = game.roster, id = useId().replaceAll(":", ""), floor = `${id}-floor`, vision = `${id}-vision`, light = `${id}-light`, sight = `${id}-sight`, radial = `${id}-radial`;
   const [portraitCamera, setPortraitCamera] = useState(() => matchMedia("(max-width: 720px) and (orientation: portrait)").matches);
   useEffect(() => { const media = matchMedia("(max-width: 720px) and (orientation: portrait)"), change = () => setPortraitCamera(media.matches); media.addEventListener("change", change); return () => media.removeEventListener("change", change); }, []);
+  const frame = useWorkshopFrame(game, { motion, readInput, round, ackSeq, practice, enabled, overview, portraitCamera });
   const width = overview ? map.width : portraitCamera ? 560 : 840, height = overview ? map.height : portraitCamera ? 420 : 560;
   const lit = game.vision >= Math.hypot(map.width, map.height);
   const playerX = me.x, playerY = me.y;
   const polygon = useMemo(()=>lit ? null : visionPolygon(map, { x: playerX, y: playerY }, game.vision), [map, playerX, playerY, game.vision, lit]);
   const x = Math.max(0, Math.min(map.width - width, me.x - width / 2)), y = Math.max(0, Math.min(map.height - height, me.y - height / 2));
-  return <svg className="deduction-map" viewBox={`${x} ${y} ${width} ${height}`} style={{ "--map-ratio": width / height }} role="img" aria-label={`Mapa ${map.name}. Consulta la vista general para localizar las salas y los pasillos.`}>
+  return <svg ref={frame.svg} className="deduction-map" viewBox={`${x} ${y} ${width} ${height}`} style={{ "--map-ratio": width / height }} role="img" aria-label={`Mapa ${map.name}. Consulta la vista general para localizar las salas y los pasillos.`}>
     <defs>
       <pattern id={floor} width={map.theme === "nebula" ? 48 : 32} height={map.theme === "nebula" ? 48 : 32} patternUnits="userSpaceOnUse">{map.theme === "nebula" ? <path d="M0 12H48M0 36H48M12 0V12M36 12V36M12 36V48" fill="none" stroke="#b6d3bb" strokeWidth="1" opacity=".13"/> : map.theme === "aurora" ? <path d="M8 0H24L32 16L24 32H8L0 16Z" fill="none" stroke="#bdb9e5" strokeWidth=".8" opacity=".16"/> : <path d="M32 0H0V32M4 4H8M24 28H28" fill="none" stroke="#b7cfdf" strokeWidth=".7" opacity=".16"/>}</pattern>
       <radialGradient id={light}><stop stopColor="#ecda9e" stopOpacity=".16"/><stop offset="1" stopColor="#ecda9e" stopOpacity="0"/></radialGradient>
       <radialGradient id={sight}><stop offset=".84" stopColor="black"/><stop offset="1" stopColor="white"/></radialGradient>
-      <mask id={vision}><rect width={map.width} height={map.height} fill="white"/>{lit ? <rect width={map.width} height={map.height} fill="black"/> : <polygon points={polygon} fill="black"/>}</mask>
-      <mask id={radial}><rect width={map.width} height={map.height} fill="white"/><circle cx={me.x} cy={me.y} r={game.vision} fill={`url(#${sight})`}/></mask>
-      <clipPath id={`${id}-visible`}>{lit ? <rect width={map.width} height={map.height}/> : <polygon points={polygon}/>}</clipPath>
+      <mask ref={node => { frame.fog.current[0]=node; }} id={vision} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}><rect width={map.width} height={map.height} fill="white"/>{lit ? <rect width={map.width} height={map.height} fill="black"/> : <polygon ref={frame.vision} points={polygon} fill="black"/>}</mask>
+      <mask ref={node => { frame.fog.current[1]=node; }} id={radial} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}><rect width={map.width} height={map.height} fill="white"/><circle ref={frame.sight} cx={me.x} cy={me.y} r={game.vision} fill={`url(#${sight})`}/></mask>
+      <clipPath id={`${id}-visible`}>{lit ? <rect width={map.width} height={map.height}/> : <polygon ref={frame.clip} points={polygon}/>}</clipPath>
+      <clipPath id={`${id}-confirmed`}>{lit ? <rect width={map.width} height={map.height}/> : <polygon points={polygon}/>}</clipPath>
     </defs>
     <rect width={map.width} height={map.height} fill={map.theme === "nebula" ? "#09251f" : "#091b2d"}/>
     {map.floors.map((r,i)=><g key={i} aria-hidden="true"><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={map.theme === "nebula" ? "#264b43" : map.theme === "aurora" ? "#343a59" : "#273e51"}/><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#${floor})`}/></g>)}
@@ -71,14 +74,14 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
     {map.obstacles?.map((item,i) => <WorkshopFurniture key={i} item={item} theme={map.theme}/>)}
     <g aria-hidden="true" transform={`translate(${map.meeting.x-500},${map.meeting.y-320})`}><ellipse cx="500" cy="330" rx="66" ry="48" fill="#0b202d"/><ellipse cx="500" cy="317" rx="65" ry="48" fill="#426271" stroke="#95b4b5" strokeWidth="3"/><ellipse cx="500" cy="310" rx="48" ry="32" fill="#233e51"/><path d="M482 310H518M500 292V328" stroke="#adbea4" strokeWidth="2"/><circle cx="500" cy="310" r="12" fill="#e0c57c"/><text x="500" y="393" textAnchor="middle" fontSize="13" letterSpacing="2" fill="#d1dccb">PLAZA DEL EQUIPO</text></g>
     {game.sabotage && REACTORS.map(r => <g key={r.id}>{pinned === r.id && <circle cx={r.x} cy={r.y} r="37" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}<circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
-    <rect width={map.width} height={map.height} fill="#06121dfd" mask={`url(#${vision})`} pointerEvents="none"/>
-    <rect width={map.width} height={map.height} fill="#06121df0" mask={`url(#${radial})`} pointerEvents="none"/>
-    <g clipPath={`url(#${id}-visible)`}>
+    <rect ref={node => { frame.fog.current[2]=node; }} x={x} y={y} width={width} height={height} fill="#06121dfd" mask={`url(#${vision})`} pointerEvents="none"/>
+    <rect ref={node => { frame.fog.current[3]=node; }} x={x} y={y} width={width} height={height} fill="#06121df0" mask={`url(#${radial})`} pointerEvents="none"/>
+    <g clipPath={`url(#${id}-confirmed)`}><g clipPath={`url(#${id}-visible)`}>
     {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id}><circle cx={b.x} cy={b.y} r="23" fill="#422d40" stroke={owner.color} strokeWidth="3"/><text x={b.x} y={b.y + 7} textAnchor="middle" fill="#f5d7a6" fontSize="22">!</text><text x={b.x} y={b.y + 42} textAnchor="middle" fill="#efdcbd" fontSize="15">Señal perdida</text></g>; })}
-    {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
+    {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} ref={node => { if (node) frame.actors.current.set(p.id,node); else frame.actors.current.delete(p.id); }} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
       <ellipse cy="23" rx="27" ry="11" fill="#0005"/>
       <circle r="27" fill="none" stroke={member.color} strokeWidth={p.id === me.id ? 4 : 2}/>
-      <WorkshopGuardian character={member.character} motion={guardianMotion(p, events, game.time || 0)} reduced={reduced} facing={p.facing} size={84}/>
+      <WorkshopGuardian character={member.character} motion={guardianMotion(p, events, game.time || 0)} reduced={reduced} facing={p.facing} size={84} register={frame.register} playerId={p.id}/>
       <text y="44" textAnchor="middle" fill={member.color} fontSize="16" fontWeight="700" stroke="#0b2b25" strokeWidth="4" paintOrder="stroke">{member.name}{p.id === me.id ? " · tú" : ""}</text>
     </g>; })}
     {events.map(event => <g key={event.id} className="signal-map-effect" aria-hidden="true">
@@ -88,6 +91,6 @@ export default function WorkshopMap({ game, pinned, overview = false }) {
         {!game.players.some(p => p.id === event.target) && <g className="signal-event-victim"><WorkshopGuardian character={roster.find(p => p.id === event.target)?.character} motion={guardianMotion({ id:event.target },[event])} reduced={reduced} size={84}/></g>}
       </g>
     </g>)}
-    </g>
+    </g></g>
   </svg>;
 }

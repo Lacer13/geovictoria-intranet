@@ -11,6 +11,7 @@ export function arenaEndpoint() {
 export function connectArena({ url, onMessage, onStatus, credential = null, inputHz = 30, reconnectMs = 14000 }) {
   let socket, closed = false, attempt = 0, reconnectTimer, sendTimer, pingTimer, pending = null;
   let seq = 0, round = null, credentials = credential, reconnectAt = null, joined = false;
+  let inputSource = null, inputSent = null, lastInputAt = -Infinity, lastInput = null, inputTimer = null;
   const open = () => {
     if (closed) return;
     onStatus(attempt ? "reconnecting" : "connecting");
@@ -42,14 +43,24 @@ export function connectArena({ url, onMessage, onStatus, credential = null, inpu
     };
   };
   const send = data => { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data)); else if (["create", "join"].includes(data.t)) pending = data; };
+  const sendInput = urgent => {
+    if (!inputSource || !round || socket?.readyState !== WebSocket.OPEN) return;
+    const input = inputSource(), at = performance.now();
+    if (urgent && lastInput && JSON.stringify(input) === lastInput) return;
+    const remaining = 1000 / inputHz - (at - lastInputAt);
+    if (remaining > 1) {
+      if (!inputTimer) inputTimer = setTimeout(() => { inputTimer = null; sendInput(urgent); }, remaining);
+      return;
+    }
+    const message = { t: "input", round, seq: seq++, input };
+    send(message); lastInputAt = at; lastInput = JSON.stringify(input); inputSent?.(message, at);
+  };
   open();
   pingTimer = setInterval(() => send({ t: "ping", at: Date.now() }), 3000);
   return {
     send,
-    startInputs(getInput) { clearInterval(sendTimer); sendTimer = setInterval(() => {
-      if (!round || socket?.readyState !== WebSocket.OPEN) return;
-      const input = getInput(); send({ t: "input", round, seq: seq++, input });
-    }, 1000 / inputHz); },
-    close() { closed = true; clearTimeout(reconnectTimer); clearInterval(sendTimer); clearInterval(pingTimer); credentials = null; socket?.close(1000); },
+    startInputs(getInput, onSent) { clearInterval(sendTimer); inputSource = getInput; inputSent = onSent; sendTimer = setInterval(() => sendInput(false), 1000 / inputHz); },
+    flushInputs() { sendInput(true); },
+    close() { closed = true; clearTimeout(reconnectTimer); clearTimeout(inputTimer); clearInterval(sendTimer); clearInterval(pingTimer); credentials = null; socket?.close(1000); },
   };
 }
