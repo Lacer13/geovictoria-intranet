@@ -146,7 +146,7 @@ El usuario confirmó que la lentitud consiste en tirones y respuesta tardía, y 
 | Etapa | Resultado esperado | Estado |
 | --- | --- | --- |
 | 1. Movimiento y cámara | Respuesta visual local, confirmaciones del servidor, movimiento remoto suavizado, cámara y luz coordinadas. | Publicada el 2 de diciembre mediante el PR #27, con cliente y servidor comprobados por Internet; piloto humano pendiente. [Detalle y límites](taller-fluidez.md). |
-| 2. Controles | Joystick móvil, acciones claras y ajustes de tamaño y posición con opciones accesibles. | Implementada en vista previa: joystick solo para puntero táctil principal, cruceta alternativa, lado y tamaño. Prueba en teléfono y publicación pendientes. [Detalle](taller-controles-tactiles.md). |
+| 2. Controles | Joystick móvil, acciones claras y ajustes de tamaño y posición con opciones accesibles. | Publicada el 2 de diciembre mediante el PR #28. Joystick táctil, cruceta, lado y tamaño; movimiento y detención aceptados por el usuario en su celular. Prueba simultánea con dos dedos en hardware pendiente. [Detalle](taller-controles-tactiles.md). |
 | 3. Ambiente y sonido | Maquinaria, cintas, monitores y vegetación con movimiento discreto; efectos con volumen, silencio y movimiento reducido. | Pendiente. |
 | 4. Misiones en el escenario | Resultados visibles al completar tareas y misiones de varias salas con avance validado. | Pendiente. |
 | 5. Sabotajes variados | Luces, comunicaciones y puertas temporales con reparaciones distintas. | Pendiente. |
