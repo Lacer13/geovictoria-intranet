@@ -8,6 +8,7 @@ import ScoreBoard from "../game/ScoreBoard.jsx";
 import { gameViewFromHash } from "../game/gameNavigation.js";
 import "../game/gameHub.css";
 import "../game/sessionLayout.css";
+import "../game/resultLayout.css";
 const DeductionGame = lazy(() => import("../game/deduction/DeductionGame.jsx"));
 
 const games = [
