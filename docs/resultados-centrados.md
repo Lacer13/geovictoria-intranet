@@ -21,4 +21,12 @@ Se incorporó `main` hasta `26b62ba`, incluyendo los PR #22–#26, en el PR #21.
 
 Se terminó una partida real de Arcade en la vista previa nueva y se comprobaron 1366×768, 1280×600 y 320×568, clasificación abierta y cerrada, título de ranking a 18 píxeles y foco de teclado visible en «Jugar otra vez». No hay desbordamiento horizontal ni errores de consola; en móvil y al abrir el ranking se conserva el desplazamiento vertical. No se publicaron puntajes de prueba. Evidencia: `design/resultados-sync-2026-12-02.png` y `docs/releases/resultados-centrados-preview-2026-12-02.json`.
 
-La revisión automática rechazó fusionar el PR #21 por falta de autorización explícita para ese PR concreto. Queda listo para aprobar la fusión y promoción de Hosting; no requiere actualizar Render ni Firestore. La vista previa anterior de noviembre se conserva como evidencia histórica.
+La revisión automática rechazó inicialmente fusionar el PR #21 por falta de autorización explícita para ese PR concreto. El usuario confirmó después «el pr 21 creo que si se publico si no lo esta hazlo por favor». La vista previa anterior de noviembre se conserva como evidencia histórica.
+
+## Publicación · 2 de diciembre de 2026
+
+Se fusionó el [PR #21](https://github.com/Lacer13/geovictoria-intranet/pull/21) en `main`, commit `c17a23041746c42dbcd564ad728bf64c5ebf7a83`. Se promovió la versión inmutable probada de Hosting `0e92adbea6957525` al juego principal, sustituyendo `35a62694a669abf2`. Los 65 recursos del cliente coinciden por SHA-256 con la vista previa. GitHub Actions aprobó también el último commit del PR en la ejecución `46903063947`.
+
+El servidor de deducción conserva `workshopVersion: 3`, `signalEffectsVersion: 1` y `roomCodeVersion: 2`; no fue reiniciado y no se desplegaron reglas de Firestore. El registro con huellas y recuperación está en `docs/releases/resultados-centrados-production-2026-12-02.json`.
+
+Se completó un intento real de Arcade en producción con ConectIA. A 1280×720, la tarjeta queda centrada y completamente visible, el documento conserva el tamaño del viewport y el título no dibuja borde. La clasificación abre y cierra con título de 18 píxeles. Consola sin errores y sin publicar puntajes de prueba. Captura: `design/resultados-production-2026-12-02.png`.
