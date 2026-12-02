@@ -1,7 +1,7 @@
 const types = { luces: "wires", regalos: "sort", energia: "power", envios: "sequence", antena: "signal", faro: "align", archivo: "stamp" };
 export function beginChallenge(station, player, time) {
   const seed = (player.id + Math.floor(time * 10)) % 4;
-  const type = types[station.id], total = ["wires","sequence"].includes(type) ? 4 : 3;
+  const type = station.challenge || types[station.id], total = ["wires","sequence"].includes(type) ? 4 : 3;
   return { station: station.id, type, seed, step: 0, total, attempt: `${player.id}:${time.toFixed(3)}:${player.taskAttempts = (player.taskAttempts || 0) + 1}`, nextAt: time + .15, feedback: "" };
 }
 function expected(c) {
@@ -18,4 +18,4 @@ export function advanceChallenge(c, action, time) {
   if (action.value !== expected(c)) { c.feedback = "Revisa el objetivo e inténtalo otra vez."; return true; }
   c.step++; c.feedback = "¡Correcto!"; return true;
 }
-export function challengeView(c) { return c ? { station:c.station,type:c.type,step:c.step,total:c.total,attempt:c.attempt,target:expected(c),feedback:c.feedback } : null; }
+export function challengeView(c) { return c ? { station:c.station,type:c.type,step:c.step,total:c.total,attempt:c.attempt,target:expected(c),feedback:c.feedback,repairKind:c.repairKind || null,taskId:c.taskId || null } : null; }

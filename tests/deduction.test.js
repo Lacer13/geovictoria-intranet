@@ -180,6 +180,9 @@ test("three large maps each have seven locations and walkable routes to every mi
 test("seven interactive mission types require valid ordered inputs and completion is counted once", () => {
   for(const map of WORKSHOP_MAPS){
     const g=createMapPractice({mapId:map.id});
+    // Exercise every individual puzzle family; multi-room routes have their own
+    // end-to-end tests, including both stations and interrupted deliveries.
+    g.players[0].tasks=g.players[0].tasks.map(({id,done})=>({id,done}));
     for(const station of map.stations){
       Object.assign(g.players[0],{x:station.x,y:station.y});assert.equal(practiceAction(g,'task'),true);
       const first=practiceView(g).self.puzzle;assert.ok(first);assert.equal(practiceAction(g,'taskStep',{attempt:first.attempt,step:0,value:first.target}),false,'cannot answer before minimum interval');

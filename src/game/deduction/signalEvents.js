@@ -1,10 +1,11 @@
 import { canSeeOnMap } from "./maps.js";
+import { sabotageSight } from "./workshopSabotage.js";
 
 export const SIGNAL_EFFECT_SECONDS = 2.2;
 const within = (a, b, radius) => Math.hypot(a.x - b.x, a.y - b.y) <= radius;
 
 export function recordSignalLoss(game, actor, target, map) {
-  const radius = game.sabotage ? 145 : 280;
+  const radius = sabotageSight(game);
   const witnesses = game.players.filter(p => p.alive && within(p, actor, radius) && within(p, target, radius) && canSeeOnMap(map, p, actor) && canSeeOnMap(map, p, target)).map(p => p.id);
   const event = { id: `signal-${target.id}`, actor: actor.id, target: target.id, x: target.x, y: target.y, actorX: actor.x, actorY: actor.y, at: game.time, witnesses };
   game.signalEvents = [...(game.signalEvents || []).filter(e => game.time - e.at < SIGNAL_EFFECT_SECONDS), event].slice(-8);
@@ -12,7 +13,7 @@ export function recordSignalLoss(game, actor, target, map) {
 
 export function signalEventsFor(game, viewer, map) {
   if (!["playing", "finished"].includes(game.phase)) return [];
-  const radius = game.sabotage ? 145 : 280;
+  const radius = sabotageSight(game);
   return (game.signalEvents || []).filter(event => {
     if (game.time - event.at >= SIGNAL_EFFECT_SECONDS) return false;
     if (viewer.id === event.actor || viewer.id === event.target) return true;

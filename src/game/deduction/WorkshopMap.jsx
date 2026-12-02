@@ -2,8 +2,11 @@ import { useEffect, useId, useMemo, useState } from "react";
 import WorkshopGuardian from "./WorkshopGuardian.jsx";
 import { useReducedWorkshopMotion } from "./useReducedWorkshopMotion.js";
 import { guardianMotion } from "./guardianMotion.js";
-import { getWorkshopMap, visionPolygon } from "./maps.js";
+import { mapForGame, visionPolygon } from "./maps.js";
 import { RoomMarkings, WorkshopFurniture } from "./WorkshopDecor.jsx";
+import { MeetingTable } from "./WorkshopFurnishings.jsx";
+import { pendingTaskTargets } from "./workshopTasks.js";
+import { communicationsDown, repairTargets } from "./workshopSabotage.js";
 import { useWorkshopFrame } from "./useWorkshopFrame.js";
 
 const zones = [
@@ -35,14 +38,15 @@ function StationArt({ id, active, done }) {
   </g>;
 }
 
-export default function WorkshopMap({ game, pinned, overview = false, motion, readInput, round, ackSeq, practice = false, enabled = true }) {
+export default function WorkshopMap({ game, pinned, overview = false, motion, readInput, round, ackSeq, practice = false, enabled = true, ambient = true }) {
   const reduced = useReducedWorkshopMotion();
   const events = game.signalEvents || [];
-  const map = getWorkshopMap(game.mapId), STATIONS = map.stations, REACTORS = map.reactors, WALLS = map.walls;
+  const map = mapForGame(game), STATIONS = map.stations, REACTORS = repairTargets(map,game.sabotage), WALLS = map.walls;
+  const targets = communicationsDown(game) ? [] : pendingTaskTargets(map,game.self.tasks);
   const me = game.self, roster = game.roster, id = useId().replaceAll(":", ""), floor = `${id}-floor`, vision = `${id}-vision`, light = `${id}-light`, sight = `${id}-sight`, radial = `${id}-radial`;
   const [portraitCamera, setPortraitCamera] = useState(() => matchMedia("(max-width: 720px) and (orientation: portrait)").matches);
   useEffect(() => { const media = matchMedia("(max-width: 720px) and (orientation: portrait)"), change = () => setPortraitCamera(media.matches); media.addEventListener("change", change); return () => media.removeEventListener("change", change); }, []);
-  const frame = useWorkshopFrame(game, { motion, readInput, round, ackSeq, practice, enabled, overview, portraitCamera });
+  const frame = useWorkshopFrame(game, { motion, readInput, round, ackSeq, practice, enabled, overview, portraitCamera, ambient:ambient&&!reduced });
   const width = overview ? map.width : portraitCamera ? 560 : 840, height = overview ? map.height : portraitCamera ? 420 : 560;
   const lit = game.vision >= Math.hypot(map.width, map.height);
   const playerX = me.x, playerY = me.y;
@@ -63,7 +67,7 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
     {(map.zones.length ? map.zones : zones).map(zone => <g key={zone.number} aria-hidden="true"><rect x={zone.x+8} y={zone.y+8} width={zone.w-16} height={zone.h-16} rx="16" fill={zone.color} fillOpacity=".5"/><path d={`M${zone.x+24} ${zone.y+20}h${zone.w-48}`} stroke={zone.accent} strokeOpacity=".7" strokeWidth="4"/><text x={zone.x+24} y={zone.y+46} fontSize="18" fontWeight="700" letterSpacing="2" fill={zone.accent}>{zone.number} · {zone.label}</text></g>)}
     {map.zones.map(zone => <RoomMarkings key={zone.id} zone={zone} theme={map.theme}/>)}
     {map.corridors?.map((r,i)=><path key={i} d={r.w>r.h ? `M${r.x+30} ${r.y+r.h/2}h${r.w-60}` : `M${r.x+r.w/2} ${r.y+30}v${r.h-60}`} stroke="#c3d9bb" strokeWidth="2" strokeOpacity=".2" strokeDasharray="8 16" aria-hidden="true"/>)}
-    {STATIONS.map(station => { const task = me.tasks.find(t => t.id === station.id), active = task && !task.done; return <g key={station.id} transform={`translate(${station.x},${station.y})`} className={pinned === station.id ? "is-pinned" : ""}>
+    {STATIONS.map(station => { const task = me.tasks.find(t => t.id === station.id), active = targets.some(t=>t.id===station.id); return <g key={station.id} transform={`translate(${station.x},${station.y})`} className={!communicationsDown(game) && pinned === station.id ? "is-pinned" : ""}>
       <ellipse cy="10" rx="90" ry="80" fill={`url(#${light})`} aria-hidden="true"/>
       {pinned === station.id && <ellipse cy="8" rx="70" ry="61" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}
       <StationArt id={station.id} active={active} done={task?.done}/>
@@ -71,11 +75,13 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
       <text y="63" textAnchor="middle" fontSize="15" fontWeight="600" fill={task?.done ? "#bee8b4" : "#e4e8df"}>{station.area}</text>
     </g>; })}
     {WALLS.map((wall, i) => <g key={i} aria-hidden="true"><rect x={wall.x + 5} y={wall.y + 7} width={wall.w} height={wall.h} rx="5" fill="#07151d" fillOpacity=".6"/><rect x={wall.x} y={wall.y} width={wall.w} height={wall.h} rx="5" fill="#637d89"/><path d={`M${wall.x + 3} ${wall.y + 4}v${wall.h - 8}`} stroke="#b4c9c5" strokeOpacity=".6" strokeWidth="3"/></g>)}
-    {map.obstacles?.map((item,i) => <WorkshopFurniture key={i} item={item} theme={map.theme}/>)}
-    <g aria-hidden="true" transform={`translate(${map.meeting.x-500},${map.meeting.y-320})`}><ellipse cx="500" cy="330" rx="66" ry="48" fill="#0b202d"/><ellipse cx="500" cy="317" rx="65" ry="48" fill="#426271" stroke="#95b4b5" strokeWidth="3"/><ellipse cx="500" cy="310" rx="48" ry="32" fill="#233e51"/><path d="M482 310H518M500 292V328" stroke="#adbea4" strokeWidth="2"/><circle cx="500" cy="310" r="12" fill="#e0c57c"/><text x="500" y="393" textAnchor="middle" fontSize="13" letterSpacing="2" fill="#d1dccb">PLAZA DEL EQUIPO</text></g>
+
+    <MeetingTable meeting={map.meeting} theme={map.theme}/>
+    {map.doors?.map(door=><g key={door.id} aria-hidden="true"><rect x={door.x} y={door.y} width={door.w} height={door.h} fill={game.closedDoors?.includes(door.id)?"#aa6655":"#d6c59b"} opacity={game.closedDoors?.includes(door.id)?1:.35}/>{game.closedDoors?.includes(door.id)&&<text x={door.x+door.w/2} y={door.y-12} textAnchor="middle" fontSize="13" fill="#ffd3a5">Paso cerrado · {game.sabotage?.remaining}s</text>}</g>)}
     {game.sabotage && REACTORS.map(r => <g key={r.id}>{pinned === r.id && <circle cx={r.x} cy={r.y} r="37" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}<circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
     <rect ref={node => { frame.fog.current[2]=node; }} x={x} y={y} width={width} height={height} fill="#06121dfd" mask={`url(#${vision})`} pointerEvents="none"/>
     <rect ref={node => { frame.fog.current[3]=node; }} x={x} y={y} width={width} height={height} fill="#06121df0" mask={`url(#${radial})`} pointerEvents="none"/>
+    {map.obstacles?.map((item,i) => <WorkshopFurniture key={i} item={item} theme={map.theme} registry={frame.ambient}/>)}
     <g clipPath={`url(#${id}-confirmed)`}><g clipPath={`url(#${id}-visible)`}>
     {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id}><circle cx={b.x} cy={b.y} r="23" fill="#422d40" stroke={owner.color} strokeWidth="3"/><text x={b.x} y={b.y + 7} textAnchor="middle" fill="#f5d7a6" fontSize="22">!</text><text x={b.x} y={b.y + 42} textAnchor="middle" fill="#efdcbd" fontSize="15">Señal perdida</text></g>; })}
     {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} ref={node => { if (node) frame.actors.current.set(p.id,node); else frame.actors.current.delete(p.id); }} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>

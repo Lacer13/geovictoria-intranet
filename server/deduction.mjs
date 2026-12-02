@@ -86,7 +86,7 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
       }
       if (m.t === "act" && now() - p.lastAction >= 150) {
         p.lastAction = now();
-        if (deductionAction(room.game, p.id, { kind: m.action, target: m.target, phrase: m.phrase, station: m.station, attempt: m.attempt, step: m.step, value: m.value })) {
+        if (deductionAction(room.game, p.id, { kind: m.action, target: m.target, phrase: m.phrase, station: m.station, attempt: m.attempt, step: m.step, value: m.value, taskId:m.taskId, sabotageKind:m.sabotageKind })) {
           if (m.action === "task") { p.input = { x: 0, y: 0 }; p.lastInput = 0; }
           broadcast(room);
         }
