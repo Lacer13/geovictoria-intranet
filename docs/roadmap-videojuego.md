@@ -195,3 +195,9 @@ Las decisiones que más cambian el alcance son: priorizar computadora o móvil, 
 La base de **Pausa activa 2.0** se conserva. La entrega actual añade tres misiones y una arena de dos clientes, con servidor público en Render Free elegido por el usuario. Falta el piloto humano de campaña y arena en teléfonos y redes diferentes antes de ampliar a equipos o retomar nuevas animaciones.
 
 Cada entrega futura tendrá su cambio revisable en GitHub, comprobaciones correspondientes y publicación de la versión que se haya validado. El roadmap no contrata infraestructura. Las entregas jugables implementadas se registran en su ficha correspondiente.
+
+### Modalidad de deducción · 30 de noviembre de 2026
+
+Por elección del usuario se implementó [Sabotaje en el taller](sabotaje-en-el-taller.md), para 4–8 personas en línea con los guardianes existentes: sala privada, tareas, infiltrado, sabotaje, reuniones, mensajes y votación confirmada. Cliente y servidor publicados el 30 de noviembre con el PR #22; verificados cuatro clientes en producción, una tarea y recuperación tras recarga. Falta el piloto humano en teléfonos físicos y redes distintas. Esta entrega no declara terminadas las etapas de equipos o 5 contra 5 de este roadmap.
+
+La siguiente entrega sigue el [roadmap del mapa y la experiencia del taller](roadmap-taller-experiencia.md), con Among Us como referencia solicitada por el usuario: práctica individual, identidad visual del mapa, visión limitada y bloqueo por paredes, orientación y controles, tareas interactivas, ambiente y piloto humano. La práctica y la primera base visual tienen implementación para revisión; las demás etapas conservan criterios de salida propios.
