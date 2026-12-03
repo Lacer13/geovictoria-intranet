@@ -1,5 +1,5 @@
 import { DEDUCTION } from "./rules.js";
-import { canSeeOnMap, canStandOnMap, getWorkshopMap } from "./maps.js";
+import { canSeeOnMap, canStandOnMap, mapForGame } from "./maps.js";
 
 const neutral = () => ({ x: 0, y: 0 });
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -45,10 +45,10 @@ export function createWorkshopMotion() {
     for (const value of intents) {
       if (value.at <= start) { input = value.input; continue; }
       if (value.at > end) break;
-      p = moveVisualPoint(getWorkshopMap(snapshot.mapId), p, input, value.at - cursor);
+      p = moveVisualPoint(mapForGame(snapshot), p, input, value.at - cursor);
       cursor = value.at; input = value.input;
     }
-    return moveVisualPoint(getWorkshopMap(snapshot.mapId), p, input, Math.max(0, end - cursor));
+    return moveVisualPoint(mapForGame(snapshot), p, input, Math.max(0, end - cursor));
   }
   return {
     sent({ seq, input }, now) {
@@ -69,7 +69,7 @@ export function createWorkshopMotion() {
     },
     sample(input, now) {
       if (!snapshot) return null;
-      const current = intent(enabled ? input : neutral(), now), map = getWorkshopMap(snapshot.mapId);
+      const current = intent(enabled ? input : neutral(), now), map = mapForGame(snapshot);
       if (enabled && now - at > MOTION.stale && displayed) return { ...displayed, moving: false, stale: true };
       const raw = predicted(now), decay = Math.exp(-(now - at) / MOTION.correction);
       let self = { x: raw.x + correction.x * decay, y: raw.y + correction.y * decay };

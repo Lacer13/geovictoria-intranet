@@ -6,7 +6,7 @@ export function DeductionOverlay({ children, label, onClose }) {
   const ref = useRef(null), closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
-    const node = ref.current, previous = document.activeElement;
+    const node = ref.current, previous = document.activeElement, root = node.closest(".deduction");
     node.focus({ preventScroll: true });
     const trap = event => {
       if (event.key === "Escape" && closeRef.current) { event.preventDefault(); event.stopPropagation(); closeRef.current(); return; }
@@ -17,7 +17,12 @@ export function DeductionOverlay({ children, label, onClose }) {
       if (index === -1 || event.shiftKey && index === 0 || !event.shiftKey && index === items.length - 1) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0]).focus(); }
     };
     node.addEventListener("keydown", trap);
-    return () => { node.removeEventListener("keydown", trap); if (previous?.isConnected) previous.focus({ preventScroll: true }); };
+    return () => {
+      node.removeEventListener("keydown", trap);
+      const fallback = root?.querySelector(".practice-options>summary,.deduction-role-toggle");
+      const target = previous?.isConnected && previous !== document.body && !previous.disabled && previous.getClientRects().length ? previous : fallback;
+      target?.focus({ preventScroll: true });
+    };
   }, []);
   return <div className="deduction-overlay" ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
 }

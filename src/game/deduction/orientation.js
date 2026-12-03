@@ -1,41 +1,46 @@
 import { distance } from "./rules.js";
-import { canSeeOnMap, getWorkshopMap } from "./maps.js";
+import { canSeeOnMap, mapForGame } from "./maps.js";
+import { taskDescription } from "./workshopTasks.js";
+import { communicationsDown, repairTargets, sabotageKind } from "./workshopSabotage.js";
 
-// A plan contains public geometry and the viewer's own objectives only.
+// Public geometry plus the viewer's own objectives. Never another player's route.
 export function workshopPlan(game) {
-  const map = getWorkshopMap(game.mapId);
-  return {
-    map,
-    position: { x: game.self.x, y: game.self.y },
-    tasks: game.self.tasks.map(task => ({ ...map.stations.find(s => s.id === task.id), done: task.done })),
-    panels: game.sabotage ? map.reactors.map(panel => ({ ...panel, done: game.sabotage.repaired.includes(panel.id) })) : [],
-  };
+  const map = mapForGame(game), down = communicationsDown(game);
+  return { map, position:{x:game.self.x,y:game.self.y},
+    tasks:down ? [] : game.self.tasks.map(task=>({ ...taskDescription(map,task).target, id:task.id, done:task.done, route:task.route, detail:taskDescription(map,task).detail })),
+    panels:game.sabotage&&(game.sabotage.kind||"energy")==="energy"?map.reactors.map(panel=>({...panel,done:game.sabotage.repaired.includes(panel.id)})):repairTargets(map,game.sabotage).map(panel=>({...panel,done:false})), communicationsDown:down };
 }
-
 export function lobbyGuidance(players, selfId, hostId) {
-  const missing = Math.max(0, 4 - players.length);
-  if (missing) return `Falta${missing === 1 ? "" : "n"} ${missing} persona${missing === 1 ? "" : "s"} para empezar. Comparte la invitación.`;
-  const disconnected = players.filter(p => !p.connected).length;
-  if (disconnected) return `Esperando que ${disconnected} persona${disconnected === 1 ? " recupere" : "s recuperen"} la conexión.`;
-  if (!players.find(p => p.id === selfId)?.ready) return "Confirma «Estoy listo» cuando quieras empezar.";
-  const pending = players.filter(p => !p.ready).length;
-  if (pending) return `Falta${pending === 1 ? "" : "n"} ${pending} persona${pending === 1 ? "" : "s"} por confirmar «Estoy listo».`;
-  return selfId === hostId ? "¡El equipo está listo! Ya puedes iniciar la partida." : "¡El equipo está listo! Esperando que quien organiza inicie la partida.";
+  const missing = Math.max(0,4-players.length);
+  if(missing) return `Falta${missing===1?"":"n"} ${missing} persona${missing===1?"":"s"} para empezar. Comparte la invitación.`;
+  const disconnected=players.filter(p=>!p.connected).length;
+  if(disconnected) return `Esperando que ${disconnected} persona${disconnected===1?" recupere":"s recuperen"} la conexión.`;
+  if(!players.find(p=>p.id===selfId)?.ready) return "Confirma «Estoy listo» cuando quieras empezar.";
+  const pending=players.filter(p=>!p.ready).length;
+  if(pending) return `Falta${pending===1?"":"n"} ${pending} persona${pending===1?"":"s"} por confirmar «Estoy listo».`;
+  return selfId===hostId ? "¡El equipo está listo! Ya puedes iniciar la partida." : "¡El equipo está listo! Esperando que quien organiza inicie la partida.";
 }
-
-export function workshopObjective(game, pinned, connected = true) {
-  if (!connected) return { title: "Recuperando conexión", hint: "La ronda continúa. Espera a reconectar para actuar.", target: null };
-  const map = getWorkshopMap(game.mapId), me = game.self;
-  if (me.channel) return { title: "Quédate quieto", hint: "Moverte cancela el trabajo de esta estación.", target: null };
-  if (game.sabotage && me.alive) {
-    const target = map.reactors.filter(r => !game.sabotage.repaired.includes(r.id)).sort((a, b) => distance(me, a) - distance(me, b))[0];
-    const near = target && distance(me, target) <= 64 && canSeeOnMap(map, me, target);
-    return { title: target?.name || "Energía restaurada", hint: near ? "Panel al alcance. Pulsa Reparar · E." : "Abre el plano y busca el panel pendiente. La energía tiene prioridad.", target };
+export function eliminationStatus(game, connected = true) {
+  if (!connected) return { ready: false, hint: "Esperando conexión" };
+  const me = game.self;
+  if (game.phase !== "playing") return { ready: false, hint: "Disponible al volver al mapa" };
+  if (!me.alive || me.role !== "infiltrator") return { ready: false, hint: "Solo para el infiltrado activo" };
+  if (me.killIn > 0) return { ready: false, hint: `Recarga · ${me.killIn} s` };
+  const map = mapForGame(game);
+  const nearby = game.players.some(p => p.id !== me.id && p.alive && distance(me, p) <= 66 && canSeeOnMap(map, me, p));
+  return { ready: nearby, hint: nearby ? "Al alcance · Pulsa Q o haz clic" : "Acércate a un guardián visible" };
+}
+export function workshopObjective(game, pinned, connected=true) {
+  if(!connected) return {title:"Recuperando conexión",hint:"La ronda continúa. Espera a reconectar para actuar.",target:null};
+  const map=mapForGame(game),me=game.self;
+  if(me.channel) return {title:"Quédate quieto",hint:"Moverte cancela el trabajo de esta estación.",target:null};
+  if(game.sabotage && me.alive && sabotageKind(game)!=="doors") {
+    const target=repairTargets(map,game.sabotage).sort((a,b)=>distance(me,a)-distance(me,b))[0], near=target&&distance(me,target)<=64&&canSeeOnMap(map,me,target);
+    return {title:target?.name||"Reparación terminada",hint:near?"Panel al alcance. Pulsa Reparar · E.":communicationsDown(game)?"La antena está marcada en el plano. Repara la señal para recuperar los objetivos.":"Abre el plano y busca el panel pendiente. La reparación tiene prioridad.",target,action:"Reparar",repair:true};
   }
-  const pending = me.tasks.filter(t => !t.done);
-  const task = pending.find(t => t.id === pinned) || pending[0];
-  const target = task && map.stations.find(s => s.id === task.id);
-  if (!target) return { title: me.role === "infiltrator" ? "Tu coartada está completa" : "¡Terminaste tus tareas!", hint: !me.alive ? "El equipo sigue jugando. Puedes recorrer el taller como apoyo." : me.role === "infiltrator" ? "Observa al equipo y elige cuándo sabotear." : "Observa, comparte pistas en una reunión y ayuda a reparar la energía.", target: null };
-  const near = distance(me, target) <= 64 && canSeeOnMap(map, me, target);
-  return { title: `${!me.alive ? "Apoyo" : me.role === "infiltrator" ? "Coartada" : "Tarea"}: ${target.name}`, hint: near ? "Estación al alcance. Pulsa Trabajar · E." : `Ve a ${target.area}. Consulta los pasillos en el plano para encontrar el camino.`, target };
+  if(communicationsDown(game)) return {title:"Sin comunicación",hint:"Puedes seguir con tus tareas, pero los objetivos están desconectados.",target:null};
+  const pending=me.tasks.filter(t=>!t.done),task=pending.find(t=>t.id===pinned)||pending[0];
+  if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"El equipo sigue jugando. Puedes recorrer el taller como apoyo.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":"Observa, comparte pistas en una reunión y ayuda a reparar.",target:null};
+  const description=taskDescription(map,task),target=description.target,near=distance(me,target)<=64&&canSeeOnMap(map,me,target);
+  return {title:`${!me.alive?"Apoyo":me.role==="infiltrator"?"Coartada":"Tarea"}: ${description.title}`,hint:near?`${description.action} · E. ${task.route?description.detail:"Estación al alcance."}`:`${task.route?description.detail+". ":""}Ve a ${target.area}. Consulta los pasillos en el plano para encontrar el camino.`,target,taskId:task.id,action:description.action};
 }

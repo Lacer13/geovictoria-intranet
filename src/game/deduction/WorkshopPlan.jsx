@@ -1,7 +1,11 @@
 import { workshopPlan } from "./orientation.js";
+import { useState } from "react";
 
 export default function WorkshopPlan({ game, pinned, onSelect, onClose, practice = false }) {
-  const { map, position, tasks, panels } = workshopPlan(game);
+  const { map, position, tasks, panels, communicationsDown } = workshopPlan(game);
+  const [choice,setChoice]=useState(null),groups=[];
+  for(const task of tasks){let group=groups.find(g=>g.x===task.x&&g.y===task.y);if(!group){group={x:task.x,y:task.y,area:task.area,tasks:[]};groups.push(group);}group.tasks.push(task);}
+  const selected=groups.find(g=>`${g.x}:${g.y}`===choice);
   return <section className="workshop-plan" aria-labelledby="workshop-plan-title">
     <header><span className="deduction-eyebrow">Salas y objetivos propios</span><h2 id="workshop-plan-title">Plano · {map.name}</h2><p>{practice ? "La práctica está en pausa mientras consultas el plano." : "La ronda continúa mientras consultas el plano."} Elige una tarea para marcarla.</p></header>
     <div className="workshop-plan-canvas" style={{ aspectRatio: `${map.width} / ${map.height}` }}>
@@ -15,9 +19,11 @@ export default function WorkshopPlan({ game, pinned, onSelect, onClose, practice
         <circle cx={position.x} cy={position.y} r="29" fill="#8fe6ff" stroke="#112e3c" strokeWidth="8"/>
         <text x={position.x} y={position.y-42} textAnchor="middle" fontSize="36" fontWeight="700" fill="#a8edff" stroke="#112e3c" strokeWidth="10" paintOrder="stroke">Tú</text>
       </svg>
-      {tasks.map(task => <button key={task.id} className={`workshop-plan-task ${task.done ? "is-done" : ""}`} style={{ left: `clamp(42px, ${task.x/map.width*100}%, calc(100% - 42px))`, top: `${task.y/map.height*100}%` }} aria-pressed={pinned === task.id} aria-label={`${task.area}: ${task.done ? "terminada" : "marcar tarea"}`} onClick={() => onSelect(task.id)}><span aria-hidden="true">{task.done ? "✓" : "◇"}</span>{task.area === "Comunicaciones" ? "Antena" : task.area}</button>)}
+      {groups.map(group => <button key={`${group.x}:${group.y}`} className={`workshop-plan-task ${group.tasks.every(t=>t.done) ? "is-done" : ""}`} style={{ left: `clamp(42px, ${group.x/map.width*100}%, calc(100% - 42px))`, top: `${group.y/map.height*100}%` }} aria-pressed={group.tasks.some(t=>t.id===pinned)} aria-label={`${group.area}: ${group.tasks.length>1?`${group.tasks.length} tareas`:group.tasks[0].done?"terminada":"marcar tarea"}`} onClick={()=>group.tasks.length===1?onSelect(group.tasks[0].id):setChoice(`${group.x}:${group.y}`)}><span aria-hidden="true">{group.tasks.every(t=>t.done)?"✓":"◇"}</span>{group.area==="Comunicaciones"?"Antena":group.area}{group.tasks.length>1?` (${group.tasks.length})`:""}</button>)}
     </div>
     <div className="workshop-plan-legend"><span>● Tú</span><span>◇ Tarea pendiente</span><span>✓ Terminada</span>{panels.length > 0 && <span>! Panel pendiente</span>}</div>
+    {selected&&<div className="workshop-plan-choices" role="group" aria-label={`Tareas en ${selected.area}`}><strong>Elige qué hacer en {selected.area}</strong>{selected.tasks.map(task=><button key={task.id} onClick={()=>onSelect(task.id)}>{task.route?(task.id==="envios"?"Entrega de regalos":"Señal para el faro"):task.name} · {task.detail}</button>)}</div>}
+    {communicationsDown&&<p className="comms-offline">Objetivos desconectados. La antena marcada con ! permite recuperar la señal.</p>}
     <button className="deduction-button" onClick={onClose}>Volver al recorrido</button><small className="workshop-plan-privacy">Solo ves tu ubicación y tus tareas. Las posiciones del equipo se descubren recorriendo el taller.</small>
   </section>;
 }

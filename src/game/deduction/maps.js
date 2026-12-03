@@ -27,8 +27,16 @@ function perimeter(floors, width, height) {
 }
 function makeMap({ id, name, description, width, height, theme, rooms, corridors, meeting }) {
   const zones = rooms.map((r, i) => ({ ...r, id: MAP_STATIONS[i].id, label: MAP_STATIONS[i].area, color: colors[i], accent: accents[i], number: String(i + 1).padStart(2, "0") }));
-  const floors = [...rooms, ...corridors], obstacles = rooms.map(r=>rect(r.x+r.w-140,r.y+60,80,40)), walls = [...perimeter(floors, width, height), ...obstacles];
-  return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, meeting, interactive: true,
+  const floors = [...rooms, ...corridors];
+  const obstacles = rooms.flatMap((r, i) => [
+    { ...rect(r.x+r.w-154,r.y+60,110,58), kind: i === 4 || i === 5 ? "balcony" : i === 3 ? "conveyor" : "desk", room: MAP_STATIONS[i].id },
+    { ...rect(r.x+r.w-115,r.y+126,34,32), kind: "chair", room: MAP_STATIONS[i].id },
+  ]);
+  const doors = id === "boreal" ? [{...rect(920,440,160,12),id:"north",name:"Paso norte"},{...rect(1380,560,12,160),id:"east",name:"Paso este"}]
+    : id === "aurora" ? [{...rect(1080,900,160,12),id:"south",name:"Paso sur"},{...rect(1560,640,12,160),id:"east",name:"Galería este"}]
+    : [{...rect(1280,800,12,160),id:"east",name:"Galería este"},{...rect(880,1160,160,12),id:"south",name:"Paso sur"}];
+  const walls = [...perimeter(floors, width, height), ...obstacles];
+  return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, doors, meeting, interactive: true,
     stations: MAP_STATIONS.map((s, i) => ({ ...s, x: rooms[i].x + rooms[i].w / 2, y: rooms[i].y + rooms[i].h / 2 })),
     reactors: [{ id: "norte", name: "Panel norte", x: meeting.x, y: meeting.y - 90 }, { id: "sur", name: "Panel sur", x: meeting.x, y: meeting.y + 90 }],
   };
@@ -48,9 +56,18 @@ export const WORKSHOP_MAPS = [
     corridors: [rect(360,280,160,1160),rect(1400,280,160,1160),rect(400,240,1120,160),rect(360,800,1200,160),rect(400,1360,1120,120),rect(880,840,160,600),rect(760,640,400,400)],
   }),
 ];
-export const WORKSHOP_VERSION = 3;
+export const WORKSHOP_VERSION = 4;
 export const isWorkshopMap = id => id === "clasico" || WORKSHOP_MAPS.some(m => m.id === id);
 export const getWorkshopMap = (id = "clasico") => WORKSHOP_MAPS.find(m => m.id === id) || legacy;
+const gateMaps = new Map();
+export function mapForGame(game) {
+  const map = getWorkshopMap(game?.mapId), ids = game?.closedDoors || game?.sabotage?.closedDoors || [];
+  const doors = (map.doors || []).filter(d => ids.includes(d.id));
+  if (!doors.length) return map;
+  const key = `${map.id}:${doors.map(d=>d.id).join(",")}`;
+  if (!gateMaps.has(key)) gateMaps.set(key, { ...map, walls: [...map.walls,...doors], closedDoors: doors });
+  return gateMaps.get(key);
+}
 export function canStandOnMap(map, x, y, radius = 18) {
   return x >= radius + 20 && x <= map.width - radius - 20 && y >= radius + 20 && y <= map.height - radius - 20 && !map.walls.some(w => x > w.x - radius && x < w.x + w.w + radius && y > w.y - radius && y < w.y + w.h + radius) && map.floors.some(r => inside({ x, y }, r));
 }

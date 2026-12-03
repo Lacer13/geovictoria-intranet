@@ -188,7 +188,6 @@
 .signal-map-effect { pointer-events:none; }
 .signal-event-victim { animation:signal-to-ghost 1.8s ease-out both; }
 .signal-map-effect>path { animation:signal-interference .65s ease-out both; }
-.signal-actor-feedback { position:absolute;left:50%;bottom:155px;transform:translateX(-50%);z-index:15;max-width:calc(100% - 24px);width:max-content;padding:12px 18px;border:1px solid #d2ab88;border-radius:12px;background:#503d35;color:#f6e3c8;font-size:13px;box-shadow:0 8px 30px #0006;pointer-events:none; }
 .deduction-ghost-guide { flex-shrink:0;background:#1f3e4b;border-bottom:1px solid #77a4ac;color:#c4e1de;font-size:12px; }
 .deduction-ghost-guide summary { padding:8px 14px;min-height:36px;cursor:pointer; }
 .deduction-ghost-guide p { padding:0 14px 10px;margin:0;font-size:12px;line-height:1.5;color:#bfd4d3; }
@@ -205,7 +204,7 @@
 @media(max-width:720px){
  .deduction-objective { padding:5px 8px;gap:7px; }.deduction-objective strong { font-size:11px; }.deduction-objective span { font-size:10px; }.deduction-objective>button { padding:6px 8px;font-size:11px; }
  .workshop-plan { padding:12px; }.workshop-plan h2 { font-size:20px; }.deduction .workshop-plan-task { font-size:10px;padding:4px;max-width:80px;overflow-wrap:anywhere; }
- .signal-loss-scene { padding:18px 14px; }.signal-loss-scene h2 { font-size:25px; }.signal-loss-scene p { font-size:13px; }.signal-loss-scene small { font-size:11px; }.deduction-ghost-guide { font-size:11px; }.deduction-ghost-guide summary { padding:6px 9px; }.signal-actor-feedback { bottom:150px;padding:10px;font-size:11px; }
+ .signal-loss-scene { padding:18px 14px; }.signal-loss-scene h2 { font-size:25px; }.signal-loss-scene p { font-size:13px; }.signal-loss-scene small { font-size:11px; }.deduction-ghost-guide { font-size:11px; }.deduction-ghost-guide summary { padding:6px 9px; }
 }
 @media(max-height:520px) and (orientation:landscape){
  .deduction-objective { padding:3px 8px; }.deduction-objective>div { display:flex;align-items:center;gap:10px; }.deduction-objective span { margin:0; }.deduction-objective>button { min-height:32px;padding:4px 8px; }
@@ -256,4 +255,82 @@
  .deduction-practice .practice-toolbar>button { font-size:9px;padding:5px; }
  .deduction-practice .practice-options summary { font-size:9px;padding:5px; }
  .deduction-practice .practice-action>span { display:none; }
+}
+/* Workshop experience: bounded SVG animations, no blur or full-map filters. */
+.workshop-ambient-motion { animation-play-state:paused!important; }
+.workshop-furniture[data-running=true] .workshop-ambient-motion { animation-play-state:running!important; }
+.ambient-monitor { animation:workshop-screen 3.8s ease-in-out infinite; }
+.ambient-star { animation:workshop-screen 5s ease-in-out infinite; }
+.ambient-leaf { transform-box:fill-box;transform-origin:50% 100%;animation:workshop-leaf 5.5s ease-in-out infinite; }
+.ambient-belt { animation:workshop-belt 1.6s linear infinite; }
+.ambient-parcel { animation:workshop-parcel 4.8s ease-in-out infinite; }
+@keyframes workshop-screen { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+@keyframes workshop-leaf { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(4deg); } }
+@keyframes workshop-belt { to { stroke-dashoffset:-14; } }
+@keyframes workshop-parcel { 0%,100% { transform:translateX(-6px); } 50% { transform:translateX(9px); } }
+.deduction-ambient-toggle { display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;border:1px solid #7d9d8c88;border-radius:10px;background:#173b30;color:#f0dc9d;font-size:25px; }
+.deduction-ambient-toggle[aria-pressed=false] { color:#9fb3a5; }
+.sabotage-banner { display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12px; }
+.sabotage-banner span { font-size:11px; }
+.sabotage-banner.kind-doors { background:#494231;color:#f0d9aa; }
+.sabotage-banner.kind-communications { background:#303c58;color:#d0e2f2; }
+.sabotage-banner.kind-lights { background:#3f3d54;color:#e6d9f5; }
+.sabotage-picker { width:min(100%,660px);max-width:660px;text-align:left; }
+.sabotage-picker>p { font-size:13px;line-height:1.55; }
+.sabotage-picker>div { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0; }
+.sabotage-picker>div>button { display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;min-height:110px;padding:15px;border:1px solid #9aa98788;border-radius:13px;background:#122f29;color:#e8e8cc; }
+.sabotage-picker button strong { font-size:15px; }.sabotage-picker button small { font-size:12px;line-height:1.45;color:#c1d4c5; }.sabotage-picker button span { font-size:10px;color:#edce8e; }
+.sabotage-picker>div>button:hover,.sabotage-picker>div>button:focus-visible { border-color:#ead69a;background:#254638; }
+.mission-cargo { display:flex;gap:8px;align-items:center;flex:none;padding:6px 13px;background:#3c4934;color:#f1dfaa;font-size:11px;border-top:1px solid #ddc38b55; }
+.mission-cargo>span:first-child { font-size:18px; }.comms-offline { padding:10px;font-size:12px;line-height:1.5;color:#c1d0e1; }
+.workshop-meeting { width:min(100%,1020px);max-width:1020px;padding:22px; }
+.workshop-meeting header h2 { margin:8px 0;font-size:25px; }.workshop-meeting header p { line-height:1.5; }
+.meeting-phases { display:flex;gap:7px;padding:0;margin:15px 0 10px;list-style:none; }
+.meeting-phases li { display:flex;align-items:center;justify-content:center;gap:6px;flex:1;padding:9px;border-radius:9px;background:#0e2b26;color:#98b2a1;font-size:12px; }
+.meeting-phases li.is-current { background:#4e5b3b;color:#ffe8a8;outline:1px solid #d7bd7b66; }.meeting-phases li.is-complete { color:#b2dcc0; }
+.meeting-clock { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border:1px solid #819b7555;border-radius:12px;background:#102f29; }
+.meeting-clock strong { font-size:14px; }.meeting-clock span { flex:none;font-size:22px;font-variant-numeric:tabular-nums;color:#f1d697; }
+.meeting-layout { display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;margin-top:16px; }
+.meeting-layout>div { min-width:0; }.meeting-layout h3 { font-size:15px;margin:0 0 9px;color:#e7dfbc; }
+.meeting-stage-help { min-height:53px;font-size:12px;line-height:1.5;color:#b7cdbd;margin:0 0 12px; }
+.workshop-meeting .deduction-votes { grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px; }
+.workshop-meeting .deduction-votes button { min-height:64px;justify-content:flex-start;text-align:left;font-size:12px; }
+.workshop-meeting .deduction-votes button:disabled { opacity:.7; }.workshop-meeting .deduction-votes button span { display:grid;gap:4px; }.workshop-meeting .deduction-votes small { font-size:10px;color:#b4cabc; }.workshop-meeting .deduction-votes strong { font-size:12px; }
+.meeting-skip { width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed #a8b08a;border-radius:10px;min-height:44px;padding:10px;background:#284737;color:#dedfc5;font-size:12px;text-align:left; }
+.meeting-skip[aria-pressed=true] { border-style:solid;border-color:#ead598;background:#53583a; }.meeting-skip:disabled { opacity:.6; }
+.workshop-meeting .meeting-confirm { position:sticky;bottom:-22px;z-index:1;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 8px;background:#173b30; }
+.meeting-confirm>.deduction-button { flex:1;min-width:160px; }.meeting-confirm>span { font-size:11px; }.meeting-confirm progress { width:100%;height:6px;accent-color:#c8d99f; }
+.workshop-meeting .deduction-message-feed { min-height:110px;max-height:180px;padding:12px;background:#0f2c27; }
+.workshop-meeting .deduction-message-feed p { display:grid;gap:4px;padding:7px 0;border-bottom:1px solid #c0d8ae18;line-height:1.45; }.workshop-meeting .deduction-message-feed strong { color:#e4d4a7;font-size:11px; }.workshop-meeting .deduction-message-feed span,.meeting-empty { color:#bfd4c1;font-size:12px; }
+.workshop-meeting .deduction-quick-messages { display:grid;grid-template-columns:1fr 1fr;gap:6px; }.workshop-meeting .deduction-quick-messages label { max-width:none;width:100%; }.workshop-meeting .deduction-quick-messages select { width:100%; }.workshop-meeting .deduction-quick-messages button { font-size:11px;line-height:1.35;min-height:44px;padding:7px; }.workshop-meeting .deduction-quick-messages small { grid-column:1/-1;line-height:1.5; }
+.meeting-tabs { display:none; }
+.meeting-rehearsal { display:flex;flex-direction:column;gap:8px;min-height:0;max-height:100%;width:min(100%,1020px); }.meeting-rehearsal>.workshop-meeting { flex:1;min-height:0; }.meeting-rehearsal>.rehearsal-next { flex:none;align-self:center; }
+.workshop-verdict { width:min(100%,530px); }.workshop-verdict h2 { font-size:25px; }.workshop-verdict p { font-size:13px;line-height:1.5; }.workshop-verdict details { text-align:left;margin:15px 0;font-size:12px; }.workshop-verdict summary { min-height:44px;display:flex;align-items:center;cursor:pointer;color:#d4dfc3; }
+.meeting-results { display:grid;gap:11px;margin:20px 0;text-align:left; }.meeting-results>div { display:grid;grid-template-columns:1fr auto;gap:6px;font-size:13px; }.meeting-results progress { grid-column:1/-1;width:100%;height:9px;accent-color:#d6cf99; }
+@media(max-width:720px) {
+ .sabotage-picker { padding:16px; }.sabotage-picker h2 { font-size:22px; }.sabotage-picker>div { gap:7px; }.sabotage-picker>div>button { min-height:120px;padding:10px; }.sabotage-picker button strong { font-size:13px; }.sabotage-picker button small { font-size:11px; }
+ .sabotage-banner { gap:3px;padding:6px 9px; }.sabotage-banner span { font-size:10px;line-height:1.4; }.mission-cargo { font-size:10px;padding:4px 8px; }
+ .workshop-meeting { padding:14px; }.workshop-meeting header h2 { font-size:21px; }.workshop-meeting header p { font-size:12px;margin:5px 0; }.meeting-phases { margin:10px 0 7px;gap:4px; }.meeting-phases li { font-size:10px;padding:8px 4px; }.meeting-phases svg { display:none; }.meeting-clock { padding:8px; }.meeting-clock strong { font-size:12px; }.meeting-clock span { font-size:19px; }
+ .meeting-tabs { display:flex;gap:6px;margin-top:10px; }.meeting-tabs>button { flex:1;min-width:0;min-height:44px;border:1px solid #889e7a88;border-radius:9px;background:#173329;color:#d4e2c7;font-size:11px;padding:6px; }.meeting-tabs>button[aria-pressed=true] { background:#4a5737;border-color:#d4c48c;color:#fff0c3; }
+ .meeting-layout { grid-template-columns:1fr;margin-top:12px;gap:10px; }.meeting-layout[data-panel=conversation]>.meeting-voting { display:none; }.meeting-layout[data-panel=voting]>.meeting-conversation { display:none; }.meeting-stage-help { min-height:0; }.workshop-meeting .deduction-message-feed { min-height:90px;max-height:140px; }.workshop-meeting .meeting-confirm { bottom:-14px; }.meeting-rehearsal .rehearsal-next { font-size:12px;min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) { .workshop-ambient-motion { animation:none!important; } }
+.workshop-plan-choices { display:grid;gap:6px;margin:10px 0;padding:10px;border:1px solid #a9ba8655;border-radius:10px;background:#132f2c; }.workshop-plan-choices strong { font-size:12px; }.workshop-plan-choices button { min-height:44px;padding:8px;border:1px solid #9eaf7c66;border-radius:8px;background:#294735;color:#e3e4c7;font-size:12px;text-align:left; }
+
+/* The infiltrator action stays readable during cooldown and outside reach. */
+.deduction .deduction-context-actions>button.deduction-eliminate { display:grid;gap:4px;min-width:190px;max-width:260px;padding:9px 12px;border:2px solid #cb927e;background:#48352f;color:#ffe1d2;text-align:left;opacity:1; }
+.deduction-eliminate>span { display:flex;align-items:center;gap:7px;font-size:14px; }
+.deduction-eliminate kbd { margin-left:auto;border:1px solid currentColor;border-radius:4px;padding:1px 5px;font:inherit;font-size:12px; }
+.deduction-eliminate small { font-size:12px;line-height:1.35;color:#eed5cb; }
+.deduction .deduction-context-actions>button.deduction-eliminate.is-ready { border-color:#ffc29c;background:#963d35;color:#fff1df;box-shadow:0 0 0 2px #ffc29c22; }
+.deduction-eliminate.is-ready small { color:#fff1df; }
+@media(max-width:700px) {
+ .deduction .deduction-context-actions>button.deduction-eliminate { min-width:0;max-width:none;padding:6px; }
+ .deduction-eliminate>span { font-size:12px;gap:4px; }.deduction-eliminate small { font-size:11px; }.deduction-eliminate kbd { display:none; }
+}
+
+@media(max-height:500px) {
+ .workshop-meeting { padding:12px; }.workshop-meeting header h2 { font-size:20px;margin:4px 0; }.workshop-meeting header p { margin:4px 0;font-size:12px; }
+ .meeting-phases { margin:7px 0; }.meeting-phases li { padding:5px; }.meeting-clock { padding:6px 9px; }.meeting-clock span { font-size:18px; }.meeting-layout { margin-top:9px; }
+ .meeting-stage-help { min-height:0;margin-bottom:8px; }.workshop-meeting .meeting-confirm { position:static; }
 }

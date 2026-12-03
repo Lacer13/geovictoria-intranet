@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { createWorkshopMotion } from "./motion.js";
-import { getWorkshopMap, visionPolygon } from "./maps.js";
+import { mapForGame, visionPolygon } from "./maps.js";
+import { ambientVisible } from "./workshopAmbient.js";
 
 const set = (node, name, value) => { if (node && node.getAttribute(name) !== String(value)) node.setAttribute(name, value); };
 const still = () => ({ x: 0, y: 0 });
@@ -9,6 +10,7 @@ const still = () => ({ x: 0, y: 0 });
 export function useWorkshopFrame(game, options) {
   const svg = useRef(null), actors = useRef(new Map()), vision = useRef(null), clip = useRef(null), sight = useRef(null), fog = useRef([]);
   const painters = useRef(new Set()), fallback = useRef(null), latest = useRef(null), lastSight = useRef(null);
+  const ambient = useRef(new Map()), ambientAt=useRef(-Infinity);
   const measurement = useRef({ intervals: [], costs: [], last: null, printed: false, mode: null });
   if (!fallback.current) fallback.current = createWorkshopMotion();
   latest.current = { game, ...options, motion: options.motion || fallback.current };
@@ -20,7 +22,16 @@ export function useWorkshopFrame(game, options) {
     const { game: snapshot, motion, enabled, overview, portraitCamera } = current;
     const pose = motion.sample(enabled ? (current.readInput || still)() : still(), now);
     if (!pose) return;
-    const map = getWorkshopMap(snapshot.mapId), width = overview ? map.width : portraitCamera ? 560 : 840, height = overview ? map.height : portraitCamera ? 420 : 560;
+    const map = mapForGame(snapshot), width = overview ? map.width : portraitCamera ? 560 : 840, height = overview ? map.height : portraitCamera ? 420 : 560;
+    if(now-ambientAt.current>=160) {
+      ambientAt.current=now;
+      for(const [node,item] of ambient.current) {
+        const visible=snapshot.vision>=Math.hypot(map.width,map.height)||ambientVisible(map,pose.self,item.bounds,snapshot.vision);
+        set(node,"visibility",visible?"visible":"hidden");
+        const inCamera=Math.abs(item.x-pose.self.x)<width/2+100&&Math.abs(item.y-pose.self.y)<height/2+100;
+        set(node,"data-running",visible&&inCamera&&!!current.ambient&&enabled&&!pose.stale&&!overview);
+      }
+    }
     const x = Math.max(0, Math.min(map.width - width, pose.self.x - width / 2)), y = Math.max(0, Math.min(map.height - height, pose.self.y - height / 2));
     set(svg.current, "viewBox", `${x} ${y} ${width} ${height}`);
     for (const node of fog.current) { set(node,"x",x); set(node,"y",y); set(node,"width",width); set(node,"height",height); }
@@ -54,14 +65,16 @@ export function useWorkshopFrame(game, options) {
   useLayoutEffect(() => {
     const current = latest.current, now = performance.now();
     current.motion.receive(game, { round: current.round, ackSeq: current.ackSeq, enabled: !!current.enabled, practice: !!current.practice }, now);
-    lastSight.current = null;
+    lastSight.current = null;ambientAt.current=-Infinity;
     draw(now);
-  }, [game, options.round, options.ackSeq, options.enabled, options.practice, options.overview, options.portraitCamera, draw]);
+  }, [game, options.round, options.ackSeq, options.enabled, options.practice, options.overview, options.portraitCamera, options.ambient, draw]);
   useEffect(() => {
     let frame;
+    const visibility=()=>{ambientAt.current=-Infinity;if(document.hidden)for(const node of ambient.current.keys())set(node,"data-running",false);};
     const tick = now => { draw(now); frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    document.addEventListener("visibilitychange",visibility);
+    return () => {cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",visibility);};
   }, [draw]);
-  return { svg, actors, vision, clip, sight, fog, register };
+  return { svg, actors, vision, clip, sight, fog, register, ambient };
 }
