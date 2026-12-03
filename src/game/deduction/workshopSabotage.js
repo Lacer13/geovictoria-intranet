@@ -17,7 +17,7 @@ export function repairTargets(map, sabotage) {
 export function sabotageView(game) {
   const s = game.sabotage; if (!s) return null;
   const kind = s.kind || "energy", config = SABOTAGES.find(c => c.id === kind);
-  return { kind, title: config.title, remaining: s.endsAt === undefined ? null : Math.max(0, Math.ceil(s.endsAt - game.playTime)), repaired: [...s.repaired], closedDoors: [...(s.closedDoors || [])], critical: !!config.critical };
+  return { kind, title: config.title, remaining: s.endsAt === undefined ? null : Math.max(0, Math.ceil(s.endsAt - game.playTime - 1e-8)), repaired: [...s.repaired], closedDoors: [...(s.closedDoors || [])], critical: !!config.critical };
 }
 export function startSabotage(game, map, kind = "energy") {
   const config = SABOTAGES.find(s => s.id === kind); if (!config || game.sabotage) return false;

@@ -1,6 +1,16 @@
 import { DeductionOverlay } from "./controls.jsx";
 import { SABOTAGES, sabotageKind } from "./workshopSabotage.js";
 import { carriedItems } from "./workshopTasks.js";
+import { Zap } from "lucide-react";
+import { useId } from "react";
+import { eliminationStatus } from "./orientation.js";
+export function EliminateButton({ game, connected, onClick }) {
+  const hintId = useId(), status = eliminationStatus(game, connected);
+  return <button className={`deduction-danger deduction-eliminate ${status.ready ? "is-ready" : ""}`} disabled={!status.ready} onClick={onClick} aria-label="Desactivar · Q" aria-describedby={hintId}>
+    <span><Zap size={18} aria-hidden="true"/><strong>Desactivar</strong><kbd>Q</kbd></span>
+    <small id={hintId}>{status.hint}</small>
+  </button>;
+}
 export function SabotagePicker({onSelect,onClose,practice=false}) {
   return <DeductionOverlay label={practice?"Ensayar sabotajes":"Elegir sabotaje"} onClose={onClose}><section className="deduction-role-card sabotage-picker"><span className="deduction-eyebrow">{practice?"Práctica · sin riesgo para una sala":"Solo para el infiltrado"}</span><h2>{practice?"Prueba una falla del taller":"Elige tu sabotaje"}</h2><p>{practice?"Explora sus efectos y aprende a repararla. La práctica no termina por un sabotaje.":"Solo puede haber una falla activa. Tras usarla tendrás que esperar para volver a sabotear."}</p><div>{SABOTAGES.map(s=><button key={s.id} onClick={()=>onSelect(s.id)}><strong>{s.title}</strong><small>{s.description}</small>{practice&&s.id!=="doors"&&<span>Sin cuenta atrás en práctica</span>}</button>)}</div><button className="deduction-text-button" onClick={onClose}>Volver al mapa</button></section></DeductionOverlay>;
 }

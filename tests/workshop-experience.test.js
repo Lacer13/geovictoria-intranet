@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDeduction, deductionAction, deductionView, deductionProgress, stepDeduction } from "../src/game/deduction/rules.js";
-import { createPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
+import { advancePracticeFrame, createPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
 import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, mapForGame } from "../src/game/deduction/maps.js";
 import { taskDestination } from "../src/game/deduction/workshopTasks.js";
 import { repairTargets, startSabotage } from "../src/game/deduction/workshopSabotage.js";
-import { workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
+import { eliminationStatus, workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
 import { moveVisualPoint } from "../src/game/deduction/motion.js";
 import { ambientVisible } from "../src/game/deduction/workshopAmbient.js";
 import WebSocket from "ws";
@@ -14,6 +14,42 @@ import { createArenaServer } from "../server/arena.mjs";
 const roster=()=>Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"}));
 const round=(mapId="boreal")=>{const g=createDeduction(roster(),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++){if(g.practice)stepPractice(g);else stepDeduction(g);}};
+test("eliminate guidance agrees with the server for cooldown, proximity, walls and active role",()=>{
+  const g=round(),map=mapForGame(g),actor=g.players[0],target=g.players[1];
+  actor.killAt=35;
+  assert.match(eliminationStatus(deductionView(g,0)).hint,/Recarga/);
+  actor.killAt=0;
+  for(const p of g.players.slice(1))Object.assign(p,{x:actor.x+200,y:actor.y});
+  assert.match(eliminationStatus(deductionView(g,0)).hint,/Acércate/);
+  Object.assign(target,{x:actor.x+40,y:actor.y});
+  assert.equal(eliminationStatus(deductionView(g,0)).ready,true);
+  assert.equal(eliminationStatus(deductionView(g,0),false).ready,false);
+  const obstacle=map.obstacles.find(o=>o.kind==="desk");
+  Object.assign(actor,{x:obstacle.x-5,y:obstacle.y+obstacle.h/2});
+  Object.assign(target,{x:obstacle.x+obstacle.w+5,y:actor.y});
+  assert.equal(eliminationStatus(deductionView(g,0)).ready,false);
+  assert.equal(deductionAction(g,0,{kind:"eliminate"}),false);
+  assert.equal(eliminationStatus(deductionView(g,1)).ready,false);
+  Object.assign(actor,{x:map.meeting.x,y:map.meeting.y});
+  Object.assign(target,{x:actor.x+40,y:actor.y});
+  assert.equal(deductionAction(g,0,{kind:"eliminate"}),true);
+  assert.match(eliminationStatus(deductionView(g,0)).hint,/Recarga/);
+});
+
+test("practice doors expire in real visible time at low frame rates without long movement jumps",()=>{
+  for(const map of WORKSHOP_MAPS){
+    const g=createPractice({mapId:map.id}),p=g.players[0],start={x:p.x,y:p.y};
+    practiceAction(g,"sabotage",{sabotageKind:"doors"});
+    assert.ok(g.sabotage);
+    advancePracticeFrame(g,{x:1,y:0},1.5);
+    assert.ok(Math.hypot(p.x-start.x,p.y-start.y)<60);
+    assert.equal(practiceView(g).sabotage.remaining,9);
+    for(let i=0;i<6;i++)advancePracticeFrame(g,{x:0,y:0},1.5);
+    assert.equal(g.sabotage,null);
+    assert.ok(Math.abs(g.playTime-10.5)<1e-8);
+    const time=g.time;advancePracticeFrame(g,{x:0,y:0},NaN);assert.equal(g.time,time);
+  }
+});
 function finishPuzzle(g,id=0) {
   let last;
   while(g.players[id].puzzle){advance(g,.2);const c=(g.practice?practiceView(g):deductionView(g,id)).self.puzzle;last={kind:"taskStep",attempt:c.attempt,step:c.step,value:c.target};assert.equal(deductionAction(g,id,last),true);}

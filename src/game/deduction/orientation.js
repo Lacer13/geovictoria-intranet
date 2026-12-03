@@ -20,6 +20,16 @@ export function lobbyGuidance(players, selfId, hostId) {
   if(pending) return `Falta${pending===1?"":"n"} ${pending} persona${pending===1?"":"s"} por confirmar «Estoy listo».`;
   return selfId===hostId ? "¡El equipo está listo! Ya puedes iniciar la partida." : "¡El equipo está listo! Esperando que quien organiza inicie la partida.";
 }
+export function eliminationStatus(game, connected = true) {
+  if (!connected) return { ready: false, hint: "Esperando conexión" };
+  const me = game.self;
+  if (game.phase !== "playing") return { ready: false, hint: "Disponible al volver al mapa" };
+  if (!me.alive || me.role !== "infiltrator") return { ready: false, hint: "Solo para el infiltrado activo" };
+  if (me.killIn > 0) return { ready: false, hint: `Recarga · ${me.killIn} s` };
+  const map = mapForGame(game);
+  const nearby = game.players.some(p => p.id !== me.id && p.alive && distance(me, p) <= 66 && canSeeOnMap(map, me, p));
+  return { ready: nearby, hint: nearby ? "Al alcance · Pulsa Q o haz clic" : "Acércate a un guardián visible" };
+}
 export function workshopObjective(game, pinned, connected=true) {
   if(!connected) return {title:"Recuperando conexión",hint:"La ronda continúa. Espera a reconectar para actuar.",target:null};
   const map=mapForGame(game),me=game.self;

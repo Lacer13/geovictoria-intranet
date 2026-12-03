@@ -8,7 +8,7 @@ import { mapForGame, canSeeOnMap } from "./maps.js";
 import TaskPanel from "./TaskPanel.jsx";
 import WorkshopPlan from "./WorkshopPlan.jsx";
 import { SignalLossScene } from "./SignalReaction.jsx";
-import { createPractice, practiceAction, practiceView, stepPractice } from "./practice.js";
+import { createPractice, practiceAction, practiceView, advancePracticeFrame } from "./practice.js";
 import { taskDescription } from "./workshopTasks.js";
 import { communicationsDown, repairTargets } from "./workshopSabotage.js";
 import { workshopObjective } from "./orientation.js";
@@ -25,7 +25,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const [signalDemo,setSignalDemo]=useState(false),[sabotagePicker,setSabotagePicker]=useState(false),[meetingDemo,setMeetingDemo]=useState(false);
   const [notice,setNotice]=useState("Elige una tarea y sigue su dirección. Las rutas tienen dos estaciones.");
   const [ambient,toggleAmbient]=useWorkshopAmbience();
-  const [demoEvent]=useState({id:"practice-signal",actor:1,target:0,age:0});
+  const demoEvent={id:"practice-signal",actor:signalDemo==="actor"?0:1,target:signalDemo==="actor"?1:0,age:0,perspective:signalDemo};
   const motion=useRef(null);if(!motion.current) motion.current=createWorkshopMotion();
   const solving=!!game.self.puzzle, suspended=paused||planShown||signalDemo||touchSettingsOpen||sabotagePicker||meetingDemo;
   blockedInput.current=suspended||solving;
@@ -52,13 +52,12 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     };
     const up=e=>keys.current.delete(moves[e.code]);
     const suspend=()=>{neutral();setPaused(true);}, visibility=()=>{if(document.hidden)suspend();};
-    let frame,previous=performance.now(),lastView=previous,accumulated=0;
+    let frame,previous=performance.now(),lastView=previous;
     const tick=now=>{
-      accumulated+=Math.min(250,Math.max(0,now-previous));previous=now;
+      const elapsed=Math.max(0,now-previous)/1000;previous=now;
       if(document.hidden){frame=requestAnimationFrame(tick);return;}
-      let changed=false;
-      while(accumulated>=50){stepPractice(model.current,solving?{x:0,y:0}:readInput());accumulated-=50;changed=true;}
-      if(changed&&now-lastView>=90){refresh();lastView=now;}
+      advancePracticeFrame(model.current,solving?{x:0,y:0}:readInput(),elapsed);
+      if(now-lastView>=90){refresh();lastView=now;}
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
@@ -72,7 +71,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const direction=destination&&(inRange?"Estás cerca":Math.abs(destination.x-me.x)>Math.abs(destination.y-me.y)?destination.x>me.x?"→":"←":destination.y>me.y?"↓":"↑");
   const puzzleStation=map.stations.find(s=>s.id===me.puzzle?.station)||repairTargets(map,game.sabotage).find(s=>s.id===me.puzzle?.station);
   const restart=()=>{neutral();model.current=createPractice({name,character,mapId});setPinned("energia");setNotice("Práctica reiniciada. Puedes volver a probar las siete tareas y sus rutas.");refresh();};
-  const closeOptions=e=>{e.currentTarget.closest("details").open=false;};
+  const closeOptions=e=>{const details=e.currentTarget.closest("details");details.open=false;details.querySelector("summary").focus();};
   const visit=()=>{if(destination){neutral();Object.assign(model.current.players[0],{x:destination.x,y:destination.y,puzzle:null,channel:null});refresh();setNotice(`Estás en ${destination.area||destination.name}. Este traslado solo existe en práctica.`);}};
   return <section className="deduction deduction-match deduction-practice" aria-label="Práctica individual del taller">
     <header className="deduction-hud"><div><h1 ref={title} tabIndex={-1} className="practice-title">Explora el taller</h1><small>{map.name} · Sin límite de tiempo · {limitedVision?"Visión limitada":"Taller iluminado"}</small></div><div className="deduction-team-progress"><span>{down?"Sin señal":"Tareas probadas"}</span>{!down&&<><progress max={game.progress.total} value={game.progress.done} aria-label="Tareas probadas"/><strong>{game.progress.done}/{game.progress.total}</strong></>}</div><button className="deduction-exit" onClick={onExit} aria-label="Salir de práctica"><ArrowLeft size={20}/></button></header>
@@ -83,7 +82,8 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
         <button disabled={!!game.sabotage} onClick={e=>{neutral();setSabotagePicker(true);closeOptions(e);}}>Ensayar sabotajes</button>
         {game.sabotage&&<button onClick={e=>{practiceAction(model.current,"cancelSabotage");refresh();closeOptions(e);}}>Terminar ensayo de sabotaje</button>}
         <button onClick={e=>{neutral();setMeetingDemo(true);closeOptions(e);}}>Ensayar reunión y votos</button>
-        <button onClick={e=>{neutral();setSignalDemo(true);closeOptions(e);}}>Ver animación de señal</button>
+        <button onClick={e=>{neutral();setSignalDemo("victim");closeOptions(e);}}>Ver animación de señal</button>
+        <button onClick={e=>{neutral();setSignalDemo("actor");closeOptions(e);}}>Ver animación del infiltrado</button>
         <button disabled={!destination} onClick={e=>{visit();closeOptions(e);}}>Visitar tarea elegida</button>
         <button onClick={e=>{restart();closeOptions(e);}} aria-label="Reiniciar práctica"><RotateCcw size={15}/>Reiniciar práctica</button>
       </div></details><button onClick={()=>setPaused(true)} aria-label="Pausar práctica"><Pause size={15}/><span>Pausa</span></button>
@@ -98,7 +98,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     {me.puzzle&&!paused&&<DeductionOverlay label="Misión interactiva"><TaskPanel puzzle={me.puzzle} station={puzzleStation} send={values=>{practiceAction(model.current,"taskStep",values);refresh();}} close={()=>{practiceAction(model.current,"cancelTask");refresh();}}/></DeductionOverlay>}
     {sabotagePicker&&<SabotagePicker practice onClose={()=>setSabotagePicker(false)} onSelect={kind=>{practiceAction(model.current,"sabotage",{sabotageKind:kind});refresh();setSabotagePicker(false);setNotice("Ensayo iniciado. Sigue el objetivo de reparación; en Más opciones puedes terminar el ensayo.");}}/>}
     {meetingDemo&&<DeductionOverlay label="Ensayo de reunión" onClose={()=>setMeetingDemo(false)}><MeetingRehearsal name={name} character={character} mapId={mapId} onClose={()=>setMeetingDemo(false)}/></DeductionOverlay>}
-    {signalDemo&&<SignalLossScene event={demoEvent} roster={[...game.roster,{id:1,character:character==="ordenia"?"conectia":"ordenia"}]} demo onContinue={()=>setSignalDemo(false)}/>}
+    {signalDemo&&<SignalLossScene event={demoEvent} roster={[...game.roster,{id:1,name:"Guardián de ejemplo",character:character==="ordenia"?"conectia":"ordenia"}]} demo onContinue={()=>setSignalDemo(false)}/>}
     {paused&&!signalDemo&&<DeductionOverlay label="Práctica en pausa"><section className="deduction-role-card"><span className="deduction-eyebrow">A tu ritmo</span><h2>Práctica en pausa</h2><p>Tu recorrido está guardado mientras permanezcas aquí.</p><button className="deduction-button" onClick={()=>setPaused(false)}><Play size={17}/>Continuar explorando</button><button className="deduction-text-button" onClick={onExit}>Salir de práctica</button></section></DeductionOverlay>}
   </section>;
 }

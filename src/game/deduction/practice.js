@@ -19,6 +19,21 @@ export function stepPractice(g, input = { x: 0, y: 0 }, dt = .05) {
   stepWorkshopPlayers(g, { 0: validDeductionInput(input) ? input : { x: 0, y: 0 } }, dt);
 }
 
+// Keep timers tied to elapsed visible time even when rendering is throttled.
+// Only replay a short movement window, so a stalled frame cannot teleport us.
+export function advancePracticeFrame(g, input, elapsed) {
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return;
+  let movement = Math.min(.25, elapsed);
+  while (movement > 1e-8) {
+    const dt = Math.min(.05, movement);
+    stepPractice(g, input, dt);
+    movement -= dt;
+  }
+  const remainder = Math.max(0, elapsed - .25);
+  g.time += remainder; g.playTime += remainder;
+  expireNoncriticalSabotage(g);
+}
+
 export function practiceAction(g, kind, values = {}) {
   if (["task", "repair", "taskStep", "cancelTask"].includes(kind)) return deductionAction(g, 0, { kind, ...values });
   if (kind === "sabotage") return startSabotage(g,getWorkshopMap(g.mapId),values.sabotageKind);
