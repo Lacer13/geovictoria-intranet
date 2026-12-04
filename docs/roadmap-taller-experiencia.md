@@ -168,7 +168,11 @@ Publicada mediante el PR #36: accesos secretos y cierre de Nébula reservados al
 
 El regalo señalado por el usuario era una figura plana decorativa sobre el piso. Se sustituye por una mesa de embalaje con paquetes de caras diferenciadas, tapas, lazos, etiquetas y sombras, dentro del mueble sólido existente de Regalos en los tres mapas. No añade colisiones ni animaciones o cambios de servidor.
 
-La revisión del código y del juego mantiene como próximas mejoras propuestas, todavía sin implementar:
+Publicado mediante el PR #37 con autorización «publicalo por favor y continuemos con las mejoras». Hosting `62df613eadc69fd8`, 66 recursos verificados y servidor conservado en mapas versión 6. [Registro](releases/taller-regalos-production-2026-12-04.json).
+
+La revisión del código y del juego definió esta secuencia de trabajo:
+
+Actualización de estado: la prioridad 1 está implementada y preparada en vista previa, con 260 pruebas aprobadas; requiere publicación coordinada de mapas versión 7. [Estaciones reconocibles](taller-estaciones-2026-12-04.md). Las prioridades 2–7 continúan como propuestas pendientes.
 
 1. **Estaciones reconocibles:** sustituir las consolas centrales similares por un tablero de luces, banco de regalos, generador, cinta de despacho, antena, faro y escritorio de Archivo. Mantener tamaño, perspectiva y sombras coherentes, y distinguir decoración de interacción con icono y contorno además del color.
 2. **Tareas con manipulación clara:** paquetes hacia contenedores, conectores entre terminales y piezas que encajan. Conservar selección por toques y teclado como alternativa a arrastrar y una confirmación breve de acierto.
