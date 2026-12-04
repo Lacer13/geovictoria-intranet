@@ -1,3 +1,4 @@
+import { workshopCamera } from "./camera.js";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { createWorkshopMotion } from "./motion.js";
 import { mapForGame, visionPolygon } from "./maps.js";
@@ -22,7 +23,7 @@ export function useWorkshopFrame(game, options) {
     const { game: snapshot, motion, enabled, overview, portraitCamera } = current;
     const pose = motion.sample(enabled ? (current.readInput || still)() : still(), now);
     if (!pose) return;
-    const map = mapForGame(snapshot), width = overview ? map.width : portraitCamera ? 560 : 840, height = overview ? map.height : portraitCamera ? 420 : 560;
+    const map = mapForGame(snapshot), {width,height}=workshopCamera(map,{overview,portraitCamera,viewport:current.viewport});
     if(now-ambientAt.current>=160) {
       ambientAt.current=now;
       for(const [node,item] of ambient.current) {
@@ -67,7 +68,7 @@ export function useWorkshopFrame(game, options) {
     current.motion.receive(game, { round: current.round, ackSeq: current.ackSeq, enabled: !!current.enabled, practice: !!current.practice }, now);
     lastSight.current = null;ambientAt.current=-Infinity;
     draw(now);
-  }, [game, options.round, options.ackSeq, options.enabled, options.practice, options.overview, options.portraitCamera, options.ambient, draw]);
+  }, [game, options.round, options.ackSeq, options.enabled, options.practice, options.overview, options.portraitCamera, options.ambient, options.viewport, draw]);
   useEffect(() => {
     let frame;
     const visibility=()=>{ambientAt.current=-Infinity;if(document.hidden)for(const node of ambient.current.keys())set(node,"data-running",false);};

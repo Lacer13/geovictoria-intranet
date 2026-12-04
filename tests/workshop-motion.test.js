@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorkshopMotion, moveVisualPoint, workshopInput } from "../src/game/deduction/motion.js";
 import { createPractice, practiceView, stepPractice } from "../src/game/deduction/practice.js";
-import { canStandOnMap, getWorkshopMap } from "../src/game/deduction/maps.js";
+import { canStandOnMap, getWorkshopMap, WORKSHOP_MAPS } from "../src/game/deduction/maps.js";
 import { connectArena } from "../src/game/arenaConnection.js";
 
 const right = { x:1,y:0 }, still = { x:0,y:0 };
@@ -109,4 +109,23 @@ test("delayed and uneven network delivery preserves immediate local response and
     assert.ok(maxStep<7,`large jump ${maxStep} for one-way delay ${latency}`);
     assert.ok(Math.abs(last-server.players[0].x)<.5,`did not converge after release for ${latency}`);
   }
+});
+
+
+test("workshop camera fills the viewport while keeping map bounds and a readable scale", async () => {
+  const {workshopCamera}=await import("../src/game/deduction/camera.js");
+  for(const map of WORKSHOP_MAPS)for(const viewport of [{width:1000,height:550},{width:376,height:350},{width:670,height:135},{width:180,height:600}]){
+    const camera=workshopCamera(map,{viewport,portraitCamera:viewport.width<720});
+    assert.ok(Math.abs(camera.width/camera.height-viewport.width/viewport.height)<1e-8);
+    assert.ok(camera.width<=map.width&&camera.height<=map.height);
+    assert.ok(camera.width>0&&camera.height>0);
+    assert.deepEqual(workshopCamera(map,{overview:true,viewport}),{width:map.width,height:map.height});
+  }
+});
+
+test("workshop camera has a stable initial view before the map area is measured", async () => {
+  const {workshopCamera}=await import("../src/game/deduction/camera.js"),map=WORKSHOP_MAPS[0];
+  assert.deepEqual(workshopCamera(map),{width:840,height:560});
+  assert.deepEqual(workshopCamera(map,{portraitCamera:true}),{width:560,height:420});
+  assert.deepEqual(workshopCamera(map,{viewport:{width:NaN,height:10}}),{width:840,height:560});
 });
