@@ -13,7 +13,7 @@ import { SignalLossScene } from "./SignalReaction.jsx";
 import { createPractice, practiceAction, practiceView, advancePracticeFrame } from "./practice.js";
 import WorkshopTasks from "./WorkshopTasks.jsx";
 import { communicationsDown, repairTargets } from "./workshopSabotage.js";
-import { workshopObjective } from "./orientation.js";
+import { workshopObjective, workshopInteraction } from "./orientation.js";
 import { SabotagePicker, SabotageBanner, MissionCargo } from "./WorkshopActions.jsx";
 import { MeetingRehearsal } from "./WorkshopMeeting.jsx";
 import { useWorkshopAmbience } from "./useWorkshopAmbience.js";
@@ -26,7 +26,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const [paused,setPaused]=useState(false),[planShown,setPlanShown]=useState(false),[touchSettingsOpen,setTouchSettingsOpen]=useState(false);
   const [overview,setOverview]=useState(false),[limitedVision,setLimitedVision]=useState(true),[pinned,setPinned]=useState("energia");
   const [signalDemo,setSignalDemo]=useState(false),[sabotagePicker,setSabotagePicker]=useState(false),[meetingDemo,setMeetingDemo]=useState(false);
-  const [notice,setNotice]=useState("Elige una tarea y sigue su dirección. Las rutas tienen dos estaciones.");
+  const [notice,setNotice]=useState("Acércate a cualquier estación con tareas pendientes. Seleccionar una misión solo marca el camino.");
   const [ambient,toggleAmbient]=useWorkshopAmbience();
   const demoEvent={id:"practice-signal",actor:signalDemo==="actor"?0:1,target:signalDemo==="actor"?1:0,age:0,perspective:signalDemo};
   const motion=useRef(null);if(!motion.current) motion.current=createWorkshopMotion();
@@ -36,8 +36,9 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const neutral=useCallback(()=>{keys.current.clear();pointers.current.clear();},[]);
   const refresh=useCallback(()=>setGame(practiceView(model.current,limitedVision)),[limitedVision]);
   const act=useCallback(()=>{
-    const g=model.current,before=!!g.sabotage,objective=workshopObjective(practiceView(g,limitedVision),pinned);
-    practiceAction(g,objective.repair?"repair":"task",{taskId:objective.taskId});
+    const g=model.current,before=!!g.sabotage,interaction=workshopInteraction(practiceView(g,limitedVision),pinned);
+    if(!interaction)return;
+    practiceAction(g,interaction.kind,{taskId:interaction.taskId});
     if(before&&!g.sabotage) setNotice("¡Falla reparada! Puedes seguir explorando y completando rutas.");
     refresh();
   },[limitedVision,pinned,refresh]);
@@ -70,7 +71,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   },[suspended,solving,act,refresh,neutral,readInput,limitedVision]);
 
   const map=mapForGame(game),me=game.self,done=game.progress.done===game.progress.total,down=communicationsDown(game);
-  const objective=workshopObjective(game,pinned),destination=objective.target;
+  const objective=workshopObjective(game,pinned),destination=objective.target,interaction=workshopInteraction(game,pinned);
   const inRange=destination&&distance(me,destination)<=64&&canSeeOnMap(map,me,destination);
   const direction=destination&&(inRange?"Estás cerca":Math.abs(destination.x-me.x)>Math.abs(destination.y-me.y)?destination.x>me.x?"→":"←":destination.y>me.y?"↓":"↑");
   const puzzleStation=map.stations.find(s=>s.id===me.puzzle?.station)||repairTargets(map,game.sabotage).find(s=>s.id===me.puzzle?.station);
@@ -98,7 +99,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     <div className="deduction-play-area"><WorkshopTasks map={map} me={me} activeId={objective.taskId} onSelect={setPinned} communicationsDown={down} practice/>
       <div className="deduction-map-space">{destination&&<span className="deduction-compass">{destination.area||destination.name} · {direction}</span>}<WorkshopMap game={game} pinned={destination?.id} overview={overview} motion={motion.current} readInput={readInput} practice enabled={!suspended&&!solving} ambient={ambient}/></div>
     </div><MissionCargo game={game}/>
-    <footer className="deduction-controls"><DiscoveryAction game={game} disabled={suspended||solving} act={(kind,values)=>{neutral();practiceAction(model.current,kind,values);refresh();}}/><MovementControls pointers={pointers} disabled={paused||planShown||signalDemo||solving||sabotagePicker||meetingDemo} settingsOpen={touchSettingsOpen} onSettingsChange={setTouchSettingsOpen} practice/><div className="practice-action"><button className="deduction-button" disabled={suspended||solving||!!me.channel||!inRange} onClick={act}>{me.channel?`Trabajando… ${Math.max(1,Math.ceil(me.channel.end-model.current.time))} s`:`${objective.action||"Trabajar"} · E`}</button><span>{inRange?"Estación al alcance. Abre la misión para empezar.":objective.hint}</span></div><small className="deduction-keyboard-help">WASD o flechas · Esc pausa</small></footer>
+    <footer className="deduction-controls"><DiscoveryAction game={game} disabled={suspended||solving} act={(kind,values)=>{neutral();practiceAction(model.current,kind,values);refresh();}}/><MovementControls pointers={pointers} disabled={paused||planShown||signalDemo||solving||sabotagePicker||meetingDemo} settingsOpen={touchSettingsOpen} onSettingsChange={setTouchSettingsOpen} practice/><div className="practice-action"><button className="deduction-button" disabled={suspended||solving||!!me.channel||!interaction} onClick={act}>{me.channel?`Trabajando… ${Math.max(1,Math.ceil(me.channel.end-model.current.time))} s`:interaction?.label||"Trabajar · E"}</button><span>{interaction?interaction.hint:objective.hint}</span></div><small className="deduction-keyboard-help">WASD o flechas · Esc pausa</small></footer>
     {discoveryHelp&&!paused&&<DiscoveryHelp game={game} onClose={()=>setDiscoveryHelp(false)} onVisit={target=>{neutral();Object.assign(model.current.players[0],{x:target.x,y:target.y,puzzle:null,channel:null,investigation:null,travel:null});motion.current.reset();setDiscoveryHelp(false);refresh();setNotice("Mecanismo al alcance. Usa el botón contextual o G para probarlo.");}}/>}
     {!paused&&<DiscoveryInspection game={game} practice act={(kind,values)=>{practiceAction(model.current,kind,values);refresh();}}/>}
     <DiscoveryTravel game={game}/>
