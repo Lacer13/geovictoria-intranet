@@ -69,6 +69,15 @@ service cloud.firestore {
         && data.createdBy is string && data.createdAt is timestamp
         && data.updatedAt == request.time;
     }
+    function santaDeliveryValid(data) {
+      return data.keys().hasOnly(['state', 'attemptId', 'attempts', 'startedAt', 'updatedAt', 'provider', 'lastError'])
+        && data.state in ['sending', 'accepted', 'failed', 'uncertain']
+        && data.attemptId.matches('^[a-f0-9]{32}$')
+        && data.attempts is int && data.attempts > 0
+        && data.startedAt is timestamp && data.updatedAt == request.time
+        && data.provider in ['emailjs', 'demo']
+        && data.lastError is string && data.lastError.size() <= 500;
+    }
     match /portalSettings/secretSantaEmail {
       allow read: if hasPermission('santa.mail');
       allow create, update: if hasPermission('santa.mail')
@@ -105,6 +114,57 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'revision', 'updatedAt']))
         );
       allow delete: if false;
+      match /additionalGroups/{groupId} {
+        function validAdditionalGroup(data) {
+          let original = get(/databases/$(database)/documents/secretSantaEvents/$(eventId)).data;
+          return groupId.matches('^[a-f0-9]{32}$') && original.status == 'drawn'
+            && santaEventValid(data) && data.status == 'drawn' && data.revision == 0
+            && data.createdBy == request.auth.uid && data.createdAt == request.time && data.drawnAt == request.time
+            && data.title == original.title && data.exchangeDate == original.exchangeDate
+            && data.budget == original.budget && data.notes == original.notes
+            && data.participantIds.size() >= 2 && !data.participantIds.hasAny(original.participantIds)
+            && data.assignments.size() == data.participantIds.size()
+            && data.assignments.keys().hasOnly(data.participantIds);
+        }
+        allow read: if hasPermission('santa.view');
+        allow create: if hasPermission('santa.manage') && validAdditionalGroup(request.resource.data);
+        allow update, delete: if false;
+        match /deliveries/{giverId} {
+          function additionalEventReady(completing) {
+            let original = get(/databases/$(database)/documents/secretSantaEvents/$(eventId)).data;
+            let group = get(/databases/$(database)/documents/secretSantaEvents/$(eventId)/additionalGroups/$(groupId)).data;
+            return group.status == 'drawn' && giverId in group.participantIds
+              && (original.status == 'drawn' || (completing && original.status == 'archived'));
+          }
+          allow read: if hasPermission('santa.view');
+          allow create: if hasPermission('santa.mail') && additionalEventReady(false) && santaDeliveryValid(request.resource.data)
+            && request.resource.data.state == 'sending' && request.resource.data.attempts == 1
+            && request.resource.data.startedAt == request.time;
+          allow update: if hasPermission('santa.mail') && santaDeliveryValid(request.resource.data) && (
+            (additionalEventReady(true) && resource.data.state == 'sending' && request.resource.data.state in ['accepted', 'failed', 'uncertain']
+              && request.resource.data.attemptId == resource.data.attemptId && request.resource.data.attempts == resource.data.attempts
+              && request.resource.data.startedAt == resource.data.startedAt && request.resource.data.provider == resource.data.provider) ||
+            (additionalEventReady(false) && request.resource.data.state == 'sending'
+              && (resource.data.state != 'sending' || request.time >= resource.data.startedAt + duration.value(90, 's'))
+              && request.resource.data.attemptId != resource.data.attemptId && request.resource.data.attempts == resource.data.attempts + 1
+              && request.resource.data.startedAt == request.time)
+          );
+          allow delete: if false;
+        }
+      }
+      match /additionalParticipantEmails/{email} {
+        allow get: if hasPermission('santa.manage');
+        allow list: if false;
+        allow create: if hasPermission('santa.manage')
+          && request.resource.data.keys().hasOnly(['groupId', 'giverId', 'createdAt'])
+          && request.resource.data.groupId.matches('^[a-f0-9]{32}$')
+          && request.resource.data.createdAt == request.time
+          && text(email, 254) && email == email.lower()
+          && get(/databases/$(database)/documents/secretSantaEvents/$(eventId)).data.status == 'drawn'
+          && getAfter(/databases/$(database)/documents/secretSantaEvents/$(eventId)/additionalGroups/$(request.resource.data.groupId)).data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/secretSantaEvents/$(eventId)/additionalGroups/$(request.resource.data.groupId)).data.people[request.resource.data.giverId].email == email;
+        allow update, delete: if false;
+      }
       match /deliveries/{giverId} {
         function validDelivery(data) {
           return data.keys().hasOnly(['state', 'attemptId', 'attempts', 'startedAt', 'updatedAt', 'provider', 'lastError'])
@@ -143,12 +203,19 @@ service cloud.firestore {
     match /secretSantaCards/{cardId} {
       function activeCard() {
         return cardId.matches('^[a-f0-9]{64}$')
-          && get(/databases/$(database)/documents/secretSantaEvents/$(resource.data.eventId)).data.status == 'drawn';
+          && get(/databases/$(database)/documents/secretSantaEvents/$(resource.data.eventId)).data.status == 'drawn'
+          && (!resource.data.keys().hasAny(['additionalGroupId'])
+            || get(/databases/$(database)/documents/secretSantaEvents/$(resource.data.eventId)/additionalGroups/$(resource.data.additionalGroupId)).data.status == 'drawn');
       }
       function cardMatchesDraw() {
         let data = request.resource.data;
-        let event = getAfter(/databases/$(database)/documents/secretSantaEvents/$(data.eventId)).data;
-        return data.keys().hasOnly(['eventId', 'giverId', 'giverName', 'recipientId', 'recipientName', 'title', 'exchangeDate', 'budget', 'notes', 'createdAt'])
+        let additional = data.keys().hasAny(['additionalGroupId']);
+        let event = additional
+          ? getAfter(/databases/$(database)/documents/secretSantaEvents/$(data.eventId)/additionalGroups/$(data.additionalGroupId)).data
+          : getAfter(/databases/$(database)/documents/secretSantaEvents/$(data.eventId)).data;
+        return data.keys().hasOnly(['eventId', 'additionalGroupId', 'giverId', 'giverName', 'recipientId', 'recipientName', 'title', 'exchangeDate', 'budget', 'notes', 'createdAt'])
+          && (!additional || (data.additionalGroupId.matches('^[a-f0-9]{32}$')
+            && get(/databases/$(database)/documents/secretSantaEvents/$(data.eventId)).data.status == 'drawn'))
           && cardId.matches('^[a-f0-9]{64}$') && event.status == 'drawn'
           && event.drawnAt == request.time && data.createdAt == request.time
           && data.giverId in event.participantIds && data.recipientId in event.participantIds

@@ -43,6 +43,22 @@ La vista requiere `santa.view`. Un perfil sin permisos de Amigo secreto no puede
 - Las parejas y el grupo quedan guardados de forma atómica y no se pueden volver a sortear ni editar en ese evento. Para otro intercambio crea un sorteo nuevo.
 - **Enviar correos pendientes** muestra una segunda confirmación. Mantén la página abierta hasta terminar. Puedes detener el lote después del mensaje actual.
 
+## Incorporar personas después del sorteo
+
+1. En **Administración → Amigo secreto**, selecciona el intercambio ya sorteado y activo.
+2. Pulsa **Agregar participantes**. El formulario empieza con tres espacios vacíos y admite entre 2 y 100 personas nuevas. También permite pegar una lista. Una sola persona no puede tener un intercambio independiente.
+3. Ingresa únicamente los nombres y correos nuevos. Se rechazan correos repetidos dentro del formulario o que ya participan en el intercambio o en otro grupo adicional.
+4. Pulsa **Revisar incorporaciones**, comprueba la lista y confirma **Agregar y sortear a … personas**. El guardado es atómico y sus parejas se generan únicamente entre las personas nuevas, sin autoasignaciones.
+5. El panel abre el nuevo grupo. Usa **Grupo que quieres consultar** para alternar entre el sorteo inicial y los grupos adicionales. Las tablas, enlaces, descargas e historial de correos corresponden al grupo seleccionado. Crear el grupo no envía correos automáticamente.
+
+El evento original no se reescribe: conserva exactamente título, nombres, correos, parejas, enlaces, fechas e historial. Las incorporaciones se guardan en `secretSantaEvents/{eventId}/additionalGroups/{groupId}`; sus tarjetas incluyen ese grupo y su historial se guarda dentro de él. Los correos nuevos se reservan de forma atómica para impedir incorporaciones simultáneas duplicadas. Una repetición del mismo intento conserva el grupo ya confirmado.
+
+Se requiere `santa.manage` para incorporar, `santa.view` para consultar y `santa.mail` para enviar correos. No se cambian perfiles ni permisos existentes. Los grupos sorteados tampoco pueden editarse, renombrarse, eliminarse ni volver a sortearse. **Archivar sorteo**, disponible al consultar el grupo inicial, desactiva los enlaces de todos sus grupos; restaurarlo reactiva los mismos enlaces. No hay migración ni modificación de datos de producción al publicar esta opción.
+
+Validación del 2 de diciembre de 2026: 219 pruebas del portal y 61 pruebas de reglas en emuladores. Las ocho pruebas nuevas de integración cubren la conservación exacta del evento, tarjetas e historial inicial; reintentos; duplicados y concurrencia; permisos e inmutabilidad; archivo y restauración; historial de correo separado; incorporación atómica de 100 personas y rechazo de tarjetas que mezclen grupos. La revisión visual con datos ficticios comprobó un grupo inicial de 100 personas, tres incorporaciones, tabla de parejas, enlaces, persistencia al recargar, confirmación y descarte del formulario, en 1280 × 900 y 390 × 844.
+
+Publicado el 2 de diciembre de 2026: Hosting `e9175971f0b4dc2b` y reglas verificadas contra el código revisado. Los 66 archivos HTML/JS/CSS publicados coincidieron con la compilación local y las tres rutas de Amigo secreto respondieron correctamente. La página pública abrió sin errores de consola. No se consultaron ni modificaron participantes de producción, no se enviaron correos y no se cambiaron cuentas ni perfiles. [Registro de publicación](releases/amigo-secreto-incorporaciones-production-2026-12-02.json).
+
 ## Compartir sin correo
 
 Después de sortear, entra en **Administración → Amigo secreto** y selecciona el intercambio. La tabla **Invitaciones del equipo** utiliza los enlaces ya guardados, también para sorteos anteriores. No genera otras parejas y funciona aunque no hayas configurado EmailJS o se haya agotado su cuota. En móvil, **Elegir un sorteo** abre la lista de intercambios.
@@ -50,7 +66,7 @@ Después de sortear, entra en **Administración → Amigo secreto** y selecciona
 1. Busca a la persona por nombre o correo.
 2. Pulsa **Copiar enlace** o **Copiar mensaje** en su fila y compártelo únicamente con esa persona por el canal que elijas. La plataforma copia; no envía el mensaje por ti.
 3. La persona abre el enlace y pulsa **Descubrir mi amigo secreto**. No necesita cuenta. Puede guardar su enlace para consultar de nuevo el mismo resultado.
-4. **Descargar todos los enlaces** genera un CSV para Excel con participante, correo y enlace personal. Incluye a todo el grupo aunque la tabla esté filtrada. No añade una columna con las parejas.
+4. **Descargar enlaces de este grupo** genera un CSV para Excel con participante, correo y enlace personal. Incluye a todo el grupo seleccionado aunque la tabla esté filtrada. No añade una columna con las parejas.
 
 La tabla y el archivo completo son para administradores: quien recibe un enlace puede ver esa asignación. Comparte solo la fila individual, nunca el CSV completo con el grupo. **Mostrar parejas** es una acción separada; permite consultar y descargar el respaldo con asignaciones. En teléfono, cada fila se presenta como una tarjeta con los mismos controles.
 

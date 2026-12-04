@@ -39,7 +39,7 @@ export default function SantaPairingsTable({ event, onHide }) {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `amigo-secreto-parejas-${event.id}.csv`;
+    link.download = `amigo-secreto-parejas-${event.id}${event.additionalGroupId ? `-${event.additionalGroupId}` : ""}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

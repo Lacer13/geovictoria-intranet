@@ -32,6 +32,7 @@ import SantaInvitationsTable from "../SantaInvitationsTable";
 import "../../secret-santa-links.css";
 import "../../secret-santa-experience.css";
 import { statusNames, messageFor } from "./shared";
+import { santaGroupPath } from "../../lib/secretSantaAdditions";
 
 export default function SantaResults({
   event,
@@ -68,7 +69,11 @@ export default function SantaResults({
   useEffect(() => {
     const timeout = setTimeout(() => setDeliveryStatus("error"), 10000);
     const unsubscribe = onSnapshot(
-      collection(db, "secretSantaEvents", event.id, "deliveries"),
+      collection(
+        db,
+        ...santaGroupPath(event.id, event.additionalGroupId),
+        "deliveries",
+      ),
       { includeMetadataChanges: true },
       (snapshot) => {
         if (snapshot.metadata.fromCache && snapshot.empty) return;
@@ -90,7 +95,7 @@ export default function SantaResults({
       clearTimeout(timeout);
       unsubscribe();
     };
-  }, [event.id]);
+  }, [event.id, event.additionalGroupId]);
   const archived = event.status === "archived";
   const configured = canMail && validMailSettings(settings);
   const pending = event.participantIds.filter(
@@ -149,7 +154,10 @@ export default function SantaResults({
       for (const [index, id] of choice.ids.entries()) {
         if (stop.current) break;
         try {
-          await sendSantaEmail(event.id, id, { force: choice.force });
+          await sendSantaEmail(event.id, id, {
+            force: choice.force,
+            groupId: event.additionalGroupId,
+          });
         } catch (err) {
           if (alive.current)
             setError(
@@ -185,7 +193,7 @@ export default function SantaResults({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `amigo-secreto-respaldo-${event.id}.csv`;
+    a.download = `amigo-secreto-respaldo-${event.id}${event.additionalGroupId ? `-${event.additionalGroupId}` : ""}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -198,7 +206,7 @@ export default function SantaResults({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `amigo-secreto-enlaces-${event.id}.csv`;
+    a.download = `amigo-secreto-enlaces-${event.id}${event.additionalGroupId ? `-${event.additionalGroupId}` : ""}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -258,7 +266,7 @@ export default function SantaResults({
             </p>
           </div>
           <button className="btn btn-secondary" onClick={downloadLinks}>
-            <ArrowDownToLine size={16} /> Descargar todos los enlaces
+            <ArrowDownToLine size={16} /> Descargar enlaces de este grupo
           </button>
         </div>
       )}
@@ -281,7 +289,7 @@ export default function SantaResults({
           <p>
             {visible
               ? "Revisa todas las parejas en una tabla rápida. Busca a cualquiera de las dos personas."
-              : "Busca a una persona y copia su invitación. El CSV incluye siempre a todo el grupo."}
+              : "Busca a una persona y copia su invitación. El CSV incluye siempre a todo este grupo."}
           </p>
         </div>
         <div className="santa-result-view-actions">

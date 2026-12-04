@@ -26,7 +26,7 @@ import "../../secret-santa-experience.css";
 import { emptySettings, statusNames } from "./shared";
 import SantaWorkflow from "./SantaWorkflow";
 import SantaDraft from "./SantaDraft";
-import SantaResults from "./SantaResults";
+import SantaResults from "./SantaDrawnGroups";
 import SantaMailSettings from "./SantaMailSettings";
 import SantaReadOnlyDraft from "./SantaReadOnlyDraft";
 

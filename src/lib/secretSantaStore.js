@@ -8,6 +8,7 @@ import {
 } from "firebase/firestore";
 import { auth } from "../auth";
 import { db, isLocalDemo } from "../firebase";
+import { santaGroupPath } from "./secretSantaAdditions.js";
 import {
   createAssignmentPlan,
   emailTemplateParams,
@@ -127,21 +128,34 @@ export async function archiveSanta(eventId, archived) {
   });
 }
 
-export async function sendSantaEmail(eventId, giverId, { force = false } = {}) {
+export async function sendSantaEmail(
+  eventId,
+  giverId,
+  { force = false, groupId = "" } = {},
+) {
   const attemptId = randomHex(16);
-  const eventRef = doc(db, "secretSantaEvents", eventId);
+  const eventRef = doc(db, ...santaGroupPath(eventId, groupId));
+  const parentRef = groupId ? doc(db, "secretSantaEvents", eventId) : null;
   const deliveryRef = doc(eventRef, "deliveries", giverId);
   const settingsRef = doc(db, "portalSettings", "secretSantaEmail");
   const saved = await runTransaction(db, async (transaction) => {
-    const [eventSnapshot, deliverySnapshot, config] = await Promise.all([
-      transaction.get(eventRef),
-      transaction.get(deliveryRef),
-      transaction.get(settingsRef),
-    ]);
+    const [eventSnapshot, deliverySnapshot, config, parent] = await Promise.all(
+      [
+        transaction.get(eventRef),
+        transaction.get(deliveryRef),
+        transaction.get(settingsRef),
+        parentRef ? transaction.get(parentRef) : Promise.resolve(null),
+      ],
+    );
     const event = eventSnapshot.data();
     const old = deliverySnapshot.data();
     const settings = config.data();
-    if (!event || event.status !== "drawn" || !event.assignments[giverId])
+    if (
+      !event ||
+      event.status !== "drawn" ||
+      !event.assignments[giverId] ||
+      (groupId && parent?.data()?.status !== "drawn")
+    )
       throw new Error("Este sorteo no está disponible para enviar correos.");
     if (!validMailSettings(settings))
       throw new Error("Primero conecta EmailJS desde Configurar correo.");
