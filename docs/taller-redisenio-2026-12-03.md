@@ -1,6 +1,6 @@
 # Rediseño visual y de uso del taller · 3 de diciembre de 2026
 
-Estado: rediseño listo para publicación, rama `codex/taller-diseno-experiencia`. El usuario autorizó «cuando termines publicalo por favor». El usuario eligió «Taller cálido y colorido, con pisos y salas bien definidos».
+Estado: publicado en https://geovictoria-intranet-peru.web.app/juego#deduccion mediante el PR #30, Hosting e995ee5592cd8207. Rama de implementación: `codex/taller-diseno-experiencia`. El usuario autorizó «cuando termines publicalo por favor». El usuario eligió «Taller cálido y colorido, con pisos y salas bien definidos».
 
 ## Incluido
 
@@ -16,9 +16,9 @@ Estado: rediseño listo para publicación, rama `codex/taller-diseno-experiencia
 
 Pasaron 235 pruebas del portal (73 específicas del taller), incluidos dos casos nuevos de cámara para escritorio, móvil, pantallas panorámicas, límites y medición inicial. Compilación y lint de los archivos del juego aprobados.
 
-Navegador local: pisos y lista de Boreal; preparación de paquete y transición a entrega; lectura y cierre con Escape a 320×568; mapa y tarjetas a 390×844; vista completa y materiales de Aurora y Nébula; ensayo de votación confirmado con cuatro votos de omisión y su resultado; plano de Nébula a 320×568; formulario sin desbordamiento a 320 px. Sala local de cuatro navegadores: entrada, preparación, inicio y barra del infiltrado con cinco acciones dentro de 1280×720. La comprobación posterior de movimiento se interrumpió por tiempos de espera del controlador de pestañas; se recuperó una pestaña nueva de práctica, sin errores de aplicación en su consola. No atribuir esta comprobación a un problema reproducido del juego ni dar por verificado el último recorrido de desactivación de esta tanda.
+Navegador local: pisos y lista de Boreal; preparación de paquete y transición a entrega; lectura y cierre con Escape a 320×568; mapa y tarjetas a 390×844; vista completa y materiales de Aurora y Nébula; ensayo de votación confirmado con cuatro votos de omisión y su resultado; plano de Nébula a 320×568; formulario sin desbordamiento a 320 px. Sala local de cuatro navegadores: entrada, preparación, inicio y barra del infiltrado con cinco acciones dentro de 1280×720. Una interrupción del controlador de pestañas se resolvió al abrir una vista nueva. La versión final de Hosting se comprobó después con cuatro navegadores en la sala 7C7H7 del servidor público: movimiento por teclado, desactivación desde la barra nueva, escenas de actor y víctima, reporte de señal, tres omisiones confirmadas y retorno al mapa; cero errores y avisos de aplicación en las consolas. La vista pública se recargó y se comprobó el piso de madera y el panel de regalos.
 
-Capturas en `design/deduction/2026-12-03/redesign/`: entrada, piso/misiones y panel de misión. El despliegue y las verificaciones públicas se registrarán al terminar en docs/releases/taller-redisenio-production-2026-12-03.json. El cambio de cliente es compatible con el servidor publicado. Mapas versión 4, siete ubicaciones y códigos 7A7B7 conservados; sin dependencias nuevas.
+Capturas en `design/deduction/2026-12-03/redesign/`: entrada, piso/misiones y panel de misión. El despliegue y la verificación SHA-256 de los 66 archivos del cliente están registrados en docs/releases/taller-redisenio-production-2026-12-03.json. El cambio de cliente es compatible con el servidor publicado. Mapas versión 4, siete ubicaciones y códigos 7A7B7 conservados; sin dependencias nuevas.
 
 ## Próxima revisión
 
