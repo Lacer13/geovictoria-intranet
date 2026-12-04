@@ -7,11 +7,38 @@ import { createPractice, practiceAction, practiceView, advancePracticeFrame } fr
 import { WORKSHOP_MAPS, getWorkshopMap, mapForGame, canStandOnMap, canSeeOnMap } from "../src/game/deduction/maps.js";
 import { discoveryView, cameraSees } from "../src/game/deduction/workshopDiscovery.js";
 import { startSabotage } from "../src/game/deduction/workshopSabotage.js";
+import { stationTaskState } from "../src/game/deduction/workshopTasks.js";
 
 const round=mapId=>{const g=createDeduction(Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"})),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++)stepDeduction(g,{},.05);};
 const locate=(p,target)=>Object.assign(p,{x:target.x,y:target.y});
 const use=(g,id,kind,values={})=>deductionAction(g,id,{kind,...values});
+
+test("task approaches are standable in front of the solid workbench without crossing a chair",()=>{
+ for(const map of WORKSHOP_MAPS)for(const station of map.stations){
+  const bench=station.workbench;assert.equal(bench.station,station.id);assert.equal(map.obstacles.filter(o=>o.station===station.id).length,1);
+  assert.ok(canStandOnMap(map,station.x,station.y),`${map.id}: ${station.id}`);
+  assert.ok(station.y>bench.y+bench.h+18);
+  assert.ok(canSeeOnMap(map,station,{x:station.x,y:bench.y+bench.h+2}));
+  assert.equal(canStandOnMap(map,bench.x+bench.w/2,bench.y+bench.h/2),false);
+ }
+});
+
+test("practice starts gift tasks at the physical workbench and keeps unselected nearby tasks usable",()=>{
+ const g=createPractice({mapId:"boreal"}),p=g.players[0],map=mapForGame(g),station=map.stations.find(s=>s.id==="regalos"),room=map.zones.find(z=>z.id==="regalos");
+ Object.assign(p,{x:room.x+room.w/2,y:room.y+room.h/2});assert.equal(practiceAction(g,"task",{taskId:"regalos"}),false);
+ locate(p,station);assert.equal(practiceAction(g,"task",{taskId:"regalos"}),true);assert.equal(p.puzzle.station,"regalos");
+});
+
+test("station completion reflects delivery origins without hiding another pending task",()=>{
+ const map=getWorkshopMap("boreal"),route={id:"envios",route:true,stage:0,done:false};
+ assert.deepEqual(stationTaskState(map,[route],"regalos"),{active:true,done:false});
+ route.stage=1;assert.deepEqual(stationTaskState(map,[route],"regalos"),{active:false,done:true});
+ assert.deepEqual(stationTaskState(map,[route],"envios"),{active:true,done:false});
+ assert.deepEqual(stationTaskState(map,[route,{id:"regalos",done:false}],"regalos"),{active:true,done:false});
+ route.done=true;assert.deepEqual(stationTaskState(map,[route],"envios"),{active:false,done:true});
+ assert.deepEqual(stationTaskState(map,[route],"archivo"),{active:false,done:false});
+});
 
 test("guardian packets cannot open secret books, close the gate or change role; practice explicitly chooses a role",()=>{
  for(const map of WORKSHOP_MAPS){

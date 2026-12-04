@@ -5,7 +5,8 @@ import { guardianMotion } from "./guardianMotion.js";
 import { mapForGame, visionPolygon } from "./maps.js";
 import { WorkshopFurniture } from "./WorkshopDecor.jsx";
 import { MeetingTable } from "./WorkshopFurnishings.jsx";
-import { pendingTaskTargets } from "./workshopTasks.js";
+import { stationTaskState } from "./workshopTasks.js";
+import { workshopInteraction } from "./orientation.js";
 import { communicationsDown, repairTargets } from "./workshopSabotage.js";
 import { useWorkshopFrame } from "./useWorkshopFrame.js";
 import { FloorMaterials, WorkshopFloor } from "./WorkshopFloor.jsx";
@@ -36,7 +37,7 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
   const reduced = useReducedWorkshopMotion();
   const events = game.signalEvents || [];
   const map = mapForGame(game), STATIONS = map.stations, REACTORS = repairTargets(map,game.sabotage), WALLS = map.walls;
-  const targets = communicationsDown(game) ? [] : pendingTaskTargets(map,game.self.tasks);
+  const interaction=workshopInteraction(game,pinned,enabled);
   const me = game.self, roster = game.roster, id = useId().replaceAll(":", ""), floor = `${id}-floor`, vision = `${id}-vision`, light = `${id}-light`, sight = `${id}-sight`, radial = `${id}-radial`;
   const [portraitCamera, setPortraitCamera] = useState(() => matchMedia("(max-width: 720px) and (orientation: portrait)").matches);
   useEffect(() => { const media = matchMedia("(max-width: 720px) and (orientation: portrait)"), change = () => setPortraitCamera(media.matches); media.addEventListener("change", change); return () => media.removeEventListener("change", change); }, []);
@@ -59,12 +60,16 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
       <clipPath id={`${id}-confirmed`}>{lit ? <rect width={map.width} height={map.height}/> : <polygon points={polygon}/>}</clipPath>
     </defs>
     <WorkshopFloor map={map} id={floor}/>
-    {STATIONS.map(station => { const task = me.tasks.find(t => t.id === station.id), active = targets.some(t=>t.id===station.id); return <g key={station.id} transform={`translate(${station.x},${station.y})`} className={!communicationsDown(game) && pinned === station.id ? "is-pinned" : ""}>
+    {STATIONS.map(station => { const down=communicationsDown(game),status=stationTaskState(map,me.tasks,station.id),active=!down&&status.active,done=!down&&status.done,near=interaction?.kind==="task"&&interaction.target.id===station.id,bench=station.workbench; return <g key={station.id} data-station={station.id} transform={`translate(${station.x},${station.y})`} className={!down && pinned === station.id ? "is-pinned" : ""}>
       <ellipse cy="10" rx="90" ry="80" fill={`url(#${light})`} aria-hidden="true"/>
       {pinned === station.id && <ellipse cy="8" rx="70" ry="61" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}
-      <StationArt id={station.id} active={active} done={task?.done}/>
+      {bench?<>
+        {active&&<rect x={bench.x-station.x-4} y={bench.y-station.y-4} width={bench.w+8} height={bench.h+8} rx="9" fill="none" stroke={near?"#fff0b9":"#f5d78c"} strokeWidth={near?4:2} strokeDasharray={near?undefined:"5 5"}/>}
+        <circle r={near?24:19} fill={done?"#32644f":near?"#f2d08b":"#203c40"} stroke={done?"#b7dfb3":active?"#f5d78c":"#8ca9a2"} strokeWidth="2"/>
+        <text y="7" textAnchor="middle" fill={near?"#233d35":"#f0e7ca"} fontSize="21" fontWeight="700">{done?"✓":near?"E":active?"!":"·"}</text>
+      </>:<StationArt id={station.id} active={active} done={done}/>}
       <rect x="-70" y="46" width="140" height="24" rx="8" fill="#122738" fillOpacity=".9"/>
-      <text y="63" textAnchor="middle" fontSize="15" fontWeight="600" fill={task?.done ? "#bee8b4" : "#e4e8df"}>{station.area}</text>
+      <text y="63" textAnchor="middle" fontSize="15" fontWeight="600" fill={done ? "#bee8b4" : "#e4e8df"}>{near?"Usar · E":station.area}</text>
     </g>; })}
     {WALLS.map((wall, i) => <g key={i} aria-hidden="true"><rect x={wall.x + 5} y={wall.y + 7} width={wall.w} height={wall.h} rx="5" fill="#07151d" fillOpacity=".6"/><rect x={wall.x} y={wall.y} width={wall.w} height={wall.h} rx="5" fill={map.theme === "nebula" ? "#627a65" : "#776452"}/><path d={`M${wall.x + 3} ${wall.y + 4}v${wall.h - 8}`} stroke="#ead2ac" strokeOpacity=".6" strokeWidth="3"/></g>)}
 
