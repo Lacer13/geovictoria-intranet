@@ -6,6 +6,8 @@ import { readPlayerName, savePlayerName } from "../scoreboard.js";
 import { PLAYER_COLORS, distance, VERDICT_REVEAL_VERSION } from "./rules.js";
 import { DeductionOverlay, MovementControls } from "./controls.jsx";
 import WorkshopMap from "./WorkshopMap.jsx";
+import { DiscoveryHelp, DiscoveryInspection, DiscoveryTravel } from "./WorkshopDiscovery.jsx";
+import { nearestDiscovery } from "./workshopDiscovery.js";
 import PracticeWorkshop from "./PracticeWorkshop.jsx";
 import { WORKSHOP_VERSION, mapForGame, canSeeOnMap } from "./maps.js";
 import TaskPanel from "./TaskPanel.jsx";
@@ -33,6 +35,7 @@ const fmt = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padSt
 
 export default function DeductionGame() {
   const [reaction, setReaction] = useState(null);
+  const [discoveryHelp,setDiscoveryHelp]=useState(false);
   const [sabotagePicker,setSabotagePicker]=useState(false);
   const [ambient,toggleAmbient]=useWorkshopAmbience();
   const receipt = useRef(null), blockedInput = useRef(false);
@@ -45,15 +48,16 @@ export default function DeductionGame() {
   const readInput = useCallback(() => latest.current?.game?.phase !== "playing" || document.hidden || blockedInput.current ? { x: 0, y: 0 } : workshopInput(keys.current, pointers.current), []);
   const flushInput = () => connection.current?.flushInputs();
   const map = mapForGame(state?.game || {mapId:state?.mapId || mapId}), STATIONS = map.stations;
-  const game = state?.game, me = game?.self, active = game && game.phase !== "finished", connected = status === "connected", url = endpoint(), solving = !!me?.puzzle;
+  const game = state?.game, me = game?.self, active = game && game.phase !== "finished", connected = status === "connected", url = endpoint(), solving = !!me?.puzzle || !!game?.discovery?.inspection || !!game?.discovery?.travel;
   const signalScene = reaction?.perspective === "victim" || reaction?.perspective === "actor";
-  blockedInput.current = leaving || solving || planShown || signalScene || touchSettingsOpen || sabotagePicker;
+  blockedInput.current = leaving || solving || planShown || signalScene || touchSettingsOpen || sabotagePicker || discoveryHelp;
   useEffect(() => { if (!reaction) return; const timer = setTimeout(() => setReaction(null), 2200); return () => clearTimeout(timer); }, [reaction]);
   useEffect(() => { if (game?.phase === "finished" && !signalScene) { window.scrollTo({ top: 0, behavior: "instant" }); resultHeading.current?.focus({ preventScroll: true }); } }, [game?.phase, signalScene]);
   const neutral = () => { keys.current.clear(); pointers.current.clear(); connection.current?.flushInputs(); };
   const act = (action, values = {}) => {
     const current=latest.current?.game;if(!current||status!=="connected")return;
     if(action==="sabotage"&&values.sabotageKind===undefined){if(current.phase==="playing"&&current.self.alive&&current.self.role==="infiltrator"&&!current.sabotage&&!current.self.sabotageIn)setSabotagePicker(true);return;}
+    if(action==="interact"){const target=nearestDiscovery(current);if(!target)return;values={id:target.id};action=target.kind==="console"?"inspect":"passage";}
     if(action==="task"){const objective=workshopObjective(current,pinned);if(objective.repair)action="repair";else values={...values,taskId:objective.taskId};}
     connection.current?.send({t:"act",round:latest.current.round,action,...values});
   };
@@ -62,16 +66,16 @@ export default function DeductionGame() {
   useEffect(() => { mounted.current = true; return closeConnection; }, [closeConnection]);
   useEffect(() => {
     neutral();
-    if (!active || game.phase !== "playing" || !connected || leaving || solving || planShown || signalScene || touchSettingsOpen || sabotagePicker) return;
+    if (!active || game.phase !== "playing" || !connected || leaving || solving || planShown || signalScene || touchSettingsOpen || sabotagePicker || discoveryHelp) return;
     const moveKeys = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
-    const down = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.target.closest?.("input,select,textarea,[contenteditable=true]")) return; if (moveKeys[e.code]) { e.preventDefault(); keys.current.add(moveKeys[e.code]); connection.current?.flushInputs(); } else if (!e.repeat && { KeyE: "task", KeyR: "report", KeyM: "meeting", KeyQ: "eliminate", KeyF: "sabotage" }[e.code]) { e.preventDefault(); actionRef.current({ KeyE: "task", KeyR: "report", KeyM: "meeting", KeyQ: "eliminate", KeyF: "sabotage" }[e.code]); } };
+    const down = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.target.closest?.("input,select,textarea,[contenteditable=true]")) return; if (moveKeys[e.code]) { e.preventDefault(); keys.current.add(moveKeys[e.code]); connection.current?.flushInputs(); } else if (!e.repeat && { KeyE: "task", KeyR: "report", KeyM: "meeting", KeyQ: "eliminate", KeyF: "sabotage", KeyG: "interact" }[e.code]) { e.preventDefault(); actionRef.current({ KeyE: "task", KeyR: "report", KeyM: "meeting", KeyQ: "eliminate", KeyF: "sabotage", KeyG: "interact" }[e.code]); } };
     const up = e => { keys.current.delete(moveKeys[e.code]); connection.current?.flushInputs(); };
     const clear = () => { neutral(); connection.current?.flushInputs(); };
     window.addEventListener("keydown", down); window.addEventListener("keyup", up); window.addEventListener("blur", clear); document.addEventListener("visibilitychange", clear);
     return () => { neutral(); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", clear); document.removeEventListener("visibilitychange", clear); };
-  }, [active, game?.phase, connected, leaving, solving, planShown, signalScene, touchSettingsOpen, sabotagePicker]);
-  useEffect(() => { setRoleShown(false); setPinned(null); setLeaving(false); setPlanShown(false); setSabotagePicker(false); setTouchSettingsOpen(false); setReaction(null); }, [state?.round]);
-  useEffect(() => { if (game?.phase !== "playing") { setPlanShown(false); setSabotagePicker(false); } }, [game?.phase]);
+  }, [active, game?.phase, connected, leaving, solving, planShown, signalScene, touchSettingsOpen, sabotagePicker, discoveryHelp]);
+  useEffect(() => { setDiscoveryHelp(false); setRoleShown(false); setPinned(null); setLeaving(false); setPlanShown(false); setSabotagePicker(false); setTouchSettingsOpen(false); setReaction(null); }, [state?.round]);
+  useEffect(() => { if (game?.phase !== "playing") { setDiscoveryHelp(false); setPlanShown(false); setSabotagePicker(false); } }, [game?.phase]);
   const begin = async (type, recovery = null) => {
     if (!url) return;
     if (type === "join" && !isDeductionRoomCode(normalizeDeductionRoomCode(code))) { setError("Escribe el código con el formato 7A7B7: 7, letra, 7, letra, 7."); return; }
@@ -116,9 +120,12 @@ export default function DeductionGame() {
     {active && <><header className="deduction-hud"><div><strong>Sabotaje en el taller</strong><small>{map.name} · Sala {state.code} · {fmt(game.remaining)} · {status === "reconnecting" ? "Reconectando…" : "En línea"}</small></div><div className="deduction-team-progress">{communicationsDown(game)?<span>Progreso sin señal</span>:<><span>Tareas del equipo</span><progress max={game.progress.total} value={game.progress.done} aria-label="Tareas del equipo"/><strong>{game.progress.done}/{game.progress.total}</strong></>}</div><button className="deduction-ambient-toggle" aria-label={ambient?"Reducir ambiente animado":"Activar ambiente animado"} aria-pressed={ambient} onClick={toggleAmbient}>✧</button><button className="deduction-exit" aria-label="Salir de la sala" onClick={() => setLeaving(true)}><DoorOpen size={20}/></button></header>
       <SabotageBanner game={game}/>
       {!me.alive && <GhostGuide/>}
-      <div className="deduction-objective"><div><strong>{objective.title}</strong><span>{objective.hint}</span></div><button disabled={game.phase !== "playing" || solving || leaving} onClick={() => { neutral(); setPlanShown(true); }}><MapIcon size={17}/> Plano</button></div>
-      <div className="deduction-play-area"><WorkshopTasks map={map} me={me} activeId={objective.taskId} communicationsDown={communicationsDown(game)} onSelect={id=>setPinned(p=>p===id?null:id)} roleControl={<button className="deduction-role-toggle" onClick={()=>setRoleShown(s=>!s)}><Eye size={16}/>{roleShown?me.role==="infiltrator"?"Eres el infiltrado":"Eres guardián":"Mostrar mi rol"}</button>}/><div className="deduction-map-space">{objective.target && <span className="deduction-compass">{objective.target.area || objective.target.name} · {(() => { const target = objective.target, dx = target.x - me.x, dy = target.y - me.y; return distance(target, me) <= 64 && canSeeOnMap(map, me, target) ? "Al alcance" : Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "→" : "←" : dy > 0 ? "↓" : "↑"; })()}</span>}<WorkshopMap game={game} pinned={objective.target?.id} motion={motion.current} readInput={readInput} round={state.round} ackSeq={state.motionVersion === 1 ? state.inputAck : null} enabled={connected && !leaving && !solving && !planShown && !signalScene && !touchSettingsOpen && !sabotagePicker} ambient={ambient}/></div></div>
-      <MissionCargo game={game}/><WorkshopActionBar game={game} connected={connected} objective={objective} canTask={!!(objective.repair?closeReactor:closeTask)} closeBody={closeBody} solving={solving} act={act}><MovementControls pointers={pointers} onChange={flushInput} disabled={!connected || game.phase !== "playing" || leaving || solving || planShown || signalScene || sabotagePicker} settingsOpen={touchSettingsOpen} onSettingsChange={setTouchSettingsOpen}/></WorkshopActionBar>
+      <div className="deduction-objective"><div><strong>{objective.title}</strong><span>{objective.hint}</span></div><div className="discovery-hud-tools"><button disabled={game.phase!=="playing"||solving||leaving} onClick={()=>{neutral();setDiscoveryHelp(true);}}>Secretos del mapa</button><button disabled={game.phase !== "playing" || solving || leaving} onClick={() => { neutral(); setPlanShown(true); }}><MapIcon size={17}/> Plano</button></div></div>
+      <div className="deduction-play-area"><WorkshopTasks map={map} me={me} activeId={objective.taskId} communicationsDown={communicationsDown(game)} onSelect={id=>setPinned(p=>p===id?null:id)} roleControl={<button className="deduction-role-toggle" onClick={()=>setRoleShown(s=>!s)}><Eye size={16}/>{roleShown?me.role==="infiltrator"?"Eres el infiltrado":"Eres guardián":"Mostrar mi rol"}</button>}/><div className="deduction-map-space">{objective.target && <span className="deduction-compass">{objective.target.area || objective.target.name} · {(() => { const target = objective.target, dx = target.x - me.x, dy = target.y - me.y; return distance(target, me) <= 64 && canSeeOnMap(map, me, target) ? "Al alcance" : Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "→" : "←" : dy > 0 ? "↓" : "↑"; })()}</span>}<WorkshopMap game={game} pinned={objective.target?.id} motion={motion.current} readInput={readInput} round={state.round} ackSeq={state.motionVersion === 1 ? state.inputAck : null} enabled={connected && !leaving && !solving && !planShown && !signalScene && !touchSettingsOpen && !sabotagePicker && !discoveryHelp} ambient={ambient}/></div></div>
+      <MissionCargo game={game}/><WorkshopActionBar game={game} connected={connected} objective={objective} canTask={!!(objective.repair?closeReactor:closeTask)} closeBody={closeBody} solving={solving} act={act}><MovementControls pointers={pointers} onChange={flushInput} disabled={!connected || game.phase !== "playing" || leaving || solving || planShown || signalScene || sabotagePicker || discoveryHelp} settingsOpen={touchSettingsOpen} onSettingsChange={setTouchSettingsOpen}/></WorkshopActionBar>
+      {discoveryHelp && game.phase==="playing" && !leaving && <DiscoveryHelp game={game} onClose={()=>setDiscoveryHelp(false)}/>}
+      {!leaving && <DiscoveryInspection game={game} act={act} connected={connected}/>}
+      <DiscoveryTravel game={game}/>
       {sabotagePicker && game.phase === "playing" && !leaving && <SabotagePicker onClose={()=>setSabotagePicker(false)} onSelect={kind=>{act("sabotage",{sabotageKind:kind});setSabotagePicker(false);}}/>}
       {planShown && game.phase === "playing" && !leaving && <DeductionOverlay label="Plano del taller" onClose={() => setPlanShown(false)}><WorkshopPlan game={game} pinned={pinned} onSelect={id => { setPinned(id); setPlanShown(false); }} onClose={() => setPlanShown(false)}/></DeductionOverlay>}
       {me.puzzle && game.phase === "playing" && !leaving && <DeductionOverlay label="Misión interactiva" onClose={()=>act("cancelTask")}><TaskPanel puzzle={me.puzzle} station={STATIONS.find(s=>s.id===me.puzzle.station)||repairTargets(map,game.sabotage).find(s=>s.id===me.puzzle.station)} connected={connected} send={values=>act("taskStep",values)} close={()=>act("cancelTask")} exit={()=>setLeaving(true)}/></DeductionOverlay>}

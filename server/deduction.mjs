@@ -84,10 +84,10 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
         if (!Number.isSafeInteger(m.seq) || m.seq <= p.seq || !validDeductionInput(m.input)) return;
         p.seq = m.seq; p.input = { ...m.input }; p.lastInput = now(); return;
       }
-      if (m.t === "act" && now() - p.lastAction >= 150) {
+      if (m.t === "act" && (now() - p.lastAction >= 150 || m.action==="closeInspection" && room.game.players.find(member=>member.id===p.id)?.investigation)) {
         p.lastAction = now();
-        if (deductionAction(room.game, p.id, { kind: m.action, target: m.target, phrase: m.phrase, station: m.station, attempt: m.attempt, step: m.step, value: m.value, taskId:m.taskId, sabotageKind:m.sabotageKind })) {
-          if (m.action === "task") { p.input = { x: 0, y: 0 }; p.lastInput = 0; }
+        if (deductionAction(room.game, p.id, { kind: m.action, id:m.id, target: m.target, phrase: m.phrase, station: m.station, attempt: m.attempt, step: m.step, value: m.value, taskId:m.taskId, sabotageKind:m.sabotageKind })) {
+          if (["task","inspect","passage"].includes(m.action)) { p.input = { x: 0, y: 0 }; p.lastInput = 0; }
           broadcast(room);
         }
       }

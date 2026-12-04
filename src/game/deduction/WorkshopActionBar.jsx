@@ -2,6 +2,7 @@ import { Flag, Radio, TriangleAlert, Wrench } from "lucide-react";
 import { distance } from "./rules.js";
 import { mapForGame } from "./maps.js";
 import { EliminateButton } from "./WorkshopActions.jsx";
+import { DiscoveryAction } from "./WorkshopDiscovery.jsx";
 
 export default function WorkshopActionBar({ game, connected, objective, canTask, closeBody, solving, act, children }) {
   const me=game.self,playing=connected&&game.phase==="playing",map=mapForGame(game);
@@ -11,6 +12,7 @@ export default function WorkshopActionBar({ game, connected, objective, canTask,
   return <footer className="deduction-controls">
     {children}
     <div className="deduction-context-actions">
+      <DiscoveryAction game={game} act={act} disabled={!playing||solving}/>
       <button className="deduction-button workshop-primary-action" aria-label={taskLabel} disabled={!playing||!canTask||!!me.channel||solving} onClick={()=>act("task")}><Wrench size={19}/><span>{taskLabel}<small>{me.channel?"Quédate en la estación":canTask?"Estación al alcance":objective.target?"Sigue la misión marcada":"Sin tareas pendientes"}</small></span></button>
       <button aria-label="Reportar · R" disabled={!playing||!closeBody} onClick={()=>act("report")}><Flag size={18}/><span>Reportar<small>{!me.alive?"Solo guardianes activos":closeBody?"Señal al alcance · R":"Acércate a una señal · R"}</small></span></button>
       <button aria-label={meetingLabel} disabled={!playing||!me.alive||me.emergencyUsed||me.meetingIn>0||!!game.sabotage||distance(me,map.meeting)>85} onClick={()=>act("meeting")}><Radio size={18}/><span>{meetingLabel}<small>{!me.alive?"Solo guardianes activos":meetingHint}</small></span></button>
