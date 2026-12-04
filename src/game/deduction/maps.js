@@ -31,6 +31,7 @@ function makeMap({ id, name, description, width, height, theme, rooms, corridors
   const obstacles = rooms.flatMap((r, i) => [
     { ...rect(r.x+r.w-154,r.y+60,110,58), kind: i === 4 || i === 5 ? "balcony" : i === 3 ? "conveyor" : "desk", room: MAP_STATIONS[i].id },
     { ...rect(r.x+r.w-115,r.y+126,34,32), kind: "chair", room: MAP_STATIONS[i].id },
+    { ...rect(r.x+34,r.y+92,78,44), kind:id==="nebula"?"planter":id==="aurora"?"equipment":"storage", room: MAP_STATIONS[i].id },
   ]);
   const doors = id === "boreal" ? [{...rect(920,440,160,12),id:"north",name:"Paso norte"},{...rect(1380,560,12,160),id:"east",name:"Paso este"}]
     : id === "aurora" ? [{...rect(1080,900,160,12),id:"south",name:"Paso sur"},{...rect(1560,640,12,160),id:"east",name:"Galería este"}]
@@ -41,7 +42,7 @@ function makeMap({ id, name, description, width, height, theme, rooms, corridors
   if (id === "boreal") passages.push(endpoint(1,"belt-gifts","belt","belt-shipping"),endpoint(3,"belt-shipping","belt","belt-gifts"));
   const discovery = { terminal: { id:"console", x:meeting.x+105, y:meeting.y, mode:id==="aurora"?"cameras":"sensors" }, passages,
     rooms: (id==="boreal"?[0,3,5]:[2,4,6]).map(i=>zones[i].id),
-    cameras: [0,3,5].map(i=>({id:zones[i].id,name:zones[i].label,x:rooms[i].x+rooms[i].w/2,y:rooms[i].y+rooms[i].h/2,range:185})),
+    cameras: id==="aurora"?[0,3,5].map((i,n)=>({id:zones[i].id,name:zones[i].label,number:n+1,x:rooms[i].x+rooms[i].w/2,y:rooms[i].y+72,range:280})):[],
     gateId: id==="nebula"?doors[0].id:null };
   return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, doors, meeting, discovery, interactive: true,
     stations: MAP_STATIONS.map((s, i) => ({ ...s, x: rooms[i].x + rooms[i].w / 2, y: rooms[i].y + rooms[i].h / 2 })),
@@ -63,7 +64,7 @@ export const WORKSHOP_MAPS = [
     corridors: [rect(360,280,160,1160),rect(1400,280,160,1160),rect(400,240,1120,160),rect(360,800,1200,160),rect(400,1360,1120,120),rect(880,840,160,600),rect(760,640,400,400)],
   }),
 ];
-export const WORKSHOP_VERSION = 5;
+export const WORKSHOP_VERSION = 6;
 export const isWorkshopMap = id => id === "clasico" || WORKSHOP_MAPS.some(m => m.id === id);
 export const getWorkshopMap = (id = "clasico") => WORKSHOP_MAPS.find(m => m.id === id) || legacy;
 const gateMaps = new Map();

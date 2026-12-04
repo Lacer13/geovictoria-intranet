@@ -30,11 +30,11 @@ export function discoveryAction(g,p,action) {
   }
   if(action.kind==="passage") {
     const from=f.passages.find(t=>t.id===action.id),to=f.passages.find(t=>t.id===from?.target);
-    if(fieldBusy(p)||!from||!to||g.time<(p.travelAt||0)||!usable(map,p,from)||!canStandOnMap(map,to.x,to.y)) return false;
+    if(fieldBusy(p)||!from||!to||from.kind==="books"&&p.role!=="infiltrator"||g.time<(p.travelAt||0)||!usable(map,p,from)||!canStandOnMap(map,to.x,to.y)) return false;
     p.travel={from:from.id,to:to.id,endsAt:g.time+DISCOVERY.travel};p.travelAt=g.time+DISCOVERY.travel+DISCOVERY.travelCooldown;p.moving=false;effect(g,from.id);return true;
   }
   if(action.kind==="gardenGate") {
-    if(!f.gateId||!p.investigation||!usable(map,p,f.terminal)||offline(g)||g.discoveryGate||g.time<(g.gateAt||0)) return false;
+    if(p.role!=="infiltrator"||!f.gateId||!p.investigation||!usable(map,p,f.terminal)||offline(g)||g.discoveryGate||g.time<(g.gateAt||0)) return false;
     const door=map.doors.find(d=>d.id===f.gateId);
     // A closing gate must never overlap a participant or trap them inside it.
     if(gateOccupied(g,door)) return false;
@@ -54,6 +54,7 @@ export function expireDiscovery(g) {
   const map=mapForGame(g),f=map.discovery;
   for(const p of g.players){
     if(!p.alive || g.phase!=="playing") {p.travel=null;p.investigation=null;continue;}
+    if(p.travel&&f?.passages.find(t=>t.id===p.travel.from)?.kind==="books"&&p.role!=="infiltrator")p.travel=null;
     if(p.investigation && (!f||p.investigation.endsAt<=g.time||!usable(map,p,f.terminal)))p.investigation=null;
     if(p.travel && p.travel.endsAt<=g.time){
       const target=f?.passages.find(t=>t.id===p.travel.to);
@@ -67,23 +68,25 @@ export function discoveryView(g,p,vision=280) {
   const map=mapForGame(g),f=map.discovery;
   if(!f)return null;
   const active=g.phase==="playing"&&p.alive;
+  const watched=!offline(g)&&g.players.some(m=>m.alive&&m.investigation?.endsAt>g.time&&usable(map,m,f.terminal));
   let inspection=null;
   if(active&&p.investigation&&p.investigation.endsAt>g.time&&usable(map,p,f.terminal)){
     inspection={mode:f.terminal.mode,remaining:Math.max(0,Math.ceil(p.investigation.endsAt-g.time)),offline:offline(g)};
     if(!inspection.offline){
-      if(f.gateId)inspection.gateBusy=gateOccupied(g,map.doors.find(d=>d.id===f.gateId));
+      if(f.gateId&&p.role==="infiltrator")inspection.gateBusy=gateOccupied(g,map.doors.find(d=>d.id===f.gateId));
       if(f.terminal.mode==="sensors")inspection.rooms=f.rooms.map(id=>{
         const z=map.zones.find(z=>z.id===id);
         return{id,name:z.label,count:g.players.filter(m=>m.alive&&m.x>=z.x&&m.x<=z.x+z.w&&m.y>=z.y&&m.y<=z.y+z.h).length};
       });
       else inspection.feeds=f.cameras.map(camera=>{
         const range=g.sabotage?.kind==="lights"?90:camera.range;
-        const visible=m=>gap(m,camera)<=range&&canSeeOnMap(map,camera,m);
+        const visible=m=>cameraSees(map,camera,m,range);
         return{...camera,range,players:g.players.filter(m=>m.alive&&visible(m)).map(m=>({id:m.id,x:m.x,y:m.y,name:m.name,character:m.character,color:m.color})),bodies:(g.bodies||[]).filter(visible).map(b=>({x:b.x,y:b.y}))};
       });
     }
   }
   return {
+    cameraSignals:active&&watched?f.cameras.filter(c=>gap(p,c)<=vision&&canSeeOnMap(map,p,c)).map(c=>({id:c.id,active:true})):[],
     inspection,inspectIn:Math.max(0,Math.ceil((p.inspectAt||0)-g.time)),travelIn:Math.max(0,Math.ceil((p.travelAt||0)-g.time)),
     travel:active&&p.travel?{kind:f.passages.find(t=>t.id===p.travel.from)?.kind,destination:f.passages.find(t=>t.id===p.travel.to)?.area,remaining:Math.max(0,p.travel.endsAt-g.time)}:null,
     gate:{closedIds:g.discoveryGate?[g.discoveryGate.id]:[],remaining:g.discoveryGate?Math.max(0,Math.ceil(g.discoveryGate.endsAt-g.time)):0,cooldown:Math.max(0,Math.ceil((g.gateAt||0)-g.time))},
@@ -91,12 +94,17 @@ export function discoveryView(g,p,vision=280) {
   };
 }
 
+export function cameraSees(map,camera,point,range=camera.range) {
+  const room=map.zones.find(z=>z.id===camera.id);
+  return !!room&&point.x>=room.x&&point.x<=room.x+room.w&&point.y>=room.y&&point.y<=room.y+room.h&&gap(point,camera)<=range&&canSeeOnMap(map,camera,point);
+}
+
 export function discoveryGuide(map) {
   if(!map.discovery)return [];
   return [
-    {id:"console",title:map.theme==="aurora"?"Observatorio de cámaras":map.theme==="nebula"?"Sensores del invernadero":"Sensores del taller",text:map.theme==="aurora"?"Observa Luces, Envíos y Faro durante 12 segundos. Las paredes limitan cada cámara.":"Consulta cuántas personas activas hay en tres salas. Los sensores no muestran nombres ni roles.",target:map.discovery.terminal},
-    {id:"books",title:"La estantería secreta",text:"Busca libros en Archivo o Luces. Abre el estante para viajar entre ambas salas; cualquier rol puede usarlo.",target:map.discovery.passages[0]},
+    {id:"console",title:map.theme==="aurora"?"Observatorio de cámaras":map.theme==="nebula"?"Sensores del invernadero":"Sensores del taller",text:map.theme==="aurora"?"Solo Luces, Envíos y Faro tienen cámaras. Su piloto rojo avisa cuando alguien observa. Las paredes y el alcance limitan la imagen.":"Consulta cuántas personas activas hay en tres salas. Los sensores no muestran nombres ni roles.",target:map.discovery.terminal},
+    {id:"books",title:"La estantería secreta",text:"Solo el infiltrado puede abrir los libros ocultos de Archivo y Luces para viajar entre ambas salas.",target:map.discovery.passages[0],infiltratorOnly:true},
     ...(map.theme==="boreal"?[{id:"belt",title:"Cinta de traslado",text:"Viaja entre Regalos y Envíos con la cinta del taller. Comparte la recarga de 12 segundos con los pasadizos.",target:map.discovery.passages.find(t=>t.kind==="belt")}]:[]),
-    ...(map.theme==="nebula"?[{id:"gate",title:"Compuerta del invernadero",text:"Desde la consola puedes cerrar la galería este durante 10 segundos. Hay otra ruta y la compuerta se abre sola.",target:map.discovery.terminal}]:[]),
+    ...(map.theme==="nebula"?[{id:"gate",title:"Compuerta del invernadero",text:"Solo el infiltrado puede cerrar la galería este desde la consola durante 10 segundos. Hay otra ruta y la compuerta se abre sola.",target:map.discovery.terminal,infiltratorOnly:true}]:[]),
   ];
 }
