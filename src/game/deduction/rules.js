@@ -4,6 +4,7 @@ import { beginChallenge, advanceChallenge, challengeView } from "./taskChallenge
 import { recordSignalLoss, signalEventsFor, SIGNAL_EFFECT_SECONDS } from "./signalEvents.js";
 import { createWorkshopTask, pendingTaskTargets, completeWorkshopTask } from "./workshopTasks.js";
 import { clearSabotage, expireNoncriticalSabotage, repairTargets, sabotageKind, sabotageSight, sabotageView, startSabotage } from "./workshopSabotage.js";
+export const VERDICT_REVEAL_VERSION = 1;
 export const DEDUCTION = Object.freeze({ minPlayers: 4, maxPlayers: 8, width: 1000, height: 640, radius: 18, speed: 150, reveal: 5, discussion: 20, voting: 25, verdict: 5, task: 2.5, killCooldown: 25, sabotageCooldown: 40, critical: 45, emergencyCooldown: 30, duration: 480 });
 export const DEDUCTION_CHARACTERS = ["tecnoia", "ordenia", "balance", "conectia", "norte", "cierreia", "festivia", "aliania", "prisma", "armonia", "radaria", "agilia"];
 export const PLAYER_COLORS = ["#83c9f0", "#f0c76c", "#f292a3", "#8ed5aa", "#c4a3ef", "#eea66f", "#7ee0d5", "#d4df80"];
@@ -41,11 +42,10 @@ function resolveMeeting(g) {
   const ranked = [...counts].sort((a, b) => b[1] - a[1]);
   const expelled = ranked.length && ranked[0][0] !== "skip" && (ranked.length === 1 || ranked[0][1] > ranked[1][1]) ? Number(ranked[0][0]) : null;
   if (expelled !== null) participant(g, expelled).alive = false;
-  g.lastVerdict = { expelled, votes: Object.entries(g.meeting.votes).map(([id, target]) => ({ id: Number(id), target })), tie: ranked.length > 1 && ranked[0][1] === ranked[1][1] };
+  g.lastVerdict = { expelled, expelledRole: expelled === null ? null : participant(g, expelled).role, resolvedAt: g.time, votes: Object.entries(g.meeting.votes).map(([id, target]) => ({ id: Number(id), target })), tie: ranked.length > 1 && ranked[0][1] === ranked[1][1] };
   g.bodies = []; g.phase = "verdict"; g.phaseEndsAt = g.time + DEDUCTION.verdict;
   g.nextEmergencyAt = g.phaseEndsAt + DEDUCTION.emergencyCooldown;
   for (const [i, p] of g.players.entries()) { Object.assign(p, spawn(i, g.players.length, g.mapId)); p.killAt = g.phaseEndsAt + 12; p.sabotageAt = Math.max(p.sabotageAt, g.phaseEndsAt + 15); }
-  checkWinner(g);
 }
 export function deductionAction(g, id, action) {
   const map = mapForGame(g);
@@ -117,7 +117,7 @@ export function deductionAction(g, id, action) {
 export function stepDeduction(g, inputs = {}, dt = .05) {
   if (g.phase === "finished" || !Number.isFinite(dt) || dt <= 0 || dt > .25) return;
   g.time += dt;
-  if (g.phase === "reveal" || g.phase === "verdict") { if (g.time + 1e-8 >= g.phaseEndsAt) g.phase = "playing"; return; }
+  if (g.phase === "reveal" || g.phase === "verdict") { if (g.time + 1e-8 >= g.phaseEndsAt) { const wasVerdict=g.phase === "verdict"; g.phase = "playing"; if (wasVerdict) checkWinner(g); } return; }
   if (g.phase === "meeting") { if (g.time + 1e-8 >= g.phaseEndsAt) resolveMeeting(g); return; }
   if (g.phase !== "playing") return;
   g.playTime += dt;

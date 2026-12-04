@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, MessageCircle, Vote } from "lucide-react";
 import { AREA_CHARACTERS } from "../roster.js";
 import { createDeduction, deductionAction, deductionView, stepDeduction } from "./rules.js";
+import { WorkshopVerdict } from "./WorkshopVerdict.jsx";
+export { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 import { getWorkshopMap } from "./maps.js";
 
 const portrait = id => AREA_CHARACTERS.find(c=>c.id===id)?.thumbnail;
@@ -32,11 +34,6 @@ export default function WorkshopMeeting({ game, act, connected=true, onLeave, re
   </section>;
 }
 
-export function WorkshopVerdict({ game, rehearsal=false }) {
-  const verdict=game.lastVerdict,rows=[...game.roster.map(p=>({id:p.id,name:p.name})),{id:"skip",name:"Omitir voto"}].map(p=>({...p,count:verdict.votes.filter(v=>v.target===p.id).length})).filter(p=>p.count);
-  return <section className="deduction-role-card workshop-verdict"><span className="deduction-eyebrow">{rehearsal?"Resultado de ejemplo":"El equipo decidió"}</span><h2>{verdict.expelled===null?"Nadie sale del taller":`${game.roster.find(p=>p.id===verdict.expelled)?.name} perdió su señal`}</h2><p>{verdict.tie?"Hubo empate. Sigan buscando pistas.":verdict.expelled===null?"El equipo decidió seguir investigando.":"Su rol seguirá en secreto hasta el final."}</p><div className="meeting-results" aria-label="Distribución de votos">{rows.map(row=><div key={row.id}><span>{row.name}</span><strong>{row.count}</strong><progress value={row.count} max={Math.max(1,verdict.votes.length)} aria-label={`Votos por ${row.name}`}/></div>)}</div><details><summary>Ver quién votó por quién</summary><ul className="deduction-vote-record">{verdict.votes.map(v=><li key={v.id}>{game.roster.find(p=>p.id===v.id)?.name} → {v.target==="skip"?"Omitir":game.roster.find(p=>p.id===v.target)?.name}</li>)}</ul></details><strong>Volvemos al mapa en {game.countdown} s</strong></section>;
-}
-
 function rehearsalModel(name,character,mapId) {
   const g=createDeduction([{id:0,name:name||"Tú",character},{id:1,name:"Ejemplo azul",character:"conectia"},{id:2,name:"Ejemplo verde",character:"armonia"},{id:3,name:"Ejemplo dorado",character:"cierreia"}],3,mapId);
   g.phase="playing";g.time=30;g.playTime=25;deductionAction(g,0,{kind:"meeting"});
@@ -52,5 +49,12 @@ export function MeetingRehearsal({name,character,mapId,onClose}) {
     if(deductionAction(g,0,{kind,...values})&&kind==="vote") for(const id of [1,2,3]) deductionAction(g,id,{kind:"vote",target:"skip"});
     refresh();
   };
-  return <div className="meeting-rehearsal">{game.phase==="meeting"?<><WorkshopMeeting game={game} act={act} onLeave={onClose} rehearsal/>{game.meeting.discussionRemaining>0&&<button className="rehearsal-next deduction-button" onClick={()=>{while(model.current.time<model.current.meeting.discussionUntil)stepDeduction(model.current,{},.25);refresh();}}>Ensayar votación ahora</button>}</>:game.phase==="verdict"?<WorkshopVerdict game={game} rehearsal/>:<section className="deduction-role-card"><h2>Ensayo terminado</h2><p>Los participantes y votos eran ejemplos. Tu recorrido y tus tareas no cambiaron.</p><button className="deduction-button" onClick={onClose}>Volver al recorrido</button></section>}</div>;
+  const preview=kind=>{
+    const g=rehearsalModel(name,character,mapId);model.current=g;
+    while(g.time<g.meeting.discussionUntil)stepDeduction(g,{},.25);
+    for(const id of [0,1,2,3])deductionAction(g,id,{kind:"vote",target:kind==="infiltrator"?3:kind==="guardian"?1:id<2?1:3});
+    refresh();
+  };
+  const examples=<details className="rehearsal-scenes"><summary>Ver escenas de expulsión</summary><div><button onClick={()=>preview("infiltrator")}>Expulsar al infiltrado de ejemplo</button><button onClick={()=>preview("guardian")}>Expulsar a un guardián de ejemplo</button><button onClick={()=>preview("tie")}>Ver un empate de ejemplo</button></div></details>;
+  return <div className="meeting-rehearsal">{game.phase==="meeting"?<><WorkshopMeeting game={game} act={act} onLeave={onClose} rehearsal/><div className="rehearsal-actions">{game.meeting.discussionRemaining>0&&<button className="rehearsal-next deduction-button" onClick={()=>{while(model.current.time<model.current.meeting.discussionUntil)stepDeduction(model.current,{},.25);refresh();}}>Ensayar votación ahora</button>}{examples}</div></>:game.phase==="verdict"?<WorkshopVerdict game={game} rehearsal/>:<section className="deduction-role-card"><h2>Ensayo terminado</h2><p>Los participantes y votos eran ejemplos. Tu recorrido y tus tareas no cambiaron.</p>{examples}<button className="deduction-button" onClick={onClose}>Volver al recorrido</button></section>}</div>;
 }

@@ -3,7 +3,7 @@ import { Copy, DoorOpen, Eye, Map as MapIcon } from "lucide-react";
 import { AREA_CHARACTERS } from "../roster.js";
 import { arenaEndpoint, connectArena } from "../arenaConnection.js";
 import { readPlayerName, savePlayerName } from "../scoreboard.js";
-import { PLAYER_COLORS, distance } from "./rules.js";
+import { PLAYER_COLORS, distance, VERDICT_REVEAL_VERSION } from "./rules.js";
 import { DeductionOverlay, MovementControls } from "./controls.jsx";
 import WorkshopMap from "./WorkshopMap.jsx";
 import PracticeWorkshop from "./PracticeWorkshop.jsx";
@@ -83,6 +83,7 @@ export default function DeductionGame() {
       const healthData = await response.json();
       if (!response.ok || !healthData.modes?.includes("deduction") || healthData.workshopVersion !== WORKSHOP_VERSION) throw Error("Los mapas nuevos todavía están en vista previa. Puedes probarlos en solitario; las salas se habilitarán al actualizar el servidor.");
       if (healthData.signalEffectsVersion !== 1) throw Error("Las salas aún no tienen esta versión. Puedes explorar y ver la animación en solitario.");
+      if (healthData.verdictRevealVersion !== VERDICT_REVEAL_VERSION) throw Error("Las nuevas escenas de votación se están actualizando. Prueba de nuevo en unos minutos; puedes verlas en práctica.");
       if (healthData.roomCodeVersion !== DEDUCTION_ROOM_CODE_VERSION) throw Error("Los códigos de sala se están actualizando. Intenta conectar de nuevo en unos minutos.");
     } catch (e) { if (mounted.current && attempt === pendingAttempt.current) { setError(e.name === "TimeoutError" ? "El servidor tardó en despertar. Intenta conectar otra vez." : e.message === "Failed to fetch" ? "No se pudo contactar al servidor. Revisa la conexión e inténtalo otra vez." : e.message); setStatus("offline"); } return; }
     if (!mounted.current || attempt !== pendingAttempt.current) return;

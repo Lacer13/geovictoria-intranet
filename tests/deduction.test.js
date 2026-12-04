@@ -293,7 +293,7 @@ test("emergency meetings require the central table, one per participant and no a
 test("votes are confirmed once, ties do not expel, ghosts cannot vote and catching the infiltrator wins", () => {
   const g = playing(); Object.assign(g.players[1], { x: 500, y: 320 }); act(g, 1, { kind: "meeting" }); advance(g, 20.1);
   assert.equal(act(g, 1, { kind: "vote", target: 999 }), false); assert.equal(act(g, 1, { kind: "vote", target: 0 }), true); assert.equal(act(g, 1, { kind: "vote", target: 2 }), false);
-  act(g, 2, { kind: "vote", target: 0 }); act(g, 3, { kind: "vote", target: 0 }); act(g, 0, { kind: "vote", target: "skip" }); assert.equal(g.phase, "finished"); assert.equal(g.winner, "guardians"); assert.equal(deductionView(g, 1).roster[0].role, "infiltrator");
+  act(g, 2, { kind: "vote", target: 0 }); act(g, 3, { kind: "vote", target: 0 }); act(g, 0, { kind: "vote", target: "skip" }); assert.equal(g.phase, "verdict"); assert.equal(g.lastVerdict.expelledRole, "infiltrator"); advance(g,5.1); assert.equal(g.phase, "finished"); assert.equal(g.winner, "guardians"); assert.equal(deductionView(g, 1).roster[0].role, "infiltrator");
   const tie = playing(); Object.assign(tie.players[1], { x: 500, y: 320 }); act(tie, 1, { kind: "meeting" }); advance(tie, 20.1); for (let i = 0; i < 4; i++) act(tie, i, { kind: "vote", target: i < 2 ? 0 : 1 }); assert.equal(tie.lastVerdict.expelled, null); assert.equal(tie.lastVerdict.tie, true);
 });
 test("discussion uses bounded predefined phrases and living participants, not arbitrary text", () => {
