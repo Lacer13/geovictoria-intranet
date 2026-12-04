@@ -15,7 +15,6 @@ export const RoomDressing = memo(function RoomDressing({zone:z,theme}) {
     :cool?<><path d="M142 82h29v25h-29Zm8 5h17m-17 6h17m-17 6h17" fill="#6a858b" stroke="#b8ccd0" strokeWidth="2"/><text x={z.w-50} y="95" textAnchor="middle" fontSize="9" fill="#284950">SECTOR {z.number}</text></>
     :<><path d="M126 80h40v23h-40Zm7 6h26m-26 8h19" fill="#a58a67" stroke="#e4c89b" strokeWidth="2"/><circle cx="132" cy="85" r="2" fill="#3e5c50"/></>}
     {z.id==="luces"&&[0,1,2,3,4].map(i=><g key={i} transform={`translate(${z.w/2-45+i*22},${z.h-44})`}><path d="M0-10V0" stroke="#4e655d" strokeWidth="2"/><circle r="5" fill={i%2?"#dcbaa2":"#e9d491"} stroke="#6e7964" strokeWidth="2"/></g>)}
-    {z.id==="regalos"&&<g transform={`translate(${z.w-55},${z.h/2+30})`}><path d="M-20-22L17-11L8 18L-25 5Z" fill="#e5c393" fillOpacity=".75"/><path d="M-5-17L-12 12M-23-5L13 4" stroke="#a57473" strokeWidth="3"/></g>}
     {z.id==="energia"&&<path d={`M${z.w/2+76} ${z.h/2+22}h45v${z.h/2-70}m-37-${z.h/2-70}h29v${z.h/2-62}`} fill="none" stroke="#9f8e57" strokeOpacity=".5" strokeWidth="4"/>}
     {z.id==="envios"&&<g transform={`translate(${z.w-121},${z.h-107})`}><rect width="90" height="42" fill="none" stroke="#e5cd8e" strokeWidth="3" strokeDasharray="10 6"/><text x="45" y="27" fill="#59664f" fontSize="14" textAnchor="middle">DESPACHO</text></g>}
     {z.id==="antena"&&<path d={`M${z.w-52} 116q-23-26-46 0m10 8q13-16 26 0m-13 6v10`} fill="none" stroke={trim} strokeWidth="3" strokeOpacity=".6"/>}
