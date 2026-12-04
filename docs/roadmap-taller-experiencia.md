@@ -162,4 +162,4 @@ Las entregas de ambiente, rutas entre salas, cuatro sabotajes y reuniones ya est
 
 ### Ajuste de roles y cámaras · 4 de diciembre de 2026
 
-La siguiente revisión reserva los accesos secretos y el cierre de Nébula al infiltrado, identifica físicamente las tres cámaras de Aurora y añade mobiliario y acabados propios a las siete salas de cada escenario. [Alcance, pruebas y estado](taller-camaras-detalles-2026-12-04.md). Las tareas cercanas mantienen su acción independiente de la misión elegida para orientarse.
+Publicada mediante el PR #36: accesos secretos y cierre de Nébula reservados al infiltrado, tres cámaras físicas de Aurora y mobiliario y acabados propios en las siete salas de cada escenario. [Alcance, pruebas y publicación](taller-camaras-detalles-2026-12-04.md). Las tareas cercanas mantienen su acción independiente de la misión elegida para orientarse.

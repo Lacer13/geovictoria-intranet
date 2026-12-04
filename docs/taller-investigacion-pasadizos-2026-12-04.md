@@ -1,5 +1,7 @@
 # Investigación y pasadizos del taller · 4 de diciembre de 2026
 
+> Actualización posterior publicada en el PR #36: las estanterías y el cierre de Nébula quedan reservados al infiltrado. Aurora incorpora tres cámaras físicas con piloto de uso. [Reglas y aspecto actuales](taller-camaras-detalles-2026-12-04.md). La descripción siguiente conserva el estado de la primera entrega.
+
 Cada mapa incorpora una herramienta y un recorrido propios, conservando las siete ubicaciones y las misiones existentes:
 
 - **Boreal:** sensores para Luces, Envíos y Faro, y cinta de traslado bidireccional entre Regalos y Envíos.
