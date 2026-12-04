@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Coffee,
+  Gamepad2,
   Gift,
   LifeBuoy,
   Megaphone,
@@ -28,6 +29,13 @@ import {
 } from "../lib/season";
 
 const quickLinks = [
+  {
+    to: "/juego",
+    title: "Pausa activa",
+    text: "Juegos y minijuegos",
+    icon: Gamepad2,
+    color: "gold",
+  },
   {
     to: "/directorio",
     title: "Directorio",
@@ -332,7 +340,11 @@ export default function Dashboard({ onWelcome }) {
         </div>
         <div className="quick-links">
           {quickLinks.map(({ to, title, text, icon: Icon, color }) => (
-            <Link to={to} className="quick-card" key={to}>
+            <Link
+              to={to}
+              className={`quick-card ${to === "/juego" ? "quick-card-play" : ""}`}
+              key={to}
+            >
               <span className={`quick-icon ${color}`}>
                 <Icon size={21} strokeWidth={1.7} />
               </span>

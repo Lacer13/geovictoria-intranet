@@ -113,68 +113,79 @@ export default function Sidebar({ open, onClose, onWelcome }) {
             <X size={20} />
           </button>
         </div>
-        <div className="workspace-label">
-          <span className="peru-flag" aria-hidden="true" />
-          <span>GeoVictoria Perú</span>
-          <span className="workspace-badge">Navidad</span>
-        </div>
         <nav aria-label="Navegación principal">
-          <p className="nav-caption">TU DÍA A DÍA</p>
-          {links.map(({ to, icon: Icon, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `nav-item ${isActive ? "active" : ""}`
-              }
-            >
-              <Icon size={19} strokeWidth={1.7} />
-              <span>{label}</span>
-              <ChevronRight className="nav-chevron" size={14} />
-            </NavLink>
-          ))}
-          <p className="nav-caption nav-caption-space">NAVIDAD Y COMUNIDAD</p>
-          <button
-            type="button"
-            className="nav-item victoria-video-nav"
-            onClick={onWelcome}
-          >
-            <PlayCircle size={19} strokeWidth={1.7} />
-            <span>Video de VictorIA</span>
-          </button>
           <NavLink
-            to="/navidad"
+            to="/juego"
             className={({ isActive }) =>
-              `nav-item christmas-nav ${isActive ? "active" : ""}`
+              `nav-item nav-play ${isActive ? "active" : ""}`
             }
           >
-            <Gift size={19} strokeWidth={1.7} />
-            <span>Navidad en equipo</span>
+            <Gamepad2 size={20} strokeWidth={1.7} />
+            <span className="nav-item-copy">
+              <strong>Pausa activa</strong>
+              <small>Juegos y minijuegos</small>
+            </span>
+            <ArrowUpRight className="nav-play-arrow" size={15} />
           </NavLink>
-          <NavLink
-            to="/amigo-secreto"
-            className={({ isActive }) =>
-              `nav-item christmas-nav ${isActive ? "active" : ""}`
-            }
-          >
-            <Shuffle size={19} strokeWidth={1.7} />
-            <span>Amigo secreto</span>
-          </NavLink>
-          <NavLink
-            to="/concurso"
-            className={({ isActive }) =>
-              `nav-item christmas-nav ${isActive ? "active" : ""}`
-            }
-          >
-            <Trophy size={19} strokeWidth={1.7} />
-            <span>Concurso en vivo</span>
-          </NavLink>
-          <NavLink to="/juego" className="nav-item">
-            <Gamepad2 size={19} strokeWidth={1.7} />
-            <span>Pausa activa</span>
-            <ArrowUpRight size={15} />
-          </NavLink>
+          <section className="sidebar-nav-group" aria-labelledby="navigation-team-title">
+            <h2 id="navigation-team-title" className="nav-caption">Equipo y recursos</h2>
+            <div className="sidebar-links">
+              {links.map(({ to, icon: Icon, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    `nav-item ${isActive ? "active" : ""}`
+                  }
+                >
+                  <Icon size={19} strokeWidth={1.7} />
+                  <span>{label}</span>
+                  <ChevronRight className="nav-chevron" size={14} />
+                </NavLink>
+              ))}
+            </div>
+          </section>
+          <section className="sidebar-nav-group" aria-labelledby="navigation-community-title">
+            <h2 id="navigation-community-title" className="nav-caption">Comunidad y juegos</h2>
+            <div className="sidebar-links">
+              <button
+                type="button"
+                className="nav-item victoria-video-nav"
+                onClick={onWelcome}
+              >
+                <PlayCircle size={19} strokeWidth={1.7} />
+                <span>Video de VictorIA</span>
+              </button>
+              <NavLink
+                to="/navidad"
+                className={({ isActive }) =>
+                  `nav-item christmas-nav ${isActive ? "active" : ""}`
+                }
+              >
+                <Gift size={19} strokeWidth={1.7} />
+                <span>Navidad en equipo</span>
+              </NavLink>
+              <NavLink
+                to="/amigo-secreto"
+                className={({ isActive }) =>
+                  `nav-item christmas-nav ${isActive ? "active" : ""}`
+                }
+              >
+                <Shuffle size={19} strokeWidth={1.7} />
+                <span>Amigo secreto</span>
+              </NavLink>
+              <NavLink
+                to="/concurso"
+                className={({ isActive }) =>
+                  `nav-item christmas-nav ${isActive ? "active" : ""}`
+                }
+              >
+                <Trophy size={19} strokeWidth={1.7} />
+                <span>Concurso en vivo</span>
+              </NavLink>
+            </div>
+          </section>
         </nav>
         <div className="sidebar-bottom">
           <NavLink to="/admin" className="nav-item admin-link">
