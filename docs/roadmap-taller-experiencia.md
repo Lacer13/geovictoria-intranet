@@ -163,3 +163,19 @@ Las entregas de ambiente, rutas entre salas, cuatro sabotajes y reuniones ya est
 ### Ajuste de roles y cámaras · 4 de diciembre de 2026
 
 Publicada mediante el PR #36: accesos secretos y cierre de Nébula reservados al infiltrado, tres cámaras físicas de Aurora y mobiliario y acabados propios en las siete salas de cada escenario. [Alcance, pruebas y publicación](taller-camaras-detalles-2026-12-04.md). Las tareas cercanas mantienen su acción independiente de la misión elegida para orientarse.
+
+## Revisión visual y próximas prioridades · 4 de diciembre de 2026
+
+El regalo señalado por el usuario era una figura plana decorativa sobre el piso. Se sustituye por una mesa de embalaje con paquetes de caras diferenciadas, tapas, lazos, etiquetas y sombras, dentro del mueble sólido existente de Regalos en los tres mapas. No añade colisiones ni animaciones o cambios de servidor.
+
+La revisión del código y del juego mantiene como próximas mejoras propuestas, todavía sin implementar:
+
+1. **Estaciones reconocibles:** sustituir las consolas centrales similares por un tablero de luces, banco de regalos, generador, cinta de despacho, antena, faro y escritorio de Archivo. Mantener tamaño, perspectiva y sombras coherentes, y distinguir decoración de interacción con icono y contorno además del color.
+2. **Tareas con manipulación clara:** paquetes hacia contenedores, conectores entre terminales y piezas que encajan. Conservar selección por toques y teclado como alternativa a arrastrar y una confirmación breve de acierto.
+3. **Ritmo ajustable:** hoy las reglas fijan velocidad 150, tres tareas por participante y ronda de ocho minutos. Evaluar perfiles rápida/normal y encuentros para cuatro y ocho personas con mediciones de partida, antes de ampliar los mapas.
+4. **Identidad por escenario:** las salas comparten familia visual y estaciones; diferenciar maquinaria de Boreal, tecnología de Aurora e invernaderos de Nébula mediante hitos legibles y decoración selectiva.
+5. **Acciones al alcance:** resaltar el objeto utilizable, mejorar la lectura del estado y agrupar funciones secundarias en celular, conservando reportes y acciones urgentes accesibles.
+6. **Conversación más útil:** ampliar las frases actuales con afirmaciones explícitas como «Vi a [persona] en [sala]», sin convertirlas en pruebas verificadas ni revelar datos ocultos. Revisar tiempos de conversación y votación según el grupo.
+7. **Práctica guiada y bots por separado:** un recorrido corto con una tarea, un sabotaje, cámaras y un ensayo de reunión; después, bots para una ronda individual completa. La práctica libre actual continúa disponible.
+
+Como referencia se revisó la [descripción oficial de Among Us](https://www.innersloth.com/games/among-us/): tareas, coartadas, vigilancia, sabotajes y rutas alternativas conectan observación y decisiones. La propuesta conserva arte propio. Estas prioridades son valoración de diseño; no equivalen a resultados de una prueba de usabilidad con usuarios. Para la fluidez, medir fotogramas y retraso de entrada en teléfono y laptop antes de sumar efectos continuos.
