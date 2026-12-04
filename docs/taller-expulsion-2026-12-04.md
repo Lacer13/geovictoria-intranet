@@ -20,4 +20,6 @@ Navegador local: acierto con nombre/rol confirmado y personaje en el portal; err
 
 ## Publicación
 
-Se mantiene la preferencia del usuario de publicar las mejoras al terminarlas. Se utiliza Render Free y el Hosting existentes, sin desplegar reglas de Firestore. El registro final se guardará en docs/releases/taller-expulsion-production-2026-12-04.json.
+Se mantiene la preferencia del usuario de publicar las mejoras al terminarlas. Se utiliza Render Free y el Hosting existentes, sin desplegar reglas de Firestore. Publicación verificada en Firebase Hosting (bc365429d4678460) y Render (dep-dc96630m7kps73fgah6g, commit 0e584f6). Los 66 recursos de índice y assets coinciden por SHA-256 con la compilación y la vista previa. CI de PR y main aprobada. Registro: docs/releases/taller-expulsion-production-2026-12-04.json.
+
+Además de la práctica, se completaron votaciones reales de cuatro participantes tanto en local como en producción. En la sala pública 7I7X7 apareció «Voto público 1 era el infiltrado» y después «¡El taller está a salvo!». Sin errores ni avisos en las cuatro consolas. Se cerró la sala saliendo por la interfaz. Capturas votacion-real.jpg y votacion-publica.jpg.
