@@ -192,3 +192,55 @@ test("four real clients preserve a carried route on resume and transport typed s
     const panel=repairTargets(map,g.sabotage)[0];Object.assign(g.players[2],{x:panel.x,y:panel.y});act(peers[2],"repair");const repair=await wait(peers[2],m=>m.t==="state"&&m.game?.self.puzzle?.repairKind==="lights");assert.equal(repair.game.self.puzzle.type,"wires");assert.equal(repair.game.vision,110);
   }finally{for(const p of peers)p.ws.terminate();await server.close();}
 });
+
+
+test("a winning vote shows its full verdict before finishing and only reveals the expelled role",()=>{
+  const g=round(),map=mapForGame(g);Object.assign(g.players[1],map.meeting);
+  deductionAction(g,1,{kind:"meeting"});advance(g,20.1);
+  for(const id of [0,1,2])deductionAction(g,id,{kind:"vote",target:0});
+  assert.equal(deductionView(g,2).lastVerdict,null);assert.equal(deductionView(g,2).roster.some(p=>"role" in p),false);
+  deductionAction(g,3,{kind:"vote",target:0});
+  const at=g.time;
+  for(const p of g.players){const v=deductionView(g,p.id);assert.equal(v.phase,"verdict");assert.equal(v.lastVerdict.expelledRole,"infiltrator");assert.equal(v.lastVerdict.resolvedAt,at);assert.equal(v.roster.some(p=>"role" in p),false);}
+  assert.equal(g.winner,null);assert.equal(deductionAction(g,1,{kind:"meeting"}),false);advance(g,4.8);assert.equal(g.phase,"verdict");
+  advance(g,.3);assert.equal(g.phase,"finished");assert.equal(g.winner,"guardians");assert.equal(g.reason,"vote");
+});
+
+test("a wrong expulsion reveals a guardian, preserves other secrets, and continues with ghost tasks",()=>{
+  const g=round(),map=mapForGame(g);Object.assign(g.players[1],map.meeting);deductionAction(g,1,{kind:"meeting"});advance(g,20.1);
+  for(const id of [0,1,2,3])deductionAction(g,id,{kind:"vote",target:1});
+  assert.equal(g.lastVerdict.expelledRole,"guardian");assert.equal(g.players[1].alive,false);assert.equal(deductionView(g,2).roster.some(p=>"role"in p),false);
+  advance(g,5.1);assert.equal(g.phase,"playing");assert.equal(g.winner,null);
+  assert.equal(deductionView(g,1).self.tasks.length,3);assert.equal(deductionView(g,1).lastVerdict.expelledRole,"guardian");
+});
+
+test("ties and omissions reveal no role, and a parity loss waits for the expulsion scene",()=>{
+  for(const kind of ["tie","skip","parity"]){
+    const g=round(),map=mapForGame(g);if(kind==="parity")g.players[3].alive=false;
+    Object.assign(g.players[1],map.meeting);deductionAction(g,1,{kind:"meeting"});advance(g,20.1);
+    for(const p of g.players.filter(p=>p.alive))deductionAction(g,p.id,{kind:"vote",target:kind==="skip"?"skip":kind==="parity"?1:p.id<2?1:2});
+    assert.equal(g.phase,"verdict");assert.equal(g.winner,null);
+    assert.equal(g.lastVerdict.expelledRole,kind==="parity"?"guardian":null);
+    advance(g,5.1);assert.equal(g.phase,kind==="parity"?"finished":"playing");
+    if(kind==="parity")assert.equal(g.winner,"infiltrator");
+  }
+});
+
+test("four clients receive the same server-confirmed expulsion role and can reconnect during the scene",async()=>{
+  const server=createArenaServer(),peers=[];await new Promise(r=>server.server.listen(0,"127.0.0.1",r));
+  const connect=async()=>{const ws=new WebSocket(`ws://127.0.0.1:${server.server.address().port}/deduccion`,{origin:"http://127.0.0.1:5187"}),p={ws,messages:[]};peers.push(p);ws.on("message",b=>p.messages.push(JSON.parse(b)));await new Promise((resolve,reject)=>{ws.once("open",resolve);ws.once("error",reject);});p.send=m=>ws.send(JSON.stringify(m));return p;};
+  const wait=async(p,test)=>{const end=Date.now()+5000;while(Date.now()<end){const result=p.messages.find(test);if(result)return result;await new Promise(r=>setTimeout(r,10));}throw Error("Missing verdict snapshot");};
+  try{
+    const host=await connect();host.send({t:"create",name:"Voto 0",character:"tecnoia",mapId:"boreal"});const joined=await wait(host,m=>m.t==="joined");
+    for(let i=1;i<4;i++){const p=await connect();p.send({t:"join",code:joined.code,name:`Voto ${i}`,character:"ordenia"});await wait(p,m=>m.t==="joined");}
+    for(const p of peers)p.send({t:"ready",ready:true});await wait(host,m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});await wait(host,m=>m.t==="state"&&m.game);
+    const room=server.deductionRooms.get(joined.code),g=room.game;g.phase="playing";g.time=30;g.playTime=25;const target=g.players.find(p=>p.role==="guardian");
+    host.send({t:"act",round:room.round,action:"meeting"});await wait(host,m=>m.t==="state"&&m.game?.phase==="meeting");g.time=g.meeting.discussionUntil+.1;
+    await wait(host,m=>m.t==="state"&&m.game?.phase==="meeting"&&m.game.meeting.discussionRemaining===0);
+    await new Promise(r=>setTimeout(r,170));
+    for(const p of peers)p.send({t:"act",round:room.round,action:"vote",target:target.id});
+    for(const p of peers){const state=await wait(p,m=>m.t==="state"&&m.game?.phase==="verdict");assert.equal(state.game.lastVerdict.expelled,target.id);assert.equal(state.game.lastVerdict.expelledRole,"guardian");assert.equal(state.game.roster.some(p=>"role"in p),false);}
+    const token=(await wait(peers[1],m=>m.t==="joined")).token;peers[1].ws.close();await new Promise(r=>peers[1].ws.once("close",r));const resumed=await connect();resumed.send({t:"resume",code:joined.code,token});
+    const view=await wait(resumed,m=>m.t==="state"&&m.game?.phase==="verdict");assert.equal(view.game.lastVerdict.resolvedAt,g.lastVerdict.resolvedAt);assert.equal(view.game.lastVerdict.expelledRole,"guardian");
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
