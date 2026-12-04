@@ -15,8 +15,14 @@ La portada incorpora Pausa activa como primer acceso rápido, antes de las noved
 
 ## Revisión
 
-[Vista previa](https://geovictoria-intranet-peru--menu-completo-jbzdnbjb.web.app/), disponible hasta el 11 de diciembre. Esta entrega queda en vista previa, sin publicación en el enlace principal.
+[Vista previa](https://geovictoria-intranet-peru--menu-completo-jbzdnbjb.web.app/), disponible hasta el 11 de diciembre. La entrega está publicada en el [portal principal](https://geovictoria-intranet-peru.web.app/), tras la aprobación explícita y fusión del [PR #33](https://github.com/Lacer13/geovictoria-intranet/pull/33).
 
 Capturas: [menú móvil](../design/ui/2026-12-04/menu/menu-movil.jpg), [menú de escritorio](../design/ui/2026-12-04/menu/menu-escritorio.jpg) y [portada móvil](../design/ui/2026-12-04/menu/inicio-movil.jpg).
 
 [Registro de compilación y recursos](releases/menu-vista-completa-preview-2026-12-04.json).
+
+## Publicación
+
+Se promovió la versión inmutable `965cf23948b7a935` de la vista previa probada. Los 66 recursos publicados coinciden por SHA-256 con la compilación validada. El servidor y las reglas de Firestore permanecen iguales. En producción se verificó el menú de una columna a 320 × 568: once acciones completamente visibles, sin desplazamiento de la lista; Escape recupera el foco y los cinco accesos rápidos entran en la primera vista de la portada.
+
+[Captura publicada](../design/ui/2026-12-04/menu/produccion-movil.jpg). [Registro de publicación y reversión](releases/menu-vista-completa-production-2026-12-04.json).

@@ -1,0 +1,725 @@
+{
+  "status": "published",
+  "date": "2026-12-04",
+  "url": "https://geovictoria-intranet-peru.web.app",
+  "hostingVersion": "965cf23948b7a935",
+  "baseCommit": "4c8f0ce7a7e808c63976a22f0082b783e19b02c2",
+  "productionDeployed": true,
+  "firestoreRulesChanged": false,
+  "serverChanged": false,
+  "portalTestsPassed": 239,
+  "buildPassed": true,
+  "changedComponentsLintPassed": true,
+  "sourceHashes": [
+    {
+      "path": "src/components/Sidebar.jsx",
+      "sha256": "48e746da458919a90296894074f4cbd3ba7381e89c42914f2028b57cc57c279c"
+    },
+    {
+      "path": "src/components/Dashboard.jsx",
+      "sha256": "f5cc1b3242c0319f45a03699e2eabc2904c3adb7f5ca260a874bbb1cd00d176e"
+    },
+    {
+      "path": "src/ui-shell.css",
+      "sha256": "6a75577cb89373835c0d1e27bad32c99a9b4f806a639cc49ff6990236c9cd6da"
+    }
+  ],
+  "allResourceHashesMatchBuild": true,
+  "resources": [
+    {
+      "path": "/assets/AccessManagement-BUlKVHNR.js",
+      "sha256": "a77451d89992f45c380e1f1c9eccaa1cecf7f8872122049bed98d716251e017c"
+    },
+    {
+      "path": "/assets/Admin-Bhh0mg3R.js",
+      "sha256": "cf0e5f6d2904e9aa9181eb7707d88b900dbabf5e82fcbc8142c30654e4aab877"
+    },
+    {
+      "path": "/assets/Admin-CWKXHQ2z.css",
+      "sha256": "b3506f7c134535a820a81115db339091709f00d081c9273152a2b19c1907ca3b"
+    },
+    {
+      "path": "/assets/arrow-left-Cowx0KOi.js",
+      "sha256": "3261687f5c1f4a8f33cd0a5fcaf573292d17138cc5cbd9ed310b8ae54352f014"
+    },
+    {
+      "path": "/assets/auth-6DDmcFBi.js",
+      "sha256": "b603db72a368f3f8fbedd9f9f30d5fd3c2857c24b1fe41d12d66b81782e50074"
+    },
+    {
+      "path": "/assets/check-BIjFlQQA.js",
+      "sha256": "4f2768029a874d92e5da62d8183472ee4497bb4ece1366082d35d9f555901a9e"
+    },
+    {
+      "path": "/assets/Christmas-BgyI0jOx.js",
+      "sha256": "6e9d04c9fb515524ad3286b74da226a345878bd8c657956bb55655ab92b54ec6"
+    },
+    {
+      "path": "/assets/ChristmasWall-C3WCPJzz.js",
+      "sha256": "16cced6c6602f2674d63d5d779c5d55d9344ff1e84af11b7a175b49a44f02600"
+    },
+    {
+      "path": "/assets/ChristmasWall-C4Eq8YsD.css",
+      "sha256": "2077d68de83e4c518d88fa0c5950588bc93e07165b489c3fa141f19943ceffcd"
+    },
+    {
+      "path": "/assets/circle-check-BSEiGgV7.js",
+      "sha256": "ccfa3d22098dd705f11537761faec1993bbd5b966423b15664570dfebb85efa1"
+    },
+    {
+      "path": "/assets/clock-3-DGnoHHVj.js",
+      "sha256": "999f3145564294d80fb37fbd1f9a18ca7ff870d897b41350865831a96f542452"
+    },
+    {
+      "path": "/assets/ContentSection-Ch5W0YPl.js",
+      "sha256": "3968cde03f9fa16975befc8658183c6bfeefbf32539488ad4e033b15281a974b"
+    },
+    {
+      "path": "/assets/copy-C-O0DyBg.js",
+      "sha256": "068a584ae0e4a2fa0674f54f15fbf0f8479a0eb7f474986a0a6b464da3de55b0"
+    },
+    {
+      "path": "/assets/createLucideIcon-DkgbDv7J.js",
+      "sha256": "61b1726789437c53165e7fab35ff4f565215009f8eca768e878a4cba166075c8"
+    },
+    {
+      "path": "/assets/DeductionGame-BqpZjO3m.js",
+      "sha256": "e0026df6ff17f9213c285bf66e033e87b23cb4f8ceaf101b1fb939759e1780a2"
+    },
+    {
+      "path": "/assets/DeductionGame-ChyPs9A_.css",
+      "sha256": "24588b64c02dbc600690ff1a7b15af06601169c71144629dfa441334b42142ca"
+    },
+    {
+      "path": "/assets/DeleteRecordDialog-BslfaHto.js",
+      "sha256": "841ac1c7d8b35be7fd1aac227b0f243ba2a1418e4f88b627a46cd36d8d025c34"
+    },
+    {
+      "path": "/assets/download-CVh2wH3z.js",
+      "sha256": "33fdb2b1a703ea638bd3c789c5f87f6d0c3ed3e624b4514e4ea239e56339135d"
+    },
+    {
+      "path": "/assets/esm-BLwCZdJv.js",
+      "sha256": "b73f57f2be714c4d4d26209a30e913876105221613e38d8684d7b046b3b2b10e"
+    },
+    {
+      "path": "/assets/eye-off-B3NcHYDk.js",
+      "sha256": "58b818bbe3fa09f4f2b781b7cc4e9262f59ca81fc93cfffc05f15a07d4e3e181"
+    },
+    {
+      "path": "/assets/eye-XF-crv-5.js",
+      "sha256": "e7ad2ca9db95a778a43d6dc14a32d20db88458452d87c83badac4e885c44de09"
+    },
+    {
+      "path": "/assets/FeedbackForm-BCcre8s2.js",
+      "sha256": "e057d75b18f051a11653607c2ebdb976175aa9a1fa05949623e45df3360ece51"
+    },
+    {
+      "path": "/assets/firebase-auth-_NPQmi1t.js",
+      "sha256": "c35ad4569468931ffce58cf4a5bfb929452bef9aa657dda089a4dabe7d50f41b"
+    },
+    {
+      "path": "/assets/firebase-core-DWPvHpC5.js",
+      "sha256": "ec9e6da7193f48b19f697fd88347fccddf0e3ad2c9c4800f5203741b2059df72"
+    },
+    {
+      "path": "/assets/firebase-Cu0ARhY5.js",
+      "sha256": "1af53e4d3b7af5ee59a2c78d20eb6cd7748eaf70133d4c42e688b2cb7eb8feb3"
+    },
+    {
+      "path": "/assets/firebase-DIS0Dk25.js",
+      "sha256": "970ca4ac34c008a9cb8260ac4f050ba09c50e6c9169be540f80ec2cd0a9a276f"
+    },
+    {
+      "path": "/assets/GamePage-ck5i6R1Z.css",
+      "sha256": "b7a9126c7a3d0a72ed420ff1362e7c9e9c88a6d450ec39a64299b300cb0ff2b5"
+    },
+    {
+      "path": "/assets/GamePage-CS7LhvhY.js",
+      "sha256": "fd99bb1debc05cb76b1c66bf731c6c8454e16840a7c728bcb2ebc21a8c4ad17e"
+    },
+    {
+      "path": "/assets/geovictoria-intranet-BnQopMnN.js",
+      "sha256": "615c920847b59e471f64925cb868b93280e92cdd1ec24a112ac97b1274aaea6b"
+    },
+    {
+      "path": "/assets/geovictoria-intranet-CMHDHKbN.css",
+      "sha256": "2247b9657a87ed59300bbd20a3e0b98f64f1428cbd40a5d8c5f1df315f401e95"
+    },
+    {
+      "path": "/assets/HelpDirectory-BW5b33CU.js",
+      "sha256": "244b06cd47220f836c044a7c02eb359ed4c9f7d5925bdc5ef0f8c45517ec5fe9"
+    },
+    {
+      "path": "/assets/index-Bej_l7YJ.js",
+      "sha256": "3c4f88d6b33e49455ba87adc6192680e6261b49168e8004ee37e6da853389983"
+    },
+    {
+      "path": "/assets/lock-keyhole-IQ4xWgMv.js",
+      "sha256": "5ab062bf0f3a2a6e511960d894bf4113071b72006edd501d21f3a7c67d9eb208"
+    },
+    {
+      "path": "/assets/mail-cFAW8Yjt.js",
+      "sha256": "062d5541769a291e60a7feedcc07b08f9807d138218796901c90ff738518c41b"
+    },
+    {
+      "path": "/assets/NewsPage-COTyNdPn.js",
+      "sha256": "dfeeac6a96b0fba64525a9471f55abc10c4326b09054e8b741564b910352ec93"
+    },
+    {
+      "path": "/assets/OrgChart-BcZEqOfw.js",
+      "sha256": "be6f5b9f9d9dc81afcf84b64e9955f5a149f3c00df01b3efcb1c8007a0251d40"
+    },
+    {
+      "path": "/assets/pencil-anzgP7Ck.js",
+      "sha256": "6734eb2699a45cae27974ab123065792256f0dbd1252d434c17fd87173f16718"
+    },
+    {
+      "path": "/assets/plus-COsp5OOR.js",
+      "sha256": "26f568a4f8e73027eb9c25cbcc173ceaf1738866a0d56afef90dac00281f19e4"
+    },
+    {
+      "path": "/assets/preferences-DJoDou0T.js",
+      "sha256": "3129de25b3451824b22984bb8d5c15514ff3fbeff200bd8cc678ce01a5a3f1ff"
+    },
+    {
+      "path": "/assets/quiz-ChGAa421.css",
+      "sha256": "caf23fc982d6eccde323660cf809cfb7ad5ace8e2e2f8c6187e0b6ee13a21de8"
+    },
+    {
+      "path": "/assets/Quiz-CWX0gExN.js",
+      "sha256": "b73fd9616dfd3f3b743d1de9fce10f099a470f4a23b07b932c05ef4848b32ec8"
+    },
+    {
+      "path": "/assets/quiz-DaZ5GWWo.js",
+      "sha256": "aa04c46f52fb4c260c84beda1941ad2e5046c54ccde047911398c9712435f674"
+    },
+    {
+      "path": "/assets/QuizAdmin-C9CUiZhi.js",
+      "sha256": "49b87fe73ac57ceb1eea15de6e0c1858b905b750fe4e64c6883cde60e63df490"
+    },
+    {
+      "path": "/assets/QuizHost-CXEIXB1D.js",
+      "sha256": "f275bf16bd701c6bef1db79d224f45dd3d30a34268dfec29277bb8de7e541aa7"
+    },
+    {
+      "path": "/assets/QuizPresentation-Bk5zHLj7.js",
+      "sha256": "3133dd8f787c4b2e3347afd5af02691f10ce5909642141fb2fa62a181094c92e"
+    },
+    {
+      "path": "/assets/radio-dc6vb8Iu.js",
+      "sha256": "fab263e60859dc767b814113657f80fff36ffd5deb30791b52fd9c445848e78d"
+    },
+    {
+      "path": "/assets/react-BVNqbF40.js",
+      "sha256": "ffc267103e7c1c4f6aee8d59dfbac804cc8ca717f0d0313c139da8164843005a"
+    },
+    {
+      "path": "/assets/ReportsSection-B9GtHKTX.js",
+      "sha256": "e9d32019a5238f05ad3d52221978ef9a8fc9158cbdcc2b598df53995e961f9d1"
+    },
+    {
+      "path": "/assets/rolldown-runtime-8BhlS34s.js",
+      "sha256": "1cb5c6ead7e29370203f12e2d5cdf50ec1f02dd70ee2d050d909afbf2406f6b1"
+    },
+    {
+      "path": "/assets/roster-DQGKTreL.js",
+      "sha256": "1f178200b66d55686af4b2d76915a214b83b6e46f3dc77b52cb6bd4def208305"
+    },
+    {
+      "path": "/assets/SantaGreeting-2WFRsXaA.css",
+      "sha256": "d5442c7ec0f830a87ac37c9ee5fd18165dc48a0fd1c9b88d3b2e3a8313068126"
+    },
+    {
+      "path": "/assets/SantaGreeting-DIS1xESS.js",
+      "sha256": "1b3df31d3437f95fad08bea7c9c5027160ddd7742c7547cc2a593569d58f5ff1"
+    },
+    {
+      "path": "/assets/ScoresSection-CGB8WzP9.js",
+      "sha256": "27fa1d1ffe57bc6889be3ecb7f9293f04f892182299be58fc87cf9fa2506cac6"
+    },
+    {
+      "path": "/assets/SearchPage-BmDn7hhw.js",
+      "sha256": "f501f6bed90b48806df3b996d5d7522316f456489232320876bd3a4bda1e4d97"
+    },
+    {
+      "path": "/assets/secret-santa-experience-DuRqXPGs.css",
+      "sha256": "4c55327207c0a65264520b1e2560a66dc6edfe27641e929405192cacaf32d19f"
+    },
+    {
+      "path": "/assets/secret-santa-experience-DV0_Ifyf.js",
+      "sha256": "b32de4c06fece652a68a8ff18032019510fc823b58b15e7375e28f5f48e62633"
+    },
+    {
+      "path": "/assets/secretSanta-BAl3A6SF.js",
+      "sha256": "e1e3df162a38148f0a21a087aa7c58f6aba9f048f9fb08379ba10ad9f1b90c2d"
+    },
+    {
+      "path": "/assets/SecretSanta-CjwAQlZe.js",
+      "sha256": "c7f44415497ff69430bb2bc3432d6e08ca7168f3ac29b91c1d0a777fe3abc20a"
+    },
+    {
+      "path": "/assets/SecretSantaAdmin-_KRq0icz.js",
+      "sha256": "dc1e293190034e183091744f7a3164af114b0a940e18fff621fee3dd2459bd5e"
+    },
+    {
+      "path": "/assets/SecretSantaAdmin-D9eqvj4x.css",
+      "sha256": "c33a4e70fd0493fd3db29069b6d4173591ad2bf79351801c03f8d92a8402bf86"
+    },
+    {
+      "path": "/assets/send-CMBKyrk-.js",
+      "sha256": "e381d4970c035cbaeb757d661ea2c0c961b5e3c9d03e360c044990393764001e"
+    },
+    {
+      "path": "/assets/settings-2-CU2NyIM4.js",
+      "sha256": "4586af286dc34f0a6cf3450182c054e804ea9274939aa452ca6ed8ce8540b930"
+    },
+    {
+      "path": "/assets/shield-check-CLVg30K7.js",
+      "sha256": "46a210e359f48f8c076cd58c9ebc08d7aa76eb6cb0832af7903428c954390a47"
+    },
+    {
+      "path": "/assets/useAdminAccess-w04D1YRj.js",
+      "sha256": "7342c0f9e78e84ab0cb719f1d6538d49a249529d7d7b73487c22b74e43c678b6"
+    },
+    {
+      "path": "/assets/Wiki-DrhHjjA1.js",
+      "sha256": "71cd59c0aa52cd10480fda4d66e89c693b705c104e81391f485c475536e498e3"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "6d3fb4fb890fe65efefec27dc48cd16f6b6f536ef018a98665849731d46153fa"
+    }
+  ],
+  "measurements": [
+    {
+      "actions": [
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Pausa activaJuegos y minijuegos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Mi inicio"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Nuestro equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Directorio de ayuda"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Guías y recursos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Te escuchamos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Video de VictorIA"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Navidad en equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Amigo secreto"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Concurso en vivo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Administración"
+        }
+      ],
+      "columns": "295.2px",
+      "horizontalOverflow": 0,
+      "menuOverflow": 0,
+      "navOverflow": 0,
+      "viewport": [
+        320,
+        568
+      ]
+    },
+    {
+      "actions": [
+        {
+          "fullyVisible": true,
+          "height": 42.60000228881836,
+          "label": "Pausa activaJuegos y minijuegos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Mi inicio"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Nuestro equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Directorio de ayuda"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Guías y recursos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Te escuchamos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Video de VictorIA"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Navidad en equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Amigo secreto"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Concurso en vivo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Administración"
+        }
+      ],
+      "columns": "315.2px",
+      "horizontalOverflow": 0,
+      "menuOverflow": 0,
+      "navOverflow": 0,
+      "viewport": [
+        390,
+        650
+      ]
+    },
+    {
+      "actions": [
+        {
+          "fullyVisible": true,
+          "height": 49.79999923706055,
+          "label": "Pausa activaJuegos y minijuegos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Mi inicio"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Nuestro equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Directorio de ayuda"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Guías y recursos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Te escuchamos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Video de VictorIA"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Navidad en equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Amigo secreto"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Concurso en vivo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Administración"
+        }
+      ],
+      "columns": "315.2px",
+      "horizontalOverflow": 0,
+      "menuOverflow": 0,
+      "navOverflow": 0,
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "actions": [
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Pausa activaJuegos y minijuegos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Mi inicio"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Nuestro equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Directorio de ayuda"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Guías y recursos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Te escuchamos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Video de VictorIA"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Navidad en equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Amigo secreto"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Concurso en vivo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 40,
+          "label": "Administración"
+        }
+      ],
+      "columns": "315.2px",
+      "horizontalOverflow": 0,
+      "menuOverflow": 0,
+      "navOverflow": 0,
+      "viewport": [
+        1366,
+        600
+      ]
+    },
+    {
+      "actions": [
+        {
+          "fullyVisible": true,
+          "height": 49.79999923706055,
+          "label": "Pausa activaJuegos y minijuegos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Mi inicio"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Nuestro equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Directorio de ayuda"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Guías y recursos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Te escuchamos"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Video de VictorIA"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Navidad en equipo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Amigo secreto"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Concurso en vivo"
+        },
+        {
+          "fullyVisible": true,
+          "height": 42,
+          "label": "Administración"
+        }
+      ],
+      "columns": "307.2px",
+      "horizontalOverflow": 0,
+      "menuOverflow": 0,
+      "navOverflow": 0,
+      "viewport": [
+        1366,
+        768
+      ]
+    }
+  ],
+  "menuColumns": 1,
+  "landscapeFallback": {
+    "viewport": [
+      844,
+      390
+    ],
+    "navOverflow": 152,
+    "pauseActiveInitiallyVisible": true,
+    "scrollRetainedForAccessibility": true
+  },
+  "homeMobile": {
+    "viewport": [
+      320,
+      568
+    ],
+    "quickAccessesVisible": 5,
+    "horizontalOverflow": 0
+  },
+  "interactions": {
+    "tabTrap": true,
+    "escapeReturnsFocus": true,
+    "backdropCloses": true,
+    "pauseActiveOpensGame": true
+  },
+  "previousHostingVersion": "bc365429d4678460",
+  "releaseTime": "2026-12-04T15:02:46.112Z",
+  "headCommit": "a8e323ca7a868876598876e3d0d9ec3d7aa9e8ac",
+  "mergeCommit": "2ec34383d07d10e2365e0cde971625d29c7aa5da",
+  "deployment": "Promoted immutable tested preview",
+  "authorization": "Explicit user approval to merge PR #33 into main and publish for all users: si por favor",
+  "firestoreRulesDeployed": false,
+  "rulesetUnchanged": "projects/geovictoria-intranet-peru/rulesets/2aebd2df-bdba-4d65-b4fe-60b2763d9b55",
+  "serverRedeployed": false,
+  "githubActionsHeadRun": 47359384188,
+  "githubActionsHeadStatus": "success",
+  "rollbackCommand": "firebase hosting:clone geovictoria-intranet-peru@bc365429d4678460 geovictoria-intranet-peru:live --project geovictoria-intranet-peru --non-interactive",
+  "productionVisualCheck": {
+    "columns": "295.2px",
+    "items": [
+      {
+        "fullyVisible": true,
+        "label": "Pausa activaJuegos y minijuegos"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Mi inicio"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Nuestro equipo"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Directorio de ayuda"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Guías y recursos"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Te escuchamos"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Video de VictorIA"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Navidad en equipo"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Amigo secreto"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Concurso en vivo"
+      },
+      {
+        "fullyVisible": true,
+        "label": "Administración"
+      }
+    ],
+    "navOverflow": 0,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "productionFocusRestored": true,
+  "productionQuickLinksVisible": 5,
+  "githubActionsMergeRun": 47360388621,
+  "githubActionsMergeStatus": "success"
+}
