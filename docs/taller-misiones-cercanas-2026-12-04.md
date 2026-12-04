@@ -15,3 +15,9 @@ En navegador se seleccionó Regalos, se usó el traslado de práctica y se cambi
 [Captura de Luces como guía y Regalos terminado](../design/deduction/2026-12-04/nearby/guia-luces-tarea-regalos.jpg).
 
 [Vista previa](https://geovictoria-intranet-peru--misiones-cerca-pufrzkv6.web.app/juego#deduccion), disponible hasta el 11 de diciembre. La actualización continúa la corrección de experiencia de la entrega publicada del taller. No cambia el servidor ni las reglas de Firestore.
+
+## Publicación
+
+Publicado en el [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion) mediante el [PR #35](https://github.com/Lacer13/geovictoria-intranet/pull/35), con GitHub Actions de PR y fusión aprobados. Se promovió la versión inmutable probada `2ca0c234fcd64d7c`; los 66 recursos publicados coinciden por SHA-256 con la compilación. El servidor y las reglas permanecen iguales.
+
+En producción se dejó Luces seleccionada y se abrió «Clasifica los regalos» en Regalos sin volver a seleccionar esa misión. La guía permaneció en Luces, Escape cerró la tarea y no hubo errores de consola. [Registro y reversión](releases/taller-misiones-cercanas-production-2026-12-04.json).
