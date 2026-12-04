@@ -36,32 +36,39 @@ function makeMap({ id, name, description, width, height, theme, rooms, corridors
     : id === "aurora" ? [{...rect(1080,900,160,12),id:"south",name:"Paso sur"},{...rect(1560,640,12,160),id:"east",name:"Galería este"}]
     : [{...rect(1280,800,12,160),id:"east",name:"Galería este"},{...rect(880,1160,160,12),id:"south",name:"Paso sur"}];
   const walls = [...perimeter(floors, width, height), ...obstacles];
-  return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, doors, meeting, interactive: true,
+  const endpoint = (zoneIndex, key, kind, target) => ({ id: key, kind, target, area: zones[zoneIndex].label, x: rooms[zoneIndex].x + 76, y: rooms[zoneIndex].y + rooms[zoneIndex].h - 74 });
+  const passages = [endpoint(6,"books-archive","books","books-lights"),endpoint(0,"books-lights","books","books-archive")];
+  if (id === "boreal") passages.push(endpoint(1,"belt-gifts","belt","belt-shipping"),endpoint(3,"belt-shipping","belt","belt-gifts"));
+  const discovery = { terminal: { id:"console", x:meeting.x+105, y:meeting.y, mode:id==="aurora"?"cameras":"sensors" }, passages,
+    rooms: (id==="boreal"?[0,3,5]:[2,4,6]).map(i=>zones[i].id),
+    cameras: [0,3,5].map(i=>({id:zones[i].id,name:zones[i].label,x:rooms[i].x+rooms[i].w/2,y:rooms[i].y+rooms[i].h/2,range:185})),
+    gateId: id==="nebula"?doors[0].id:null };
+  return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, doors, meeting, discovery, interactive: true,
     stations: MAP_STATIONS.map((s, i) => ({ ...s, x: rooms[i].x + rooms[i].w / 2, y: rooms[i].y + rooms[i].h / 2 })),
     reactors: [{ id: "norte", name: "Panel norte", x: meeting.x, y: meeting.y - 90 }, { id: "sur", name: "Panel sur", x: meeting.x, y: meeting.y + 90 }],
   };
 }
 const legacy = { id: "clasico", name: "Taller original", description: "El recorrido compacto de la primera versión.", width: 1000, height: 640, theme: "boreal", interactive: false, walls: WALLS, stations: STATIONS, reactors: REACTORS, meeting: { x: 500, y: 320 }, floors: [rect(20, 20, 960, 600)], zones: [] };
 export const WORKSHOP_MAPS = [
-  makeMap({ id: "boreal", name: "Taller Boreal", description: "Tres circuitos conectan talleres, almacenes y la plaza central.", width: 2000, height: 1280, theme: "boreal", meeting: { x: 1000, y: 640 },
+  makeMap({ id: "boreal", name: "Taller Boreal", description: "Sensores del taller y una cinta de traslado entre Regalos y Envíos.", width: 2000, height: 1280, theme: "boreal", meeting: { x: 1000, y: 640 },
     rooms: [rect(120,80,400,320),rect(120,840,440,320),rect(800,80,400,320),rect(800,880,400,320),rect(1480,120,400,320),rect(1480,840,400,320),rect(80,440,440,360)],
     corridors: [rect(240,560,1520,160),rect(280,240,160,800),rect(920,240,160,800),rect(1600,280,160,760),rect(280,240,1480,120),rect(320,960,1400,120),rect(800,520,400,280)],
   }),
-  makeMap({ id: "aurora", name: "Estación Aurora", description: "Un anillo exterior y un pasillo de observación largo cambian los encuentros.", width: 2320, height: 1440, theme: "aurora", meeting: { x: 1160, y: 720 },
+  makeMap({ id: "aurora", name: "Estación Aurora", description: "Observa tres salas desde las cámaras y descubre la estantería secreta.", width: 2320, height: 1440, theme: "aurora", meeting: { x: 1160, y: 720 },
     rooms: [rect(120,120,520,360),rect(80,960,480,320),rect(920,80,480,320),rect(960,1080,560,240),rect(1720,160,480,400),rect(1760,1000,440,320),rect(120,560,520,320)],
     corridors: [rect(320,360,160,840),rect(1920,400,160,800),rect(1160,640,920,160),rect(400,240,1640,120),rect(320,1160,1760,120),rect(1080,800,160,200),rect(400,920,840,120),rect(1000,560,320,320)],
   }),
-  makeMap({ id: "nebula", name: "Jardín Nébula", description: "Dos alas de invernaderos, galerías y un jardín central para orientarse.", width: 1920, height: 1680, theme: "nebula", meeting: { x: 960, y: 840 },
+  makeMap({ id: "nebula", name: "Jardín Nébula", description: "Invernaderos con sensores y una compuerta temporal para cambiar de ruta.", width: 1920, height: 1680, theme: "nebula", meeting: { x: 960, y: 840 },
     rooms: [rect(80,80,480,360),rect(80,680,400,360),rect(1200,80,560,360),rect(200,1240,480,320),rect(1320,640,480,400),rect(1160,1280,560,280),rect(680,80,360,360)],
     corridors: [rect(360,280,160,1160),rect(1400,280,160,1160),rect(400,240,1120,160),rect(360,800,1200,160),rect(400,1360,1120,120),rect(880,840,160,600),rect(760,640,400,400)],
   }),
 ];
-export const WORKSHOP_VERSION = 4;
+export const WORKSHOP_VERSION = 5;
 export const isWorkshopMap = id => id === "clasico" || WORKSHOP_MAPS.some(m => m.id === id);
 export const getWorkshopMap = (id = "clasico") => WORKSHOP_MAPS.find(m => m.id === id) || legacy;
 const gateMaps = new Map();
 export function mapForGame(game) {
-  const map = getWorkshopMap(game?.mapId), ids = game?.closedDoors || game?.sabotage?.closedDoors || [];
+  const map = getWorkshopMap(game?.mapId), ids = [...(game?.closedDoors || game?.sabotage?.closedDoors || []), ...(game?.discovery?.gate?.closedIds || (game?.discoveryGate ? [game.discoveryGate.id] : []))];
   const doors = (map.doors || []).filter(d => ids.includes(d.id));
   if (!doors.length) return map;
   const key = `${map.id}:${doors.map(d=>d.id).join(",")}`;

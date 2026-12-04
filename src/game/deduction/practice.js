@@ -3,6 +3,7 @@ import { getWorkshopMap } from "./maps.js";
 import { challengeView } from "./taskChallenges.js";
 import { createWorkshopTask } from "./workshopTasks.js";
 import { clearSabotage, expireNoncriticalSabotage, sabotageSight, sabotageView, startSabotage } from "./workshopSabotage.js";
+import { discoveryView, expireDiscovery } from "./workshopDiscovery.js";
 
 export function createPractice({ name = "", character = "tecnoia", mapId = "boreal" } = {}) {
   const map = getWorkshopMap(mapId);
@@ -32,10 +33,11 @@ export function advancePracticeFrame(g, input, elapsed) {
   const remainder = Math.max(0, elapsed - .25);
   g.time += remainder; g.playTime += remainder;
   expireNoncriticalSabotage(g);
+  expireDiscovery(g);
 }
 
 export function practiceAction(g, kind, values = {}) {
-  if (["task", "repair", "taskStep", "cancelTask"].includes(kind)) return deductionAction(g, 0, { kind, ...values });
+  if (["task", "repair", "taskStep", "cancelTask", "inspect", "closeInspection", "passage", "gardenGate"].includes(kind)) return deductionAction(g, 0, { kind, ...values });
   if (kind === "sabotage") return startSabotage(g,getWorkshopMap(g.mapId),values.sabotageKind);
   if (kind === "cancelSabotage") { clearSabotage(g); return true; }
   return false;
@@ -45,6 +47,7 @@ export function practiceView(g, limitedVision = true) {
   const map = getWorkshopMap(g.mapId), p = g.players[0], station = map.stations.find(s => distance(p, s) <= 90);
   return {
     mapId: map.id, phase: "playing", time: g.time, self: { ...structuredClone(p), puzzle: challengeView(p.puzzle) }, roster: [{ id: 0, name: p.name, character: p.character, color: p.color }],
+    discovery: discoveryView(g,p,limitedVision?sabotageSight(g):Infinity),
     players: [{ id: 0, x: p.x, y: p.y, alive: true, moving: p.moving, facing: p.facing || 1, working: !!(p.channel || p.puzzle) }], bodies: [], signalEvents: [],
     vision: limitedVision ? sabotageSight(g) : Math.hypot(map.width, map.height),
     sabotage: sabotageView(g), closedDoors:[...(g.sabotage?.closedDoors || [])],

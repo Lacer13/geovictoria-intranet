@@ -10,6 +10,7 @@ import { communicationsDown, repairTargets } from "./workshopSabotage.js";
 import { useWorkshopFrame } from "./useWorkshopFrame.js";
 import { FloorMaterials, WorkshopFloor } from "./WorkshopFloor.jsx";
 import { workshopCamera } from "./camera.js";
+import { DiscoveryMapArt } from "./WorkshopDiscovery.jsx";
 
 function StationArt({ id, active, done }) {
   const glow = done ? "#abdfac" : active ? "#f5d78c" : "#a5bcb9";
@@ -68,12 +69,13 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
     {WALLS.map((wall, i) => <g key={i} aria-hidden="true"><rect x={wall.x + 5} y={wall.y + 7} width={wall.w} height={wall.h} rx="5" fill="#07151d" fillOpacity=".6"/><rect x={wall.x} y={wall.y} width={wall.w} height={wall.h} rx="5" fill={map.theme === "nebula" ? "#627a65" : "#776452"}/><path d={`M${wall.x + 3} ${wall.y + 4}v${wall.h - 8}`} stroke="#ead2ac" strokeOpacity=".6" strokeWidth="3"/></g>)}
 
     <MeetingTable meeting={map.meeting} theme={map.theme}/>
-    {map.doors?.map(door=><g key={door.id} aria-hidden="true"><rect x={door.x} y={door.y} width={door.w} height={door.h} fill={game.closedDoors?.includes(door.id)?"#aa6655":"#d6c59b"} opacity={game.closedDoors?.includes(door.id)?1:.35}/>{game.closedDoors?.includes(door.id)&&<text x={door.x+door.w/2} y={door.y-12} textAnchor="middle" fontSize="13" fill="#ffd3a5">Paso cerrado · {game.sabotage?.remaining}s</text>}</g>)}
+    {map.doors?.map(door=>{const garden=game.discovery?.gate?.closedIds.includes(door.id),closed=game.closedDoors?.includes(door.id)||garden;return <g key={door.id} aria-hidden="true"><rect x={door.x} y={door.y} width={door.w} height={door.h} fill={closed?"#aa6655":"#d6c59b"} opacity={closed?1:.35}/>{closed&&<text x={door.x+door.w/2} y={door.y-12} textAnchor="middle" fontSize="13" fill="#ffd3a5">Paso cerrado · {garden?game.discovery.gate.remaining:game.sabotage?.remaining}s</text>}</g>;})}
     {game.sabotage && REACTORS.map(r => <g key={r.id}>{pinned === r.id && <circle cx={r.x} cy={r.y} r="37" fill="none" stroke="#ffe3a2" strokeWidth="3" strokeDasharray="6 5"/>}<circle cx={r.x} cy={r.y} r="25" fill={game.sabotage.repaired.includes(r.id) ? "#4b9968" : "#ac424e"} stroke="#f2d4a5" strokeWidth="3"/><text x={r.x} y={r.y + 7} textAnchor="middle" fontSize="22" fill="white">{game.sabotage.repaired.includes(r.id) ? "✓" : "!"}</text></g>)}
     <rect ref={node => { frame.fog.current[2]=node; }} x={x} y={y} width={width} height={height} fill="#17292bfc" mask={`url(#${vision})`} pointerEvents="none"/>
     <rect ref={node => { frame.fog.current[3]=node; }} x={x} y={y} width={width} height={height} fill="#17292bec" mask={`url(#${radial})`} pointerEvents="none"/>
     {map.obstacles?.map((item,i) => <WorkshopFurniture key={i} item={item} theme={map.theme} registry={frame.ambient}/>)}
     <g clipPath={`url(#${id}-confirmed)`}><g clipPath={`url(#${id}-visible)`}>
+    <DiscoveryMapArt game={game}/>
     {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id}><circle cx={b.x} cy={b.y} r="23" fill="#422d40" stroke={owner.color} strokeWidth="3"/><text x={b.x} y={b.y + 7} textAnchor="middle" fill="#f5d7a6" fontSize="22">!</text><text x={b.x} y={b.y + 42} textAnchor="middle" fill="#efdcbd" fontSize="15">Señal perdida</text></g>; })}
     {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} ref={node => { if (node) frame.actors.current.set(p.id,node); else frame.actors.current.delete(p.id); }} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
       <ellipse cy="23" rx="27" ry="11" fill="#0005"/>

@@ -155,3 +155,7 @@ El usuario confirmó que la lentitud consiste en tirones y respuesta tardía, y 
 | 8. Partida individual con bots | Ronda completa con guardianes automáticos, infiltrado, reuniones y resultado, separada de la práctica actual. | Pendiente. |
 
 El objetivo es mejorar la continuidad y respuesta, sin prometer una tasa de fotogramas que no se haya medido en el dispositivo del usuario. Antes de la etapa 3 se revisará el costo de dibujo y se ajustará la calidad si hace falta. Todas las etapas mantienen recursos propios y el piloto sin nuevos servicios de pago.
+
+## Investigación e identidad por mapa · 4 de diciembre de 2026
+
+Las entregas de ambiente, rutas entre salas, cuatro sabotajes y reuniones ya están publicadas; sustituyen los estados históricos pendientes de la tabla anterior. La nueva entrega añade sensores, cámaras limitadas, cinta de Boreal, compuerta de Nébula y estanterías secretas en los tres mapas. Detalle, pruebas y publicación en [Investigación y pasadizos](taller-investigacion-pasadizos-2026-12-04.md). Se mantienen como siguientes pasos el piloto humano de equilibrio con cuatro y ocho personas y la futura partida individual con bots.
