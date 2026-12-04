@@ -5,7 +5,7 @@ import { advancePracticeFrame, createPractice, practiceAction, practiceView, ste
 import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, mapForGame } from "../src/game/deduction/maps.js";
 import { taskDestination } from "../src/game/deduction/workshopTasks.js";
 import { repairTargets, startSabotage } from "../src/game/deduction/workshopSabotage.js";
-import { eliminationStatus, workshopObjective, workshopPlan } from "../src/game/deduction/orientation.js";
+import { eliminationStatus, workshopObjective, workshopPlan, workshopInteraction } from "../src/game/deduction/orientation.js";
 import { moveVisualPoint } from "../src/game/deduction/motion.js";
 import { ambientVisible } from "../src/game/deduction/workshopAmbient.js";
 import WebSocket from "ws";
@@ -55,6 +55,50 @@ function finishPuzzle(g,id=0) {
   while(g.players[id].puzzle){advance(g,.2);const c=(g.practice?practiceView(g):deductionView(g,id)).self.puzzle;last={kind:"taskStep",attempt:c.attempt,step:c.step,value:c.target};assert.equal(deductionAction(g,id,last),true);}
   return last;
 }
+
+test("nearby missions can be completed while another mission remains pinned on every map",()=>{
+  for(const map of WORKSHOP_MAPS){
+    const g=createPractice({mapId:map.id}),p=g.players[0],regalos=map.stations.find(s=>s.id==="regalos");
+    Object.assign(p,{x:regalos.x,y:regalos.y});
+    assert.equal(workshopObjective(practiceView(g),"luces").target.id,"luces");
+    const action=workshopInteraction(practiceView(g),"luces");assert.equal(action.taskId,"regalos");assert.match(action.label,/Ordenar regalos/);
+    assert.equal(practiceAction(g,action.kind,{taskId:action.taskId}),true);assert.equal(p.puzzle.station,"regalos");finishPuzzle(g);
+    assert.equal(p.tasks.find(t=>t.id==="regalos").done,true);assert.equal(workshopObjective(practiceView(g),"luces").taskId,"luces");
+    assert.equal(workshopInteraction(practiceView(g),"luces").taskId,"envios");
+  }
+});
+
+test("overlapping tasks use the pinned nearby task and routes still require their real destination",()=>{
+  const g=createPractice(),map=mapForGame(g),p=g.players[0],regalos=map.stations.find(s=>s.id==="regalos");Object.assign(p,{x:regalos.x,y:regalos.y});
+  const prepare=workshopInteraction(practiceView(g),"envios");assert.equal(prepare.taskId,"envios");assert.match(prepare.label,/Prepara el paquete/);
+  practiceAction(g,prepare.kind,{taskId:prepare.taskId});finishPuzzle(g);assert.equal(p.tasks.find(t=>t.id==="envios").stage,1);
+  assert.equal(workshopInteraction(practiceView(g),"envios").taskId,"regalos");
+  const destination=map.stations.find(s=>s.id==="envios");Object.assign(p,{x:destination.x,y:destination.y});
+  const deliver=workshopInteraction(practiceView(g),"luces");assert.equal(deliver.taskId,"envios");assert.match(deliver.label,/Despacha el paquete/);
+  practiceAction(g,deliver.kind,{taskId:deliver.taskId});finishPuzzle(g);assert.equal(p.tasks.find(t=>t.id==="envios").done,true);
+  assert.equal(workshopInteraction(practiceView(g),"envios"),null);
+});
+
+test("nearby interaction agrees with online rules for guardians, infiltrator coartadas and ghost tasks",()=>{
+  for(const id of [0,1,2]){
+    const g=round(),map=mapForGame(g),p=g.players[id],task=p.tasks[0],destination=taskDestination(map,task);Object.assign(p,{x:destination.x,y:destination.y});if(id===2)p.alive=false;
+    const before=deductionProgress(g).done,action=workshopInteraction(deductionView(g,id),p.tasks[2].id);
+    assert.equal(action.taskId,task.id);assert.equal(deductionAction(g,id,{kind:action.kind,taskId:action.taskId}),true);finishPuzzle(g,id);
+    assert.equal(task.done,true);assert.equal(deductionProgress(g).done,before+(p.role==="infiltrator"?0:1));
+    assert.notEqual(workshopInteraction(deductionView(g,id),task.id)?.taskId,task.id);
+  }
+});
+
+test("repairs take priority only at their panel, while distance, walls and busy states still block tasks",()=>{
+  const g=createPractice(),map=mapForGame(g),p=g.players[0],regalos=map.stations.find(s=>s.id==="regalos");Object.assign(p,{x:regalos.x,y:regalos.y});
+  startSabotage(g,map,"lights");assert.equal(workshopObjective(practiceView(g),"luces").repair,true);assert.equal(workshopInteraction(practiceView(g),"luces").taskId,"regalos");
+  g.sabotage=null;startSabotage(g,map,"communications");const antenna=map.stations.find(s=>s.id==="antena");Object.assign(p,{x:antenna.x,y:antenna.y});assert.equal(workshopInteraction(practiceView(g),"luces").kind,"repair");
+  p.alive=false;assert.equal(workshopInteraction(practiceView(g),"luces").taskId,"antena");p.alive=true;g.sabotage=null;Object.assign(p,{x:regalos.x-55,y:regalos.y});
+  const wall={x:regalos.x-30,y:regalos.y-25,w:5,h:50};map.walls.push(wall);try{assert.equal(workshopInteraction(practiceView(g),"regalos"),null);}finally{map.walls.pop();}
+  Object.assign(p,{x:regalos.x,y:regalos.y});assert.equal(workshopInteraction(practiceView(g),"luces",false),null);
+  for(const phase of ["reveal","meeting","verdict","finished"])assert.equal(workshopInteraction({...practiceView(g),phase},"luces"),null);
+  for(const extra of [{self:{...practiceView(g).self,puzzle:{}}},{self:{...practiceView(g).self,channel:{}}},{discovery:{travel:{}}},{discovery:{inspection:{}}}])assert.equal(workshopInteraction({...practiceView(g),...extra},"luces"),null);
+});
 
 test("both delivery routes require both stations on all maps and survive a closed task",()=>{
   for(const map of WORKSHOP_MAPS)for(const taskId of ["envios","antena"]){

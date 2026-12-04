@@ -44,3 +44,20 @@ export function workshopObjective(game, pinned, connected=true) {
   const description=taskDescription(map,task),target=description.target,near=distance(me,target)<=64&&canSeeOnMap(map,me,target);
   return {title:`${!me.alive?"Apoyo":me.role==="infiltrator"?"Coartada":"Tarea"}: ${description.title}`,hint:near?`${description.action} · E. ${task.route?description.detail:"Estación al alcance."}`:`${task.route?description.detail+". ":""}Ve a ${target.area}. Consulta los pasillos en el plano para encontrar el camino.`,target,taskId:task.id,action:description.action};
 }
+
+// A pinned mission guides the route; proximity determines what can be done here.
+export function workshopInteraction(game, pinned, connected=true) {
+  if(!connected || game.phase!=="playing")return null;
+  const map=mapForGame(game),me=game.self;
+  if(me.channel||me.puzzle||game.discovery?.travel||game.discovery?.inspection)return null;
+  const inReach=target=>target&&distance(me,target)<=64&&canSeeOnMap(map,me,target);
+  if(me.alive&&game.sabotage){
+    const target=repairTargets(map,game.sabotage).filter(inReach).sort((a,b)=>distance(me,a)-distance(me,b))[0];
+    if(target)return{kind:"repair",target,label:"Reparar · E",hint:target.name};
+  }
+  const nearby=me.tasks.filter(t=>!t.done).map(task=>({task,description:taskDescription(map,task)})).filter(item=>inReach(item.description.target));
+  const picked=nearby.find(item=>item.task.id===pinned)||nearby.sort((a,b)=>distance(me,a.description.target)-distance(me,b.description.target))[0];
+  if(!picked)return null;
+  const {task,description}=picked;
+  return{kind:"task",taskId:task.id,target:description.target,label:`${description.action==="Trabajar"?description.title:description.action} · E`,hint:`${description.target.area} · ${description.title}`};
+}
