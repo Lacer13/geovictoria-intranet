@@ -37,6 +37,10 @@ export function advancePracticeFrame(g, input, elapsed) {
 }
 
 export function practiceAction(g, kind, values = {}) {
+  if(kind==="practiceRole") {
+    if(!g.practice||!["guardian","infiltrator"].includes(values.role))return false;
+    const p=g.players[0];p.role=values.role;p.puzzle=null;p.channel=null;p.travel=null;p.investigation=null;p.moving=false;return true;
+  }
   if (["task", "repair", "taskStep", "cancelTask", "inspect", "closeInspection", "passage", "gardenGate"].includes(kind)) return deductionAction(g, 0, { kind, ...values });
   if (kind === "sabotage") return startSabotage(g,getWorkshopMap(g.mapId),values.sabotageKind);
   if (kind === "cancelSabotage") { clearSabotage(g); return true; }

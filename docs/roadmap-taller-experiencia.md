@@ -159,3 +159,7 @@ El objetivo es mejorar la continuidad y respuesta, sin prometer una tasa de foto
 ## Investigación e identidad por mapa · 4 de diciembre de 2026
 
 Las entregas de ambiente, rutas entre salas, cuatro sabotajes y reuniones ya están publicadas; sustituyen los estados históricos pendientes de la tabla anterior. La nueva entrega añade sensores, cámaras limitadas, cinta de Boreal, compuerta de Nébula y estanterías secretas en los tres mapas. Detalle, pruebas y publicación en [Investigación y pasadizos](taller-investigacion-pasadizos-2026-12-04.md). Se mantienen como siguientes pasos el piloto humano de equilibrio con cuatro y ocho personas y la futura partida individual con bots.
+
+### Ajuste de roles y cámaras · 4 de diciembre de 2026
+
+La siguiente revisión reserva los accesos secretos y el cierre de Nébula al infiltrado, identifica físicamente las tres cámaras de Aurora y añade mobiliario y acabados propios a las siete salas de cada escenario. [Alcance, pruebas y estado](taller-camaras-detalles-2026-12-04.md). Las tareas cercanas mantienen su acción independiente de la misión elegida para orientarse.

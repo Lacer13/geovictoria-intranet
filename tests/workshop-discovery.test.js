@@ -5,13 +5,54 @@ import { createArenaServer } from "../server/arena.mjs";
 import { createDeduction, deductionAction, deductionView, stepDeduction } from "../src/game/deduction/rules.js";
 import { createPractice, practiceAction, practiceView, advancePracticeFrame } from "../src/game/deduction/practice.js";
 import { WORKSHOP_MAPS, getWorkshopMap, mapForGame, canStandOnMap, canSeeOnMap } from "../src/game/deduction/maps.js";
-import { discoveryView } from "../src/game/deduction/workshopDiscovery.js";
+import { discoveryView, cameraSees } from "../src/game/deduction/workshopDiscovery.js";
 import { startSabotage } from "../src/game/deduction/workshopSabotage.js";
 
 const round=mapId=>{const g=createDeduction(Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"})),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++)stepDeduction(g,{},.05);};
 const locate=(p,target)=>Object.assign(p,{x:target.x,y:target.y});
 const use=(g,id,kind,values={})=>deductionAction(g,id,{kind,...values});
+
+test("guardian packets cannot open secret books, close the gate or change role; practice explicitly chooses a role",()=>{
+ for(const map of WORKSHOP_MAPS){
+  const g=round(map.id),p=g.players[1],from=map.discovery.passages[0];locate(p,from);
+  assert.equal(use(g,1,"passage",{id:from.id,role:"infiltrator"}),false);assert.equal(p.travel,undefined);
+  assert.equal(use(g,1,"practiceRole",{role:"infiltrator"}),false);assert.equal(p.role,"guardian");
+  locate(p,map.discovery.terminal);use(g,1,"inspect");assert.equal(use(g,1,"gardenGate"),false);
+  const solo=createPractice({mapId:map.id});locate(solo.players[0],from);assert.equal(practiceAction(solo,"passage",{id:from.id}),false);
+  assert.equal(practiceAction(solo,"practiceRole",{role:"infiltrator"}),true);assert.equal(practiceAction(solo,"passage",{id:from.id}),true);
+  assert.equal(practiceAction(solo,"practiceRole",{role:"guardian"}),true);assert.equal(solo.players[0].travel,null);assert.equal(practiceAction(solo,"passage",{id:from.id}),false);
+ }
+});
+
+test("Aurora monitors only the three marked rooms, with bounded coverage even through an open doorway",()=>{
+ const map=getWorkshopMap("aurora");assert.deepEqual(map.discovery.cameras.map(c=>c.id),["luces","envios","faro"]);
+ for(const c of map.discovery.cameras){
+  assert.ok(canStandOnMap(map,c.x,c.y));assert.equal(cameraSees(map,c,c),true);
+  const zone=map.zones.find(z=>z.id===c.id),openPlan={...map,walls:[]};
+  assert.equal(cameraSees(openPlan,c,{x:zone.x-1,y:c.y},1000),false);
+  assert.equal(cameraSees(openPlan,c,{x:c.x,y:zone.y+zone.h+1},1000),false);
+ }
+ assert.equal(getWorkshopMap("boreal").discovery.cameras.length,0);assert.equal(getWorkshopMap("nebula").discovery.cameras.length,0);
+});
+
+test("camera pilot information is visible only locally and never identifies the observer",()=>{
+ const g=round("aurora"),map=mapForGame(g),watcher=g.players[0],near=g.players[1],far=g.players[2],camera=map.discovery.cameras[0];
+ locate(watcher,map.discovery.terminal);locate(near,camera);locate(far,map.stations[6]);assert.equal(use(g,0,"inspect"),true);
+ assert.deepEqual(deductionView(g,1).discovery.cameraSignals,[{id:camera.id,active:true}]);assert.deepEqual(deductionView(g,2).discovery.cameraSignals,[]);
+ watcher.alive=false;assert.deepEqual(deductionView(g,1).discovery.cameraSignals,[]);watcher.alive=true;
+ startSabotage(g,map,"communications");assert.deepEqual(deductionView(g,1).discovery.cameraSignals,[]);
+});
+
+test("added physical scenery blocks movement and sight while every station and panel remains reachable",()=>{
+ for(const map of WORKSHOP_MAPS){
+  const props=map.obstacles.filter(p=>["storage","equipment","planter"].includes(p.kind));assert.equal(props.length,7);
+  for(const p of props){assert.equal(canStandOnMap(map,p.x+p.w/2,p.y+p.h/2),false);assert.equal(canSeeOnMap(map,{x:p.x-20,y:p.y+p.h/2},{x:p.x+p.w+20,y:p.y+p.h/2}),false);}
+  const queue=[map.meeting],seen=new Set([`${map.meeting.x},${map.meeting.y}`]);let i=0;
+  while(i<queue.length){const p=queue[i++];for(const [dx,dy]of [[20,0],[-20,0],[0,20],[0,-20]]){const x=p.x+dx,y=p.y+dy,k=`${x},${y}`;if(!seen.has(k)&&canStandOnMap(map,x,y)){seen.add(k);queue.push({x,y});}}}
+  for(const target of [...map.stations,...map.reactors])assert.ok(queue.some(p=>Math.hypot(p.x-target.x,p.y-target.y)<=40&&canSeeOnMap(map,p,target)),`${map.id}: ${target.id}`);
+ }
+});
 
 test("new consoles and every secret entrance are standable and reachable through the map",()=>{
  for(const map of WORKSHOP_MAPS){
@@ -23,9 +64,10 @@ test("new consoles and every secret entrance are standable and reachable through
  }
 });
 
-test("both roles can use the books and Boreal belt; transitions are timed, stationary and rate limited",()=>{
+test("only infiltrators use secret books; the public belt, timing and cooldown remain consistent",()=>{
  for(const map of WORKSHOP_MAPS)for(const endpoint of map.discovery.passages)for(const id of [0,1]){
   const g=round(map.id),p=g.players[id],dest=map.discovery.passages.find(t=>t.id===endpoint.target);locate(p,endpoint);
+  if(endpoint.kind==="books"&&id!==0){assert.equal(use(g,id,"passage",{id:endpoint.id}),false);continue;}
   assert.equal(use(g,id,"passage",{id:endpoint.id}),true);
   stepDeduction(g,{[id]:{x:1,y:0}},.2);assert.equal(p.x,endpoint.x);assert.equal(p.y,endpoint.y);
   assert.equal(use(g,id,"passage",{id:endpoint.id}),false);assert.equal(use(g,id,"task"),false);
@@ -35,7 +77,7 @@ test("both roles can use the books and Boreal belt; transitions are timed, stati
 });
 
 test("passages reject unknown ids, distance, walls, ghost use and simultaneous tasks",()=>{
- const g=round("boreal"),p=g.players[1],t=getWorkshopMap(g.mapId).discovery.passages[0];
+ const g=round("boreal"),p=g.players[1],t=getWorkshopMap(g.mapId).discovery.passages[0];p.role="infiltrator";
  assert.equal(use(g,1,"passage",{id:t.id}),false);locate(p,t);
  assert.equal(use(g,1,"passage",{id:"forged"}),false);
  p.puzzle={};assert.equal(use(g,1,"passage",{id:t.id}),false);p.puzzle=null;
@@ -78,7 +120,7 @@ test("camera darkness, observation expiry, cancellation and cooldown preserve li
 });
 
 test("Nébula gate is map-specific, solid, temporary and cannot close on a person",()=>{
- const g=round("nebula"),map=mapForGame(g),p=g.players[1],door=map.doors.find(d=>d.id===map.discovery.gateId);locate(p,map.discovery.terminal);use(g,1,"inspect");
+ const g=round("nebula"),map=mapForGame(g),p=g.players[1],door=map.doors.find(d=>d.id===map.discovery.gateId);p.role="infiltrator";locate(p,map.discovery.terminal);use(g,1,"inspect");
  locate(g.players[2],{x:door.x,y:door.y+door.h/2});assert.equal(use(g,1,"gardenGate"),false);
  locate(g.players[2],map.stations[0]);assert.equal(use(g,1,"gardenGate"),true);
  assert.ok(mapForGame(g).walls.some(w=>w===door));assert.equal(canStandOnMap(mapForGame(g),door.x,door.y+door.h/2),false);
@@ -89,14 +131,14 @@ test("Nébula gate is map-specific, solid, temporary and cannot close on a perso
 });
 
 test("meetings and lost signals cancel investigation/travel without leaking nearby entrance activity",()=>{
- const g=round("boreal"),map=mapForGame(g),t=map.discovery.passages[0];locate(g.players[1],t);use(g,1,"passage",{id:t.id});
+ const g=round("boreal"),map=mapForGame(g),t=map.discovery.passages[0];g.players[1].role="infiltrator";locate(g.players[1],t);use(g,1,"passage",{id:t.id});
  assert.equal(deductionView(g,2).discovery.effects.length,0);assert.equal(deductionView(g,1).discovery.effects.length,1);
  locate(g.players[3],map.meeting);assert.equal(use(g,3,"meeting"),true);assert.equal(g.players[1].travel,null);assert.equal(g.discoveryEffects.length,0);
  const other=round("aurora"),p=other.players[1];locate(p,mapForGame(other).discovery.terminal);use(other,1,"inspect");p.alive=false;advance(other,.05);assert.equal(p.investigation,null);
 });
 
 test("solo practice shares real passages, observation and gate expiry even at low frame rates",()=>{
- for(const map of WORKSHOP_MAPS){const g=createPractice({mapId:map.id}),p=g.players[0],from=map.discovery.passages[0],to=map.discovery.passages[1];locate(p,from);
+ for(const map of WORKSHOP_MAPS){const g=createPractice({mapId:map.id}),p=g.players[0],from=map.discovery.passages[0],to=map.discovery.passages[1];practiceAction(g,"practiceRole",{role:"infiltrator"});locate(p,from);
   assert.equal(practiceAction(g,"passage",{id:from.id}),true);advancePracticeFrame(g,{x:0,y:0},2);assert.equal(p.x,to.x);assert.equal(p.travel,null);
   locate(p,map.discovery.terminal);assert.equal(practiceAction(g,"inspect"),true);assert.ok(practiceView(g).discovery.inspection);
   if(map.id==="nebula"){assert.equal(practiceAction(g,"gardenGate"),true);advancePracticeFrame(g,{x:0,y:0},10.1);assert.equal(g.discoveryGate,null);}
@@ -111,7 +153,7 @@ test("four WebSocket clients transport validated inspection and passage actions 
   const host=await connect();host.send({t:"create",mapId:"aurora",name:"Cámara 0",character:"tecnoia"});const joined=await wait(host,m=>m.t==="joined");
   for(let i=1;i<4;i++){const p=await connect();p.send({t:"join",code:joined.code,name:`Cámara ${i}`,character:"armonia"});await wait(p,m=>m.t==="joined");}
   for(const p of peers)p.send({t:"ready",ready:true});await wait(host,m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});await wait(host,m=>m.game);
-  const room=server.deductionRooms.get(joined.code),g=room.game,map=mapForGame(g);g.phase="playing";g.time=30;g.playTime=25;locate(g.players[1],map.discovery.terminal);locate(g.players[2],map.discovery.cameras[0]);
+  const room=server.deductionRooms.get(joined.code),g=room.game,map=mapForGame(g);g.phase="playing";g.time=30;g.playTime=25;g.players.forEach((p,i)=>{p.role=i===1?"infiltrator":"guardian";});locate(g.players[1],map.discovery.terminal);locate(g.players[2],map.discovery.cameras[0]);
   const action=(p,kind,extra={})=>p.send({t:"act",round:room.round,action:kind,...extra});action(peers[1],"inspect");
   const inspected=await wait(peers[1],m=>m.game?.discovery?.inspection);assert.ok(inspected.game.discovery.inspection.feeds[0].players.some(p=>p.id===2));
   const observer=await wait(peers[2],m=>m.game?.phase==="playing");assert.equal(observer.game.discovery.inspection,null);

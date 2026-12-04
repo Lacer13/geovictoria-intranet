@@ -1,5 +1,19 @@
 import { memo } from "react";
 import { roomVisual } from "./workshopVisuals.js";
+import { RoomDressing } from "./WorkshopScenery.jsx";
+
+export const RoomSurface = memo(function RoomSurface({zone,theme,id}) {
+  const style=roomVisual(zone.id),material=theme==="aurora"?"tile":style.material;
+  return <g>
+    <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill={style.color}/>
+    <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill={`url(#${id}-${material})`}/>
+    <rect x={zone.x+17} y={zone.y+17} width={zone.w-34} height={zone.h-34} rx="12" fill="none" stroke={style.accent} strokeWidth="4" strokeOpacity=".3"/>
+    <rect x={zone.x+24} y={zone.y+23} width={Math.min(zone.w-48,zone.label.length*10+38)} height="31" rx="8" fill={style.accent}/>
+    <text x={zone.x+40} y={zone.y+45} fontSize="17" fontWeight="700" fill="#fff6e4">{zone.label}</text>
+    <rect x={zone.x+zone.w/2-84} y={zone.y+zone.h/2-70} width="168" height="144" rx="28" fill={style.accent} fillOpacity=".13"/>
+    <path d={`M${zone.x+zone.w/2-60} ${zone.y+zone.h/2+61}h120`} stroke={style.accent} strokeOpacity=".3" strokeWidth="3"/>
+  </g>;
+});
 
 export function FloorMaterials({ id }) {
   return <>
@@ -25,15 +39,7 @@ export const WorkshopFloor = memo(function WorkshopFloor({ map, id }) {
   return <g aria-hidden="true" pointerEvents="none">
     <rect width={map.width} height={map.height} fill="#192e30"/>
     {map.floors.map((r,i)=><g key={i}><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={corridor}/><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#${id}-walkway)`}/></g>)}
-    {map.zones.map(zone=>{const style=roomVisual(zone.id),material=map.theme==="aurora"?"tile":style.material;return <g key={zone.id}>
-      <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill={style.color}/>
-      <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill={`url(#${id}-${material})`}/>
-      <rect x={zone.x+17} y={zone.y+17} width={zone.w-34} height={zone.h-34} rx="12" fill="none" stroke={style.accent} strokeWidth="4" strokeOpacity=".3"/>
-      <rect x={zone.x+24} y={zone.y+23} width={Math.min(zone.w-48,zone.label.length*10+38)} height="31" rx="8" fill={style.accent}/>
-      <text x={zone.x+40} y={zone.y+45} fontSize="17" fontWeight="700" fill="#fff6e4">{zone.label}</text>
-      <rect x={zone.x+zone.w/2-84} y={zone.y+zone.h/2-70} width="168" height="144" rx="28" fill={style.accent} fillOpacity=".13"/>
-      <path d={`M${zone.x+zone.w/2-60} ${zone.y+zone.h/2+61}h120`} stroke={style.accent} strokeOpacity=".3" strokeWidth="3"/>
-    </g>;})}
+    {map.zones.map(zone=><g key={zone.id}><RoomSurface zone={zone} theme={map.theme} id={id}/><RoomDressing zone={zone} theme={map.theme}/></g>)}
     <g transform={`translate(${map.meeting.x},${map.meeting.y})`}>
       <circle r="115" fill="#c49b6d" stroke="#f4d8a2" strokeWidth="6"/>
       <circle r="103" fill={`url(#${id}-wood)`}/>
