@@ -21,4 +21,10 @@ Capturas: [guía de Boreal](../design/deduction/2026-12-04/discovery/guia-boreal
 
 ## Publicación
 
-Vista previa: https://geovictoria-intranet-peru--taller-secretos-lo7q10y3.web.app/juego#deduccion. Requiere cliente y servidor con mapas versión 5. Se conserva Render Free; no cambia reglas de Firestore o dependencias. El usuario autorizó implementar las mejoras 4 y 5, añadir pasadizos y publicarlas en esta conversación.
+Publicado en el [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion) mediante el [PR #34](https://github.com/Lacer13/geovictoria-intranet/pull/34). Render Free desplegó el commit de fusión `2b78868483677565d198d56bab546eae7581d255`, despliegue `dep-dc9dsrs9v7es73a271vg`, con mapas versión 5. Hosting sirve `7de5a0f758af7d50`; los 66 recursos coinciden con la compilación validada. No se modificaron las reglas de Firestore o las dependencias.
+
+Se verificó la consola de Aurora en producción con un navegador y tres clientes WebSocket: cuatro participantes listos, inicio, tres cámaras, cierre y salida de la sala por la interfaz; consola sin errores. Los participantes permanecieron en la plaza, por lo que las cámaras mostraron correctamente las salas vacías. La prueba local anterior sí mostró participantes dentro de las tres cámaras. [Captura pública](../design/deduction/2026-12-04/discovery/produccion-observatorio.jpg).
+
+Al verificar la publicación se encontró que `/juego` conservaba el HTML durante una hora, mientras `/index.html` ya exigía revalidación. Se añadió `Cache-Control: no-cache` específicamente a `/juego` y se comprobó en la vista previa y producción; `/assets/**` conserva su caché inmutable. El cliente compilado no cambia. Una pestaña que ya hubiera guardado la versión anterior debe recargarse una vez.
+
+[Registro de publicación, salud y reversión coordinada](releases/taller-secretos-production-2026-12-04.json). GitHub Actions del PR y de la fusión aprobados. El usuario autorizó implementar las mejoras 4 y 5, añadir pasadizos y publicarlas en esta conversación. Sigue pendiente valorar el equilibrio con cuatro y ocho personas en teléfonos físicos.
