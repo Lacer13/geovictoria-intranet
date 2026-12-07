@@ -189,3 +189,5 @@ Como referencia se revisó la [descripción oficial de Among Us](https://www.inn
 Implementada una primera partida individual completa con bots: tres mapas, tres opciones de rol, equipos de cuatro/seis/ocho, tareas y entregas, sabotajes, reportes, conversaciones, votación y ganador. La práctica libre sigue siendo independiente. También se sustituyen los bloques oscuros por tabiques claros y sombras suaves, y se compactan misiones y acciones en celular. [Alcance y comprobaciones](taller-bots-paredes-2026-12-06.md).
 
 La siguiente validación es el equilibrio con personas y dispositivos reales. La manipulación visual más rica de misiones, ritmo configurable y nuevas frases continúan como mejoras futuras; no se consideran terminadas por esta entrega.
+
+Publicada la entrega de bots, paredes y estaciones reconocibles mediante el PR #39 el 6 de diciembre. Cliente y Render usan mapas versión 7; 270 pruebas y CI aprobadas. [Registro de publicación](releases/taller-bots-production-2026-12-06.json).

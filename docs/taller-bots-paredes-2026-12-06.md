@@ -26,4 +26,6 @@ El comportamiento es una primera versión de bots con reglas, no inteligencia de
 
 ## Publicación
 
-Se mantiene la preferencia del usuario de publicar las mejoras al terminarlas. La entrega incluye las estaciones reconocibles de la rama anterior y necesita cliente y servidor con mapas versión 7. No añade dependencias, servicios de pago ni reglas de Firestore. La publicación se registrará una vez verificada en producción.
+Se mantiene la preferencia del usuario de publicar las mejoras al terminarlas. La entrega incluye las estaciones reconocibles de la rama anterior y necesita cliente y servidor con mapas versión 7. No añade dependencias, servicios de pago ni reglas de Firestore. Publicado y verificado mediante el PR #39, merge d99e6534f4556acdc8ea0e5279fbf28f08e8d213. Render dep-dcb3ctd9el5s73bb8etg confirma mapas versión 7; Hosting 6ed7a5dace3d44f4 es la vista previa promovida sin recompilar. Coinciden los 66 recursos de cliente por SHA-256. CI de PR y main aprobada, incluida la verificación de reglas en emulador. Registro: docs/releases/taller-bots-production-2026-12-06.json.
+
+Una ronda local completa en Nébula terminó por tareas y permitió revancha. En producción arrancó la partida con siete bots y también una sala de cuatro navegadores (7E7V7), sin errores ni avisos en sus consolas. Se cerraron las sesiones de prueba desde la interfaz.
