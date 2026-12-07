@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import WorkshopGuardian from "./WorkshopGuardian.jsx";
+import WorkshopDisconnectedGuardian from "./WorkshopDisconnectedGuardian.jsx";
 import { useReducedWorkshopMotion } from "./useReducedWorkshopMotion.js";
 import { guardianMotion } from "./guardianMotion.js";
 import { mapForGame, visionPolygon } from "./maps.js";
@@ -83,12 +84,12 @@ export default function WorkshopMap({ game, pinned, overview = false, motion, re
     <rect ref={node => { frame.fog.current[3]=node; }} x={x} y={y} width={width} height={height} fill="#29483e" opacity=".24" mask={`url(#${radial})`} pointerEvents="none"/>
     <g clipPath={`url(#${id}-confirmed)`}><g clipPath={`url(#${id}-visible)`}>
     <DiscoveryMapArt game={game}/>
-    {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id}><circle cx={b.x} cy={b.y} r="23" fill="#422d40" stroke={owner.color} strokeWidth="3"/><text x={b.x} y={b.y + 7} textAnchor="middle" fill="#f5d7a6" fontSize="22">!</text><text x={b.x} y={b.y + 42} textAnchor="middle" fill="#efdcbd" fontSize="15">Señal perdida</text></g>; })}
+    {game.bodies.map(b => { const owner = roster.find(p => p.id === b.id); return <g key={b.id} transform={`translate(${b.x},${b.y})`}><WorkshopDisconnectedGuardian character={owner?.character} color={owner?.color} name={owner?.name}/></g>; })}
     {game.players.map(p => { const member = roster.find(m => m.id === p.id); return <g key={p.id} ref={node => { if (node) frame.actors.current.set(p.id,node); else frame.actors.current.delete(p.id); }} className={`deduction-actor ${p.moving ? "is-moving" : ""} ${!p.alive ? "is-ghost" : ""}`} transform={`translate(${p.x},${p.y})`}>
       <ellipse cy="23" rx="27" ry="11" fill="#0005"/>
       <circle r="27" fill="none" stroke={member.color} strokeWidth={p.id === me.id ? 4 : 2}/>
       <WorkshopGuardian character={member.character} motion={guardianMotion(p, events, game.time || 0)} reduced={reduced} facing={p.facing} size={84} register={frame.register} playerId={p.id}/>
-      <text y="44" textAnchor="middle" fill={member.color} fontSize="16" fontWeight="700" stroke="#0b2b25" strokeWidth="4" paintOrder="stroke">{member.name}{p.id === me.id ? " · tú" : ""}</text>
+      <text y="44" textAnchor="middle" fill={member.color} fontSize="16" fontWeight="700" stroke="#0b2b25" strokeWidth="4" paintOrder="stroke">{p.id===me.id&&game.bodies.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<165)?"":`${member.name}${p.id===me.id?" · tú":""}`}</text>
     </g>; })}
     {events.map(event => <g key={event.id} className="signal-map-effect" aria-hidden="true">
       <path d={`M${event.actorX} ${event.actorY}L${event.x} ${event.y}`} stroke="#edb296" strokeWidth="5" strokeDasharray="5 7"/>

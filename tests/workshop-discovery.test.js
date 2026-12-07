@@ -146,6 +146,20 @@ test("camera darkness, observation expiry, cancellation and cooldown preserve li
  advance(g,8.1);assert.equal(use(g,1,"inspect"),true);assert.equal(use(g,1,"closeInspection"),true);assert.equal(deductionView(g,1).discovery.inspection,null);
 });
 
+test("camera disconnected guardians share appearance only while visible, without identity, role or tasks",()=>{
+ const g=round("aurora"),map=mapForGame(g),observer=g.players[1],victim=g.players[2],camera=map.discovery.cameras[0];
+ locate(observer,map.discovery.terminal);victim.alive=false;victim.character="conectia";locate(victim,{x:camera.x+60,y:camera.y});
+ const body={id:victim.id,x:victim.x,y:victim.y};g.bodies=[body];assert.equal(use(g,1,"inspect"),true);
+ const feed=()=>deductionView(g,1).discovery.inspection.feeds[0];
+ assert.deepEqual(feed().bodies,[{x:body.x,y:body.y,character:victim.character,color:victim.color}]);
+ assert.equal(feed().players.some(p=>p.id===victim.id),false);assert.equal(deductionView(g,1).bodies.length,0);
+ const wall={x:camera.x+25,y:camera.y-20,w:8,h:40};map.walls.push(wall);
+ try{assert.deepEqual(feed().bodies,[]);}finally{map.walls.pop();}
+ body.x=camera.x+200;startSabotage(g,map,"lights");assert.deepEqual(feed().bodies,[]);
+ g.sabotage=null;body.x=map.zones.find(z=>z.id==="luces").x-1;assert.deepEqual(feed().bodies,[]);
+ body.x=camera.x;startSabotage(g,map,"communications");const inspection=deductionView(g,1).discovery.inspection;assert.equal(inspection.offline,true);assert.equal(inspection.feeds,undefined);
+});
+
 test("Nébula gate is map-specific, solid, temporary and cannot close on a person",()=>{
  const g=round("nebula"),map=mapForGame(g),p=g.players[1],door=map.doors.find(d=>d.id===map.discovery.gateId);p.role="infiltrator";locate(p,map.discovery.terminal);use(g,1,"inspect");
  locate(g.players[2],{x:door.x,y:door.y+door.h/2});assert.equal(use(g,1,"gardenGate"),false);

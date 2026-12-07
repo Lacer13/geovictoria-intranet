@@ -199,3 +199,7 @@ Implementadas la conexión de cables por arrastre, clasificación física de paq
 Las otras familias de misiones conservan su interfaz. Siguen pendientes su siguiente tanda de manipulación, el equilibrio con personas y teléfonos reales y el ritmo configurable.
 
 Entrega de misiones manipulables y reporte publicada mediante el PR #40 el 7 de diciembre. Cliente y servidor verificados, reportSceneVersion 1 y 277 pruebas aprobadas. [Registro](releases/taller-misiones-reporte-production-2026-12-07.json).
+
+## Lectura de personajes desconectados · 7 de diciembre de 2026
+
+Se sustituye la exclamación de los cuerpos por el personaje inactivo, un icono de desconexión y la etiqueta «Desconectado», tanto en mapa como en cámaras. El reporte y la reunión usan el mismo término; la práctica incluye una demostración. 278 pruebas aprobadas. [Detalle y estado](taller-desconectados-2026-12-07.md).
