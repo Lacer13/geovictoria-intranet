@@ -197,3 +197,5 @@ Publicada la entrega de bots, paredes y estaciones reconocibles mediante el PR #
 Implementadas la conexión de cables por arrastre, clasificación física de paquetes con lazo centrado y palanca de energía, con alternativas de toque y teclado. El reporte de una señal añade una escena compartida de tres segundos antes de los veinte segundos de conversación; incluye bots, recuperación y demostración de práctica. [Detalle y comprobaciones](taller-misiones-reporte-2026-12-07.md).
 
 Las otras familias de misiones conservan su interfaz. Siguen pendientes su siguiente tanda de manipulación, el equilibrio con personas y teléfonos reales y el ritmo configurable.
+
+Entrega de misiones manipulables y reporte publicada mediante el PR #40 el 7 de diciembre. Cliente y servidor verificados, reportSceneVersion 1 y 277 pruebas aprobadas. [Registro](releases/taller-misiones-reporte-production-2026-12-07.json).
