@@ -203,3 +203,5 @@ Entrega de misiones manipulables y reporte publicada mediante el PR #40 el 7 de 
 ## Lectura de personajes desconectados · 7 de diciembre de 2026
 
 Se sustituye la exclamación de los cuerpos por el personaje inactivo, un icono de desconexión y la etiqueta «Desconectado», tanto en mapa como en cámaras. El reporte y la reunión usan el mismo término; la práctica incluye una demostración. 278 pruebas aprobadas. [Detalle y estado](taller-desconectados-2026-12-07.md).
+
+Publicado mediante el PR #41 el 7 de diciembre: Hosting y Render verificados, 66 recursos coincidentes con la compilación, demostración pública correcta y GitHub Actions aprobado. Se conservan mapas versión 7, reportSceneVersion 1 y reglas de Firestore. [Registro](releases/taller-desconectados-production-2026-12-07.json).

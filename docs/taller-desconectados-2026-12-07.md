@@ -16,4 +16,8 @@ Revisión de navegador: demostración a 320 × 568 sin desbordar el documento; s
 
 ## Publicación
 
-Disponible en [vista previa](https://geovictoria-intranet-peru--guardianes-desconectados-9i988kb7.web.app/juego#deduccion). Sus 66 recursos coinciden por SHA-256 con la compilación revisada. La apariencia de cámaras requiere actualizar el módulo de descubrimiento de Render; el cambio es aditivo y compatible con el cliente anterior. No cambia la geometría ni la versión 7 de mapas o reportSceneVersion 1.
+Publicado en el [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion) con autorización del usuario mediante el PR #41, integrado en `9b689d9f1f26e87fa781bbc786345f13d652168e`. GitHub Actions aprobó también la integración en main (ejecución 47933078811).
+
+Se promovió la versión probada de Hosting `f80fdc4ba3d82f86`; sus 66 recursos públicos coinciden por SHA-256 con la compilación revisada. Render Free publicó el mismo commit en `dep-dcbj4gl9el5s73au7l9g` y confirmó «Deploy succeeded | Live». Salud correcta, mapas versión 7 y reportSceneVersion 1. La ampliación de apariencia en cámaras es aditiva y compatible con el cliente anterior. Las reglas de Firestore permanecen iguales.
+
+Comprobación del enlace público: acceso a práctica y demostración de personaje desconectado visibles, con el guardián inactivo, enchufe y etiqueta; sin errores ni advertencias de consola. [Registro de publicación y reversión](releases/taller-desconectados-production-2026-12-07.json).
