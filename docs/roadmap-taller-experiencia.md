@@ -168,7 +168,11 @@ Publicada mediante el PR #36: accesos secretos y cierre de Nébula reservados al
 
 El regalo señalado por el usuario era una figura plana decorativa sobre el piso. Se sustituye por una mesa de embalaje con paquetes de caras diferenciadas, tapas, lazos, etiquetas y sombras, dentro del mueble sólido existente de Regalos en los tres mapas. No añade colisiones ni animaciones o cambios de servidor.
 
-La revisión del código y del juego mantiene como próximas mejoras propuestas, todavía sin implementar:
+Publicado mediante el PR #37 con autorización «publicalo por favor y continuemos con las mejoras». Hosting `62df613eadc69fd8`, 66 recursos verificados y servidor conservado en mapas versión 6. [Registro](releases/taller-regalos-production-2026-12-04.json).
+
+La revisión del código y del juego definió esta secuencia de trabajo:
+
+Actualización de estado: la prioridad 1 está implementada y preparada en vista previa, con 260 pruebas aprobadas; requiere publicación coordinada de mapas versión 7. [Estaciones reconocibles](taller-estaciones-2026-12-04.md). Las prioridades 2–7 continúan como propuestas pendientes.
 
 1. **Estaciones reconocibles:** sustituir las consolas centrales similares por un tablero de luces, banco de regalos, generador, cinta de despacho, antena, faro y escritorio de Archivo. Mantener tamaño, perspectiva y sombras coherentes, y distinguir decoración de interacción con icono y contorno además del color.
 2. **Tareas con manipulación clara:** paquetes hacia contenedores, conectores entre terminales y piezas que encajan. Conservar selección por toques y teclado como alternativa a arrastrar y una confirmación breve de acierto.
@@ -179,3 +183,9 @@ La revisión del código y del juego mantiene como próximas mejoras propuestas,
 7. **Práctica guiada y bots por separado:** un recorrido corto con una tarea, un sabotaje, cámaras y un ensayo de reunión; después, bots para una ronda individual completa. La práctica libre actual continúa disponible.
 
 Como referencia se revisó la [descripción oficial de Among Us](https://www.innersloth.com/games/among-us/): tareas, coartadas, vigilancia, sabotajes y rutas alternativas conectan observación y decisiones. La propuesta conserva arte propio. Estas prioridades son valoración de diseño; no equivalen a resultados de una prueba de usabilidad con usuarios. Para la fluidez, medir fotogramas y retraso de entrada en teléfono y laptop antes de sumar efectos continuos.
+
+## Bots y lectura de paredes · 6 de diciembre de 2026
+
+Implementada una primera partida individual completa con bots: tres mapas, tres opciones de rol, equipos de cuatro/seis/ocho, tareas y entregas, sabotajes, reportes, conversaciones, votación y ganador. La práctica libre sigue siendo independiente. También se sustituyen los bloques oscuros por tabiques claros y sombras suaves, y se compactan misiones y acciones en celular. [Alcance y comprobaciones](taller-bots-paredes-2026-12-06.md).
+
+La siguiente validación es el equilibrio con personas y dispositivos reales. La manipulación visual más rica de misiones, ritmo configurable y nuevas frases continúan como mejoras futuras; no se consideran terminadas por esta entrega.

@@ -7,7 +7,7 @@ export { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 import { getWorkshopMap } from "./maps.js";
 
 const portrait = id => AREA_CHARACTERS.find(c=>c.id===id)?.thumbnail;
-export default function WorkshopMeeting({ game, act, connected=true, onLeave, rehearsal=false }) {
+export default function WorkshopMeeting({ game, act, connected=true, onLeave, onPause, rehearsal=false }) {
   const [vote,setVote]=useState(null),[target,setTarget]=useState(""),[area,setArea]=useState(getWorkshopMap(game.mapId).stations[0].id);
   const [panel,setPanel]=useState("conversation");
   const feed=useRef(null),meeting=game.meeting,live=game.roster.filter(p=>p.alive),caller=game.roster.find(p=>p.id===meeting.caller);
@@ -16,7 +16,7 @@ export default function WorkshopMeeting({ game, act, connected=true, onLeave, re
   useEffect(()=>{ if(feed.current) feed.current.scrollTop=feed.current.scrollHeight; },[meeting.messages.length]);
   useEffect(()=>{if(!discussing)setPanel("voting");},[discussing]);
   return <section className="deduction-meeting workshop-meeting" aria-labelledby="deduction-meeting-title">
-    <header><span className="deduction-eyebrow">{rehearsal?"Ensayo · participantes de ejemplo":"Hablemos antes de votar"}</span><h2 id="deduction-meeting-title">{meeting.kind==="report"?"Se reportó una señal perdida":"Reunión del equipo"}</h2><p><strong>{caller.name}</strong> {meeting.kind==="report"?`reportó la señal de ${game.roster.find(p=>p.id===meeting.body)?.name} en ${meeting.reportArea}.`:"convocó una reunión en la plaza."}</p></header>
+    <header><span className="deduction-eyebrow">{rehearsal?"Ensayo · participantes de ejemplo":"Hablemos antes de votar"}</span><h2 id="deduction-meeting-title">{meeting.kind==="report"?"Se reportó una señal perdida":"Reunión del equipo"}</h2>{onPause&&<button className="bot-meeting-pause" onClick={onPause}>Pausar partida con bots</button>}<p><strong>{caller.name}</strong> {meeting.kind==="report"?`reportó la señal de ${game.roster.find(p=>p.id===meeting.body)?.name} en ${meeting.reportArea}.`:"convocó una reunión en la plaza."}</p></header>
     <ol className="meeting-phases" aria-label="Etapas de la reunión"><li className={discussing?"is-current":"is-complete"}><MessageCircle size={16}/>1. Conversar</li><li className={!discussing?"is-current":""}><Vote size={16}/>2. Votar</li><li>3. Resultado</li></ol>
     <div className="meeting-clock"><strong>{discussing?"Compartan lo que vieron":"Elijan con la información del equipo"}</strong><span>{discussing?meeting.discussionRemaining:game.countdown} s</span></div>
     {!connected&&<p className="deduction-notice" role="status">Recuperando conexión. La ronda continúa; espera a reconectar para votar.</p>}

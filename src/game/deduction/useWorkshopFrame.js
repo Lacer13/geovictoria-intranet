@@ -28,7 +28,9 @@ export function useWorkshopFrame(game, options) {
       ambientAt.current=now;
       for(const [node,item] of ambient.current) {
         const visible=snapshot.vision>=Math.hypot(map.width,map.height)||ambientVisible(map,pose.self,item.bounds,snapshot.vision);
-        set(node,"visibility",visible?"visible":"hidden");
+        // Static architecture stays legible under the fog. Only ambient motion
+        // depends on sight; actors and signals keep their strict visibility clip.
+        set(node,"visibility","visible");
         const inCamera=Math.abs(item.x-pose.self.x)<width/2+100&&Math.abs(item.y-pose.self.y)<height/2+100;
         set(node,"data-running",visible&&inCamera&&!!current.ambient&&enabled&&!pose.stale&&!overview);
       }

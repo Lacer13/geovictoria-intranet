@@ -1,0 +1,15 @@
+import { useEffect, useState } from "react";
+import { Bot, Shield, Eye, Shuffle } from "lucide-react";
+import { DeductionOverlay } from "./controls.jsx";
+import { getWorkshopMap } from "./maps.js";
+
+export default function BotMatchSetup({mapId,onStart,onClose}) {
+  const [role,setRole]=useState("guardian"),[count,setCount]=useState(6);
+  useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous;};},[]);
+  return <DeductionOverlay label="Preparar partida con bots" className="bot-setup-overlay" onClose={onClose}><section className="bot-match-setup">
+    <span className="deduction-eyebrow"><Bot size={16}/> Juega a tu ritmo</span><h2>Un misterio para ti</h2><p>Explora {getWorkshopMap(mapId).name} con guardianes automáticos. Hacen tareas, investigan señales, sabotean y votan.</p>
+    <fieldset><legend>¿Qué papel quieres jugar?</legend><div className="bot-role-picker">{[["guardian",Shield,"Guardián","Cumple misiones y descubre al infiltrado."],["infiltrator",Eye,"Infiltrado","Engaña al equipo y sabotea el taller."],["random",Shuffle,"Sorpresa","Descubre tu rol al comenzar."]].map(([value,Icon,title,hint])=><button type="button" key={value} aria-pressed={role===value} onClick={()=>setRole(value)}><Icon size={23}/><strong>{title}</strong><span>{hint}</span></button>)}</div></fieldset>
+    <label>Tamaño del equipo<select value={count} onChange={e=>setCount(Number(e.target.value))}><option value={4}>Tú y 3 bots</option><option value={6}>Tú y 5 bots</option><option value={8}>Tú y 7 bots</option></select></label>
+    <p className="bot-setup-note">Puedes pausar la partida. No necesitas una sala ni conexión al servidor; las puntuaciones no se guardan.</p><button className="deduction-button" onClick={()=>onStart({role,count})}><Bot size={18}/>Comenzar partida con bots</button><button className="deduction-text-button" onClick={onClose}>Volver</button>
+  </section></DeductionOverlay>;
+}

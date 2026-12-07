@@ -19,6 +19,11 @@ export function taskDescription(map, task) {
 export function pendingTaskTargets(map, tasks) {
   return tasks.filter(t => !t.done).map(task => ({ ...taskDestination(map, task), taskId: task.id }));
 }
+export function stationTaskState(map, tasks, stationId) {
+  const active=tasks.some(task=>!task.done&&taskDestination(map,task)?.id===stationId);
+  const completed=tasks.some(task=>task.done&&taskDestination(map,task)?.id===stationId || task.route&&task.stage===1&&routes[task.id]?.origin===stationId);
+  return { active, done:!active&&completed };
+}
 export function completeWorkshopTask(task) {
   if (task.done) return false;
   if (task.route && task.stage === 0) task.stage = 1;
