@@ -37,7 +37,7 @@ export function FloorMaterials({ id }) {
 export const WorkshopFloor = memo(function WorkshopFloor({ map, id }) {
   const corridor = map.theme === "nebula" ? "#7f9d86" : map.theme === "aurora" ? "#8b9e9e" : "#8b9c8c";
   return <g aria-hidden="true" pointerEvents="none">
-    <rect width={map.width} height={map.height} fill="#192e30"/>
+    <rect width={map.width} height={map.height} fill={map.theme==="aurora"?"#677e88":map.theme==="nebula"?"#72907a":"#748879"}/>
     {map.floors.map((r,i)=><g key={i}><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={corridor}/><rect x={r.x} y={r.y} width={r.w} height={r.h} fill={`url(#${id}-walkway)`}/></g>)}
     {map.zones.map(zone=><g key={zone.id}><RoomSurface zone={zone} theme={map.theme} id={id}/><RoomDressing zone={zone} theme={map.theme}/></g>)}
     <g transform={`translate(${map.meeting.x},${map.meeting.y})`}>

@@ -183,3 +183,9 @@ Actualización de estado: la prioridad 1 está implementada y preparada en vista
 7. **Práctica guiada y bots por separado:** un recorrido corto con una tarea, un sabotaje, cámaras y un ensayo de reunión; después, bots para una ronda individual completa. La práctica libre actual continúa disponible.
 
 Como referencia se revisó la [descripción oficial de Among Us](https://www.innersloth.com/games/among-us/): tareas, coartadas, vigilancia, sabotajes y rutas alternativas conectan observación y decisiones. La propuesta conserva arte propio. Estas prioridades son valoración de diseño; no equivalen a resultados de una prueba de usabilidad con usuarios. Para la fluidez, medir fotogramas y retraso de entrada en teléfono y laptop antes de sumar efectos continuos.
+
+## Bots y lectura de paredes · 6 de diciembre de 2026
+
+Implementada una primera partida individual completa con bots: tres mapas, tres opciones de rol, equipos de cuatro/seis/ocho, tareas y entregas, sabotajes, reportes, conversaciones, votación y ganador. La práctica libre sigue siendo independiente. También se sustituyen los bloques oscuros por tabiques claros y sombras suaves, y se compactan misiones y acciones en celular. [Alcance y comprobaciones](taller-bots-paredes-2026-12-06.md).
+
+La siguiente validación es el equilibrio con personas y dispositivos reales. La manipulación visual más rica de misiones, ritmo configurable y nuevas frases continúan como mejoras futuras; no se consideran terminadas por esta entrega.

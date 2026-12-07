@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Settings2 } from "lucide-react";
 import { createJoystickInput, readTouchSettings, saveTouchSettings, TOUCH_MEDIA } from "./touchControls.js";
 
-export function DeductionOverlay({ children, label, onClose }) {
+export function DeductionOverlay({ children, label, onClose, className="" }) {
   const ref = useRef(null), closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -24,7 +24,7 @@ export function DeductionOverlay({ children, label, onClose }) {
       target?.focus({ preventScroll: true });
     };
   }, []);
-  return <div className="deduction-overlay" ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
+  return <div className={`deduction-overlay ${className}`} ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
 }
 const noop = () => {};
 
@@ -77,7 +77,7 @@ export function WorkshopJoystick({ pointers, onChange = noop, disabled = false }
 
 // Kept separate from detection so the real touch UI can be exercised in a
 // development harness without enabling it in a narrow desktop window.
-export function TouchMovementControls({ pointers, onChange = noop, disabled = false, settingsOpen, onSettingsChange, practice = false }) {
+export function TouchMovementControls({ pointers, onChange = noop, disabled = false, settingsOpen, onSettingsChange, practice = false, localBots = false }) {
   const root = useRef(null);
   const [settings, setSettings] = useState(() => { try { return readTouchSettings(localStorage); } catch { return readTouchSettings(null); } });
   useEffect(() => { if (disabled && settingsOpen) onSettingsChange(false); }, [disabled, settingsOpen, onSettingsChange]);
@@ -99,7 +99,7 @@ export function TouchMovementControls({ pointers, onChange = noop, disabled = fa
       <label>Movimiento<select value={settings.mode} onChange={e => update("mode", e.target.value)}><option value="joystick">Joystick · arrastrar</option><option value="dpad">Cruceta · botones</option></select></label>
       <label>Lado de la pantalla<select value={settings.side} onChange={e => update("side", e.target.value)}><option value="left">Izquierda</option><option value="right">Derecha</option></select></label>
       <label>Tamaño<select value={settings.size} onChange={e => update("size", e.target.value)}><option value="normal">Normal</option><option value="large">Grande</option></select></label>
-      <p className="workshop-touch-online-note">{practice ? "La práctica está en pausa mientras ajustas los controles." : "En línea, la ronda continúa mientras ajustas los controles."}</p><button className="deduction-button" onClick={() => onSettingsChange(false)}>Listo, volver al mapa</button>
+      <p className="workshop-touch-online-note">{practice ? "La práctica está en pausa mientras ajustas los controles." : localBots ? "Los bots siguen jugando mientras ajustas los controles. Usa Pausa para detener la partida." : "En línea, la ronda continúa mientras ajustas los controles."}</p><button className="deduction-button" onClick={() => onSettingsChange(false)}>Listo, volver al mapa</button>
     </section></DeductionOverlay>}
   </div>;
 }

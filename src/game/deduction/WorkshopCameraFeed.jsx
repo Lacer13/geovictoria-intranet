@@ -15,7 +15,7 @@ export default function WorkshopCameraFeed({feed,map}) {
       <RoomSurface zone={zone} theme={map.theme} id={id}/><RoomDressing zone={zone} theme={map.theme}/>
       {map.obstacles.filter(o=>o.room===zone.id).map((o,i)=><WorkshopFurniture key={i} item={o} theme={map.theme} staticView/>)}
       <CameraFixture camera={feed} active/>
-      <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill="#092324" opacity=".8" mask={`url(#${id}-coverage)`}/>
+      <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} fill="#29483e" opacity=".55" mask={`url(#${id}-coverage)`}/>
       {feed.bodies.map((b,i)=><g key={i}><circle cx={b.x} cy={b.y} r="15" fill="#e3ac7c"/><text x={b.x} y={b.y+7} textAnchor="middle" fill="#17292b" fontSize="22">!</text></g>)}
       {feed.players.map(p=><g key={p.id}><circle cx={p.x} cy={p.y} r="23" fill="#173e37" stroke={p.color} strokeWidth="3"/><image href={AREA_CHARACTERS.find(c=>c.id===p.character)?.thumbnail} x={p.x-24} y={p.y-32} width="48" height="48"/><text x={p.x} y={p.y+36} fontSize="19" fill="#fff5d9" textAnchor="middle" stroke="#102820" strokeWidth="4" paintOrder="stroke">{p.name}</text></g>)}
     </svg><p>{feed.players.length?`${feed.players.length} a la vista`:"Nadie a la vista"}{feed.bodies.length?" · Señal perdida detectada":""}</p>
