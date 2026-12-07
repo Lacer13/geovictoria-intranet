@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDeduction, deductionAction, deductionView, deductionProgress, stepDeduction } from "../src/game/deduction/rules.js";
+import { createDeduction, deductionAction, deductionView, deductionProgress, stepDeduction, REPORT_INTRO_SECONDS } from "../src/game/deduction/rules.js";
 import { advancePracticeFrame, createPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
 import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, mapForGame } from "../src/game/deduction/maps.js";
 import { taskDestination } from "../src/game/deduction/workshopTasks.js";
@@ -197,14 +197,14 @@ test("practice rehearses each sabotage without losing the round, and doors keep 
 test("meetings show the report area and who voted without exposing any vote target before closure",()=>{
   const g=round(),map=mapForGame(g),zone=map.zones[0],p=g.players[1];Object.assign(p,{x:zone.x+160,y:zone.y+180});g.bodies=[{id:3,x:p.x+10,y:p.y}];
   assert.equal(deductionAction(g,1,{kind:"report"}),true);let view=deductionView(g,1);assert.equal(view.meeting.reportArea,zone.label);assert.deepEqual(view.meeting.votedIds,[]);
-  assert.equal(deductionAction(g,1,{kind:"vote",target:0}),false);advance(g,20.1);assert.equal(deductionAction(g,1,{kind:"vote",target:0}),true);
+  assert.equal(deductionAction(g,1,{kind:"vote",target:0}),false);advance(g,REPORT_INTRO_SECONDS+20.1);assert.equal(deductionAction(g,1,{kind:"vote",target:0}),true);
   view=deductionView(g,2);assert.deepEqual(view.meeting.votedIds,[1]);assert.equal("votes" in view.meeting,false);assert.equal(view.meeting.hasVoted,false);assert.equal(g.lastVerdict,null);
   for(const id of [0,2,3])deductionAction(g,id,{kind:"vote",target:"skip"});assert.equal(g.phase,"verdict");assert.equal(g.lastVerdict.expelled,null);assert.equal(g.lastVerdict.votes.length,4);
 });
 
 test("reporting clears a noncritical failure and stale puzzles, while public messages remain rate limited",()=>{
   const g=round();startSabotage(g,mapForGame(g),"lights");g.players[1].puzzle={repairKind:"lights"};Object.assign(g.players[1],{x:1000,y:640});g.bodies=[{id:3,x:1000,y:640}];deductionAction(g,1,{kind:"report"});
-  assert.equal(g.sabotage,null);assert.equal(g.players[1].puzzle,null);
+  assert.equal(g.sabotage,null);assert.equal(g.players[1].puzzle,null);advance(g,REPORT_INTRO_SECONDS);
   assert.equal(deductionAction(g,1,{kind:"message",phrase:"skip"}),true);assert.equal(deductionAction(g,1,{kind:"message",phrase:"tasks"}),false);assert.equal(deductionView(g,1).meeting.messageIn,2);
 });
 

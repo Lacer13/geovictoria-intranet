@@ -89,6 +89,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
         <button disabled={!!game.sabotage} onClick={e=>{neutral();setSabotagePicker(true);closeOptions(e);}}>Ensayar sabotajes</button>
         {game.sabotage&&<button onClick={e=>{practiceAction(model.current,"cancelSabotage");refresh();closeOptions(e);}}>Terminar ensayo de sabotaje</button>}
         <button onClick={e=>{neutral();setMeetingDemo(true);closeOptions(e);}}>Ensayar reunión y votos</button>
+        <button onClick={e=>{neutral();setMeetingDemo("report");closeOptions(e);}}>Ver animación de reporte</button>
         <button onClick={e=>{neutral();setSignalDemo("victim");closeOptions(e);}}>Ver animación de señal</button>
         <button onClick={e=>{neutral();setSignalDemo("actor");closeOptions(e);}}>Ver animación del infiltrado</button>
         <button disabled={!destination} onClick={e=>{visit();closeOptions(e);}}>Visitar tarea elegida</button>
@@ -107,7 +108,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     {planShown&&!paused&&<DeductionOverlay label="Plano del taller" onClose={()=>setPlanShown(false)}><WorkshopPlan game={game} pinned={pinned} practice onSelect={id=>{setPinned(id);setPlanShown(false);}} onClose={()=>setPlanShown(false)}/></DeductionOverlay>}
     {me.puzzle&&!paused&&<DeductionOverlay label="Misión interactiva" onClose={()=>{practiceAction(model.current,"cancelTask");refresh();}}><TaskPanel puzzle={me.puzzle} station={puzzleStation} send={values=>{practiceAction(model.current,"taskStep",values);refresh();}} close={()=>{practiceAction(model.current,"cancelTask");refresh();}}/></DeductionOverlay>}
     {sabotagePicker&&<SabotagePicker practice onClose={()=>setSabotagePicker(false)} onSelect={kind=>{practiceAction(model.current,"sabotage",{sabotageKind:kind});refresh();setSabotagePicker(false);setNotice("Ensayo iniciado. Sigue el objetivo de reparación; en Más opciones puedes terminar el ensayo.");}}/>}
-    {meetingDemo&&<DeductionOverlay label="Ensayo de reunión" onClose={()=>setMeetingDemo(false)}><MeetingRehearsal name={name} character={character} mapId={mapId} onClose={()=>setMeetingDemo(false)}/></DeductionOverlay>}
+    {meetingDemo&&<DeductionOverlay label="Ensayo de reunión" onClose={()=>setMeetingDemo(false)}><MeetingRehearsal startWithReport={meetingDemo==="report"} name={name} character={character} mapId={mapId} onClose={()=>setMeetingDemo(false)}/></DeductionOverlay>}
     {signalDemo&&<SignalLossScene event={demoEvent} roster={[...game.roster,{id:1,name:"Guardián de ejemplo",character:character==="ordenia"?"conectia":"ordenia"}]} demo onContinue={()=>setSignalDemo(false)}/>}
     {paused&&!signalDemo&&<DeductionOverlay label="Práctica en pausa"><section className="deduction-role-card"><span className="deduction-eyebrow">A tu ritmo</span><h2>Práctica en pausa</h2><p>Tu recorrido está guardado mientras permanezcas aquí.</p><button className="deduction-button" onClick={()=>setPaused(false)}><Play size={17}/>Continuar explorando</button><button className="deduction-text-button" onClick={onExit}>Salir de práctica</button></section></DeductionOverlay>}
   </section>;

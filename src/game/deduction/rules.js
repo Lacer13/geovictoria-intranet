@@ -6,6 +6,8 @@ import { createWorkshopTask, pendingTaskTargets, completeWorkshopTask } from "./
 import { clearSabotage, expireNoncriticalSabotage, repairTargets, sabotageKind, sabotageSight, sabotageView, startSabotage } from "./workshopSabotage.js";
 import { clearDiscovery, discoveryAction, discoveryView, expireDiscovery } from "./workshopDiscovery.js";
 export const VERDICT_REVEAL_VERSION = 1;
+export const REPORT_SCENE_VERSION = 1;
+export const REPORT_INTRO_SECONDS = 3;
 export const DEDUCTION = Object.freeze({ minPlayers: 4, maxPlayers: 8, width: 1000, height: 640, radius: 18, speed: 150, reveal: 5, discussion: 20, voting: 25, verdict: 5, task: 2.5, killCooldown: 25, sabotageCooldown: 40, critical: 45, emergencyCooldown: 30, duration: 480 });
 export const DEDUCTION_CHARACTERS = ["tecnoia", "ordenia", "balance", "conectia", "norte", "cierreia", "festivia", "aliania", "prisma", "armonia", "radaria", "agilia"];
 export const PLAYER_COLORS = ["#83c9f0", "#f0c76c", "#f292a3", "#8ed5aa", "#c4a3ef", "#eea66f", "#7ee0d5", "#d4df80"];
@@ -33,9 +35,10 @@ function startMeeting(g, p, body) {
   clearDiscovery(g);
   if (g.sabotage && sabotageKind(g) !== "energy") clearSabotage(g);
   g.signalEvents = [];
-  g.phase = "meeting"; g.phaseEndsAt = g.time + DEDUCTION.discussion + DEDUCTION.voting;
+  const introUntil=g.time+(body?REPORT_INTRO_SECONDS:0);
+  g.phase = "meeting"; g.phaseEndsAt = introUntil + DEDUCTION.discussion + DEDUCTION.voting;
   const area = body && getWorkshopMap(g.mapId).zones.find(z=>body.x>=z.x&&body.x<=z.x+z.w&&body.y>=z.y&&body.y<=z.y+z.h)?.label;
-  g.meeting = { startedAt: g.time, caller: p.id, kind: body ? "report" : "emergency", body: body?.id ?? null, reportArea: body ? area || "Pasillos del taller" : null, discussionUntil: g.time + DEDUCTION.discussion, votes: {}, messages: [] };
+  g.meeting = { startedAt: g.time, introUntil, caller: p.id, kind: body ? "report" : "emergency", body: body?.id ?? null, reportArea: body ? area || "Pasillos del taller" : null, discussionUntil: introUntil + DEDUCTION.discussion, votes: {}, messages: [] };
   for (const member of g.players) { member.channel = null; member.puzzle = null; member.moving = false; }
 }
 function resolveMeeting(g) {
@@ -53,7 +56,7 @@ export function deductionAction(g, id, action) {
   const map = mapForGame(g);
   const p = participant(g, id); if (!p || !action || typeof action.kind !== "string" || g.phase === "finished") return false;
   if (g.phase === "meeting") {
-    if (!p.alive) return false;
+    if (!p.alive || !g.meeting || g.time + 1e-8 < (g.meeting.introUntil || 0)) return false;
     if (action.kind === "vote") {
       if (g.time < g.meeting.discussionUntil || Object.hasOwn(g.meeting.votes, id) || !(action.target === "skip" || Number.isInteger(action.target) && participant(g, action.target)?.alive)) return false;
       g.meeting.votes[id] = action.target;
@@ -136,6 +139,7 @@ export function stepDeduction(g, inputs = {}, dt = .05) {
 export function deductionView(g, id) {
   const p = participant(g, id); if (!p) return null;
   const map = mapForGame(g);
+  const introRemaining=Math.min(REPORT_INTRO_SECONDS,Math.max(0,(g.meeting?.introUntil||0)-g.time));
   const publicPhase = ["meeting", "verdict", "finished"].includes(g.phase), vision = !p.alive || publicPhase ? Infinity : sabotageSight(g);
   return { mapId: map.id, phase: g.phase, time: g.time, countdown: Math.max(0, Math.ceil(g.phaseEndsAt - g.time)), remaining: Math.max(0, Math.ceil(DEDUCTION.duration - g.playTime)), progress: deductionProgress(g), winner: g.winner, reason: g.reason,
     discovery: discoveryView(g,p,vision),
@@ -145,7 +149,7 @@ export function deductionView(g, id) {
     players: g.players.filter(m => (m.alive || m.id === id) && distance(m, p) <= vision && (!p.alive || publicPhase || canSeeOnMap(map, p, m))).map(m => ({ id: m.id, x: m.x, y: m.y, moving: m.moving, alive: m.alive, facing: m.facing || 1, working: !!(m.channel || m.puzzle) })),
     bodies: g.bodies.filter(b => distance(b, p) <= vision && (!p.alive || publicPhase || canSeeOnMap(map, p, b))).map(b => ({ ...b })), vision: Number.isFinite(vision) ? vision : Math.hypot(map.width, map.height),
     closedDoors: [...(g.sabotage?.closedDoors || [])], sabotage: sabotageView(g),
-    meeting: g.phase === "meeting" ? { startedAt: g.meeting.startedAt, caller: g.meeting.caller, kind: g.meeting.kind, body: g.meeting.body, reportArea:g.meeting.reportArea, discussionRemaining: Math.max(0, Math.ceil(g.meeting.discussionUntil - g.time)), messageIn:Math.max(0,Math.ceil(p.messageAt-g.time)), votedIds:Object.keys(g.meeting.votes).map(Number), votesCast: Object.keys(g.meeting.votes).length, hasVoted: Object.hasOwn(g.meeting.votes, id), eligible: g.players.filter(m => m.alive).length, messages: g.meeting.messages.map(m => ({ ...m })) } : null,
+    meeting: g.phase === "meeting" ? { startedAt: g.meeting.startedAt, introRemaining:introRemaining<1e-8?0:introRemaining, caller: g.meeting.caller, kind: g.meeting.kind, body: g.meeting.body, reportArea:g.meeting.reportArea, discussionRemaining: Math.max(0, Math.ceil(g.meeting.discussionUntil - g.time - 1e-8)), messageIn:Math.max(0,Math.ceil(p.messageAt-g.time)), votedIds:Object.keys(g.meeting.votes).map(Number), votesCast: Object.keys(g.meeting.votes).length, hasVoted: Object.hasOwn(g.meeting.votes, id), eligible: g.players.filter(m => m.alive).length, messages: g.meeting.messages.map(m => ({ ...m })) } : null,
     lastVerdict: g.lastVerdict ? structuredClone(g.lastVerdict) : null };
 }
 
