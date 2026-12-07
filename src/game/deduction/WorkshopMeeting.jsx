@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, MessageCircle, Vote } from "lucide-react";
 import { AREA_CHARACTERS } from "../roster.js";
 import { createDeduction, deductionAction, deductionView, stepDeduction } from "./rules.js";
+import WorkshopReport from "./WorkshopReport.jsx";
 import { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 export { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 import { getWorkshopMap } from "./maps.js";
@@ -10,13 +11,16 @@ const portrait = id => AREA_CHARACTERS.find(c=>c.id===id)?.thumbnail;
 export default function WorkshopMeeting({ game, act, connected=true, onLeave, onPause, rehearsal=false }) {
   const [vote,setVote]=useState(null),[target,setTarget]=useState(""),[area,setArea]=useState(getWorkshopMap(game.mapId).stations[0].id);
   const [panel,setPanel]=useState("conversation");
-  const feed=useRef(null),meeting=game.meeting,live=game.roster.filter(p=>p.alive),caller=game.roster.find(p=>p.id===meeting.caller);
+  const heading=useRef(null),feed=useRef(null),meeting=game.meeting,live=game.roster.filter(p=>p.alive),caller=game.roster.find(p=>p.id===meeting.caller);
+  const reporting=meeting.kind==="report"&&meeting.introRemaining>0;
   const discussing=meeting.discussionRemaining>0,canVote=game.self.alive&&!discussing&&!meeting.hasVoted&&connected;
   const canMessage=game.self.alive&&connected&&!meeting.messageIn, selected=live.find(p=>p.id===vote);
   useEffect(()=>{ if(feed.current) feed.current.scrollTop=feed.current.scrollHeight; },[meeting.messages.length]);
   useEffect(()=>{if(!discussing)setPanel("voting");},[discussing]);
+  useEffect(()=>{if(!reporting)heading.current?.focus({preventScroll:true});},[reporting]);
+  if(reporting)return <WorkshopReport game={game} rehearsal={rehearsal} onPause={onPause}/>;
   return <section className="deduction-meeting workshop-meeting" aria-labelledby="deduction-meeting-title">
-    <header><span className="deduction-eyebrow">{rehearsal?"Ensayo · participantes de ejemplo":"Hablemos antes de votar"}</span><h2 id="deduction-meeting-title">{meeting.kind==="report"?"Se reportó una señal perdida":"Reunión del equipo"}</h2>{onPause&&<button className="bot-meeting-pause" onClick={onPause}>Pausar partida con bots</button>}<p><strong>{caller.name}</strong> {meeting.kind==="report"?`reportó la señal de ${game.roster.find(p=>p.id===meeting.body)?.name} en ${meeting.reportArea}.`:"convocó una reunión en la plaza."}</p></header>
+    <header><span className="deduction-eyebrow">{rehearsal?"Ensayo · participantes de ejemplo":"Hablemos antes de votar"}</span><h2 ref={heading} tabIndex={-1} id="deduction-meeting-title">{meeting.kind==="report"?"Se reportó una señal perdida":"Reunión del equipo"}</h2>{onPause&&<button className="bot-meeting-pause" onClick={onPause}>Pausar partida con bots</button>}<p><strong>{caller.name}</strong> {meeting.kind==="report"?`reportó la señal de ${game.roster.find(p=>p.id===meeting.body)?.name} en ${meeting.reportArea}.`:"convocó una reunión en la plaza."}</p></header>
     <ol className="meeting-phases" aria-label="Etapas de la reunión"><li className={discussing?"is-current":"is-complete"}><MessageCircle size={16}/>1. Conversar</li><li className={!discussing?"is-current":""}><Vote size={16}/>2. Votar</li><li>3. Resultado</li></ol>
     <div className="meeting-clock"><strong>{discussing?"Compartan lo que vieron":"Elijan con la información del equipo"}</strong><span>{discussing?meeting.discussionRemaining:game.countdown} s</span></div>
     {!connected&&<p className="deduction-notice" role="status">Recuperando conexión. La ronda continúa; espera a reconectar para votar.</p>}
@@ -34,13 +38,13 @@ export default function WorkshopMeeting({ game, act, connected=true, onLeave, on
   </section>;
 }
 
-function rehearsalModel(name,character,mapId) {
+function rehearsalModel(name,character,mapId,report=false) {
   const g=createDeduction([{id:0,name:name||"Tú",character},{id:1,name:"Ejemplo azul",character:"conectia"},{id:2,name:"Ejemplo verde",character:"armonia"},{id:3,name:"Ejemplo dorado",character:"cierreia"}],3,mapId);
-  g.phase="playing";g.time=30;g.playTime=25;deductionAction(g,0,{kind:"meeting"});
+  g.phase="playing";g.time=30;g.playTime=25;if(report){const spot=getWorkshopMap(mapId).stations.find(s=>s.id==="regalos");Object.assign(g.players[0],{x:spot.x,y:spot.y});g.players[1].alive=false;g.bodies=[{id:1,x:g.players[0].x,y:g.players[0].y}];deductionAction(g,0,{kind:"report"});}else deductionAction(g,0,{kind:"meeting"});
   return g;
 }
-export function MeetingRehearsal({name,character,mapId,onClose}) {
-  const model=useRef(null);if(!model.current)model.current=rehearsalModel(name,character,mapId);
+export function MeetingRehearsal({name,character,mapId,onClose,startWithReport=false}) {
+  const model=useRef(null);if(!model.current)model.current=rehearsalModel(name,character,mapId,startWithReport);
   const [game,setGame]=useState(()=>deductionView(model.current,0));
   const refresh=()=>setGame(deductionView(model.current,0));
   useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden){stepDeduction(model.current,{},.25);setGame(deductionView(model.current,0));}},250);return()=>clearInterval(timer);},[]);
@@ -56,5 +60,5 @@ export function MeetingRehearsal({name,character,mapId,onClose}) {
     refresh();
   };
   const examples=<details className="rehearsal-scenes"><summary>Ver escenas de expulsión</summary><div><button onClick={()=>preview("infiltrator")}>Expulsar al infiltrado de ejemplo</button><button onClick={()=>preview("guardian")}>Expulsar a un guardián de ejemplo</button><button onClick={()=>preview("tie")}>Ver un empate de ejemplo</button></div></details>;
-  return <div className="meeting-rehearsal">{game.phase==="meeting"?<><WorkshopMeeting game={game} act={act} onLeave={onClose} rehearsal/><div className="rehearsal-actions">{game.meeting.discussionRemaining>0&&<button className="rehearsal-next deduction-button" onClick={()=>{while(model.current.time<model.current.meeting.discussionUntil)stepDeduction(model.current,{},.25);refresh();}}>Ensayar votación ahora</button>}{examples}</div></>:game.phase==="verdict"?<WorkshopVerdict game={game} rehearsal/>:<section className="deduction-role-card"><h2>Ensayo terminado</h2><p>Los participantes y votos eran ejemplos. Tu recorrido y tus tareas no cambiaron.</p>{examples}<button className="deduction-button" onClick={onClose}>Volver al recorrido</button></section>}</div>;
+  return <div className="meeting-rehearsal">{game.phase==="meeting"?<><WorkshopMeeting game={game} act={act} onLeave={onClose} rehearsal/><div className="rehearsal-actions" hidden={game.meeting.introRemaining>0}>{game.meeting.discussionRemaining>0&&<button className="rehearsal-next deduction-button" onClick={()=>{while(model.current.time<model.current.meeting.discussionUntil)stepDeduction(model.current,{},.25);refresh();}}>Ensayar votación ahora</button>}{examples}</div></>:game.phase==="verdict"?<WorkshopVerdict game={game} rehearsal/>:<section className="deduction-role-card"><h2>Ensayo terminado</h2><p>Los participantes y votos eran ejemplos. Tu recorrido y tus tareas no cambiaron.</p>{examples}<button className="deduction-button" onClick={onClose}>Volver al recorrido</button></section>}</div>;
 }

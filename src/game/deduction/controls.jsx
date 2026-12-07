@@ -7,6 +7,9 @@ export function DeductionOverlay({ children, label, onClose, className="" }) {
   closeRef.current = onClose;
   useEffect(() => {
     const node = ref.current, previous = document.activeElement, root = node.closest(".deduction");
+    // A toolbar popup can make a clipped fullscreen parent scroll sideways.
+    // Keep dialogs anchored to the game viewport instead of that stale offset.
+    if(root?.classList.contains("deduction-match"))root.scrollTo({left:0,top:0,behavior:"instant"});
     node.focus({ preventScroll: true });
     const trap = event => {
       if (event.key === "Escape" && closeRef.current) { event.preventDefault(); event.stopPropagation(); closeRef.current(); return; }

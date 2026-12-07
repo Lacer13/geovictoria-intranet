@@ -191,3 +191,9 @@ Implementada una primera partida individual completa con bots: tres mapas, tres 
 La siguiente validación es el equilibrio con personas y dispositivos reales. La manipulación visual más rica de misiones, ritmo configurable y nuevas frases continúan como mejoras futuras; no se consideran terminadas por esta entrega.
 
 Publicada la entrega de bots, paredes y estaciones reconocibles mediante el PR #39 el 6 de diciembre. Cliente y Render usan mapas versión 7; 270 pruebas y CI aprobadas. [Registro de publicación](releases/taller-bots-production-2026-12-06.json).
+
+## Primera tanda de misiones manipulables y reporte · 7 de diciembre de 2026
+
+Implementadas la conexión de cables por arrastre, clasificación física de paquetes con lazo centrado y palanca de energía, con alternativas de toque y teclado. El reporte de una señal añade una escena compartida de tres segundos antes de los veinte segundos de conversación; incluye bots, recuperación y demostración de práctica. [Detalle y comprobaciones](taller-misiones-reporte-2026-12-07.md).
+
+Las otras familias de misiones conservan su interfaz. Siguen pendientes su siguiente tanda de manipulación, el equilibrio con personas y teléfonos reales y el ritmo configurable.

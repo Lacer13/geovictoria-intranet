@@ -33,6 +33,7 @@ function suspicions(view,brain) {
 }
 function meetingDecision(view,brain) {
   const meeting=view.meeting,elapsed=view.time-meeting.startedAt;
+  if(meeting.introRemaining>0)return null;
   if(brain.meetingAt!==meeting.startedAt){brain.meetingAt=meeting.startedAt;brain.spoke=false;brain.route=null;}
   const ranked=suspicions(view,brain);
   if(!brain.spoke&&elapsed>=1+brain.id*1.2&&!meeting.messageIn){
