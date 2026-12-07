@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Compass, Map as MapIcon, Pause, Play, RotateCcw } from "lucide-react";
 import { DeductionOverlay, MovementControls } from "./controls.jsx";
 import WorkshopMap from "./WorkshopMap.jsx";
+import WorkshopDisconnectedGuardian from "./WorkshopDisconnectedGuardian.jsx";
 import { DiscoveryAction, DiscoveryHelp, DiscoveryInspection, DiscoveryTravel } from "./WorkshopDiscovery.jsx";
 import { nearestDiscovery } from "./workshopDiscovery.js";
 import { createWorkshopMotion, workshopInput } from "./motion.js";
@@ -26,11 +27,12 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const [paused,setPaused]=useState(false),[planShown,setPlanShown]=useState(false),[touchSettingsOpen,setTouchSettingsOpen]=useState(false);
   const [overview,setOverview]=useState(false),[limitedVision,setLimitedVision]=useState(true),[pinned,setPinned]=useState("energia");
   const [signalDemo,setSignalDemo]=useState(false),[sabotagePicker,setSabotagePicker]=useState(false),[meetingDemo,setMeetingDemo]=useState(false);
+  const [disconnectedDemo,setDisconnectedDemo]=useState(false);
   const [notice,setNotice]=useState("Acércate a cualquier estación con tareas pendientes. Seleccionar una misión solo marca el camino.");
   const [ambient,toggleAmbient]=useWorkshopAmbience();
   const demoEvent={id:"practice-signal",actor:signalDemo==="actor"?0:1,target:signalDemo==="actor"?1:0,age:0,perspective:signalDemo};
   const motion=useRef(null);if(!motion.current) motion.current=createWorkshopMotion();
-  const solving=!!game.self.puzzle||!!game.discovery?.inspection||!!game.discovery?.travel, suspended=paused||planShown||signalDemo||touchSettingsOpen||sabotagePicker||meetingDemo||discoveryHelp;
+  const solving=!!game.self.puzzle||!!game.discovery?.inspection||!!game.discovery?.travel, suspended=paused||planShown||signalDemo||touchSettingsOpen||sabotagePicker||meetingDemo||discoveryHelp||disconnectedDemo;
   blockedInput.current=suspended||solving;
   const readInput=useCallback(()=>document.hidden||blockedInput.current?{x:0,y:0}:workshopInput(keys.current,pointers.current),[]);
   const neutral=useCallback(()=>{keys.current.clear();pointers.current.clear();},[]);
@@ -90,6 +92,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
         {game.sabotage&&<button onClick={e=>{practiceAction(model.current,"cancelSabotage");refresh();closeOptions(e);}}>Terminar ensayo de sabotaje</button>}
         <button onClick={e=>{neutral();setMeetingDemo(true);closeOptions(e);}}>Ensayar reunión y votos</button>
         <button onClick={e=>{neutral();setMeetingDemo("report");closeOptions(e);}}>Ver animación de reporte</button>
+        <button onClick={e=>{neutral();setDisconnectedDemo(true);closeOptions(e);}}>Ver personaje desconectado</button>
         <button onClick={e=>{neutral();setSignalDemo("victim");closeOptions(e);}}>Ver animación de señal</button>
         <button onClick={e=>{neutral();setSignalDemo("actor");closeOptions(e);}}>Ver animación del infiltrado</button>
         <button disabled={!destination} onClick={e=>{visit();closeOptions(e);}}>Visitar tarea elegida</button>
@@ -109,6 +112,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     {me.puzzle&&!paused&&<DeductionOverlay label="Misión interactiva" onClose={()=>{practiceAction(model.current,"cancelTask");refresh();}}><TaskPanel puzzle={me.puzzle} station={puzzleStation} send={values=>{practiceAction(model.current,"taskStep",values);refresh();}} close={()=>{practiceAction(model.current,"cancelTask");refresh();}}/></DeductionOverlay>}
     {sabotagePicker&&<SabotagePicker practice onClose={()=>setSabotagePicker(false)} onSelect={kind=>{practiceAction(model.current,"sabotage",{sabotageKind:kind});refresh();setSabotagePicker(false);setNotice("Ensayo iniciado. Sigue el objetivo de reparación; en Más opciones puedes terminar el ensayo.");}}/>}
     {meetingDemo&&<DeductionOverlay label="Ensayo de reunión" onClose={()=>setMeetingDemo(false)}><MeetingRehearsal startWithReport={meetingDemo==="report"} name={name} character={character} mapId={mapId} onClose={()=>setMeetingDemo(false)}/></DeductionOverlay>}
+    {disconnectedDemo&&<DeductionOverlay label="Demostración de personaje desconectado" onClose={()=>setDisconnectedDemo(false)}><section className="deduction-role-card"><span className="deduction-eyebrow">Ejemplo · Tu práctica se conserva</span><h2>Personaje desconectado</h2><svg viewBox="0 0 320 190" style={{width:"100%",height:190}} role="img" aria-label="Ejemplo de guardián inactivo con icono de desconexión y etiqueta Desconectado"><g transform="translate(160,85) scale(1.3)"><WorkshopDisconnectedGuardian character={character} color={me.color} name="Guardián de ejemplo"/></g></svg><p>Tras una desactivación, el personaje queda inmóvil en el mapa. Acércate y usa Reportar para reunir al equipo.</p><button className="deduction-button" onClick={()=>setDisconnectedDemo(false)}>Volver a la práctica</button></section></DeductionOverlay>}
     {signalDemo&&<SignalLossScene event={demoEvent} roster={[...game.roster,{id:1,name:"Guardián de ejemplo",character:character==="ordenia"?"conectia":"ordenia"}]} demo onContinue={()=>setSignalDemo(false)}/>}
     {paused&&!signalDemo&&<DeductionOverlay label="Práctica en pausa"><section className="deduction-role-card"><span className="deduction-eyebrow">A tu ritmo</span><h2>Práctica en pausa</h2><p>Tu recorrido está guardado mientras permanezcas aquí.</p><button className="deduction-button" onClick={()=>setPaused(false)}><Play size={17}/>Continuar explorando</button><button className="deduction-text-button" onClick={onExit}>Salir de práctica</button></section></DeductionOverlay>}
   </section>;

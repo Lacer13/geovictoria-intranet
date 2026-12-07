@@ -81,7 +81,10 @@ export function discoveryView(g,p,vision=280) {
       else inspection.feeds=f.cameras.map(camera=>{
         const range=g.sabotage?.kind==="lights"?90:camera.range;
         const visible=m=>cameraSees(map,camera,m,range);
-        return{...camera,range,players:g.players.filter(m=>m.alive&&visible(m)).map(m=>({id:m.id,x:m.x,y:m.y,name:m.name,character:m.character,color:m.color})),bodies:(g.bodies||[]).filter(visible).map(b=>({x:b.x,y:b.y}))};
+        return{...camera,range,players:g.players.filter(m=>m.alive&&visible(m)).map(m=>({id:m.id,x:m.x,y:m.y,name:m.name,character:m.character,color:m.color})),bodies:(g.bodies||[]).filter(visible).map(b=>{
+          const owner=g.players.find(m=>m.id===b.id);
+          return{x:b.x,y:b.y,...(owner?{character:owner.character,color:owner.color}:{})};
+        })};
       });
     }
   }
