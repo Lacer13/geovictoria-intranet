@@ -4,10 +4,11 @@ import { taskDescription } from "./workshopTasks.js";
 import { roomVisual } from "./workshopVisuals.js";
 
 const TASK_ICONS = { luces:Lightbulb, regalos:Gift, energia:BatteryCharging, envios:Truck, antena:Radio, faro:Telescope, archivo:Archive };
-export default function WorkshopTasks({ map, me, activeId, onSelect, communicationsDown, roleControl, practice=false }) {
+export default function WorkshopTasks({ map, me, activeId, onSelect, communicationsDown, roleControl, mode="classic", practice=false }) {
   const current=useRef(null);
   const [expanded,setExpanded]=useState(false),cardsId=useId();
   useEffect(()=>{const node=current.current;if(node&&node.parentElement.scrollWidth>node.parentElement.clientWidth)node.scrollIntoView({block:"nearest",inline:"center",behavior:"instant"});},[activeId]);
+  if(mode==="pursuit"&&me.role==="infiltrator")return <aside className="deduction-tasks workshop-task-list workshop-pursuit-objective" aria-label="Tu objetivo de persecución">{roleControl}<header className="workshop-task-heading"><h2>Persecución</h2></header><p>Desactiva a todos antes del final. Tu visión es más amplia, pero las paredes siguen ocultando a quienes escapan.</p><small>Q o Desactivar · Sin misiones, sabotajes ni reuniones.</small></aside>;
   const done=me.tasks.filter(t=>t.done).length;
   return <aside className={`deduction-tasks workshop-task-list ${practice?"practice-tasks":""}`} data-expanded={expanded} aria-label={practice?"Tareas para explorar":"Tus misiones"}>
     {roleControl}

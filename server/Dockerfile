@@ -5,6 +5,7 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY server/arena.mjs ./server/arena.mjs
 COPY server/deduction.mjs ./server/deduction.mjs
 COPY src/game/arenaSimulation.js ./src/game/arenaSimulation.js
+COPY src/game/deduction/pursuitMode.js ./src/game/deduction/pursuitMode.js
 COPY src/game/deduction/matchConfig.js ./src/game/deduction/matchConfig.js
 COPY src/game/deduction/specialRoles.js ./src/game/deduction/specialRoles.js
 COPY src/game/deduction/meetingMessages.js ./src/game/deduction/meetingMessages.js

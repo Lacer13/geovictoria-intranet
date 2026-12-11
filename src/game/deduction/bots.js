@@ -55,6 +55,12 @@ export function botDecision(view,brain) {
   const me=view.self,map=mapForGame(view),input=still();
   if(view.phase==="meeting")return {input,action:me.alive?meetingDecision(view,brain):null};
   if(view.phase!=="playing")return {input};
+  const pursuer=view.mode==="pursuit"&&me.role==="guardian"&&me.alive?view.players.find(p=>view.roster.find(m=>m.id===p.id)?.role==="infiltrator"):null;
+  if(pursuer&&distance(me,pursuer)<240){
+    if(me.puzzle)return {input,action:{kind:"cancelTask"}};
+    const escape=map.stations.slice().sort((a,b)=>distance(b,pursuer)-distance(a,pursuer))[0];
+    return {input:botDirection(map,me,escape,brain)};
+  }
   if(me.puzzle){
     if(view.time<brain.nextStep)return {input};brain.nextStep=view.time+1.2+random(brain)*.8;
     return {input,action:{kind:"taskStep",attempt:me.puzzle.attempt,step:me.puzzle.step,value:me.puzzle.target}};
@@ -65,7 +71,7 @@ export function botDecision(view,brain) {
     if(target&&view.sabotage?.kind!=="communications")return {input,action:{kind:"ability",target:target.id}};
     if(me.special.id==="technician"&&["lights","communications"].includes(view.sabotage?.kind)&&repairTargets(map,view.sabotage).some(t=>near(view,me,t,64)))return {input,action:{kind:"ability"}};
   }
-  const body=me.alive&&view.bodies.filter(b=>near(view,me,b,80)).sort((a,b)=>distance(me,a)-distance(me,b))[0];
+  const body=view.mode!=="pursuit"&&me.alive&&view.bodies.filter(b=>near(view,me,b,80)).sort((a,b)=>distance(me,a)-distance(me,b))[0];
   if(body){
     if(brain.bodyId!==body.id){brain.bodyId=body.id;brain.reportAt=view.time+1.3;}
     if(view.time>=brain.reportAt)return {input,action:{kind:"report"}};
@@ -75,14 +81,14 @@ export function botDecision(view,brain) {
     const candidates=view.players.filter(p=>p.id!==me.id&&p.alive&&!(me.allies||[]).includes(p.id)).sort((a,b)=>distance(me,a)-distance(me,b));
     if(!me.killIn&&candidates[0]&&near(view,me,candidates[0],66)){
       const witnesses=candidates.filter(p=>p.id!==candidates[0].id&&distance(p,candidates[0])<=view.vision);
-      if(!witnesses.length||random(brain)<.08)return {input,action:{kind:"eliminate"}};
+      if(view.mode==="pursuit"||!witnesses.length||random(brain)<.08)return {input,action:{kind:"eliminate"}};
     }
-    if(!me.sabotageIn&&!view.sabotage&&view.time>=brain.nextSabotage){brain.nextSabotage=view.time+45;return {input,action:{kind:"sabotage",sabotageKind:["lights","communications","doors","energy"][Math.floor(random(brain)*4)]}};}
-    if(!me.killIn&&candidates.length){const p=candidates[0];return {input:botDirection(map,me,p,brain,40)};}
+    if(view.mode!=="pursuit"&&!me.sabotageIn&&!view.sabotage&&view.time>=brain.nextSabotage){brain.nextSabotage=view.time+45;return {input,action:{kind:"sabotage",sabotageKind:["lights","communications","doors","energy"][Math.floor(random(brain)*4)]}};}
+    if((view.mode==="pursuit"||!me.killIn)&&candidates.length){const p=candidates[0];return {input:botDirection(map,me,p,brain,40)};}
   }
   const repair=me.alive&&me.role==="guardian"&&repairTargets(map,view.sabotage).sort((a,b)=>distance(me,a)-distance(me,b))[0];
   if(repair){if(near(view,me,repair,60))return {input,action:{kind:"repair"}};return {input:botDirection(map,me,repair,brain)};}
-  if(me.alive&&me.role==="guardian"&&!view.sabotage&&!me.emergencyUsed&&!me.meetingIn&&Object.values(brain.suspects).some(s=>s>=5)){
+  if(view.mode!=="pursuit"&&me.alive&&me.role==="guardian"&&!view.sabotage&&!me.emergencyUsed&&!me.meetingIn&&Object.values(brain.suspects).some(s=>s>=5)){
     if(distance(me,map.meeting)<=80)return {input,action:{kind:"meeting"}};
     return {input:botDirection(map,me,map.meeting,brain,60)};
   }
@@ -102,7 +108,7 @@ export function botDecision(view,brain) {
   return {input:botDirection(map,me,brain.goal,brain)};
 }
 
-export function createBotMatch({name="",character="tecnoia",mapId="boreal",count=6,role="guardian",specialRoles=false,infiltrators=1,seed=1}={}) {
+export function createBotMatch({name="",character="tecnoia",mapId="boreal",count=6,role="guardian",specialRoles=false,infiltrators=1,mode="classic",seed=1}={}) {
   if(![4,6,8,10,12,15].includes(count)||!["guardian","infiltrator","random"].includes(role))throw Error("Configuración de bots no válida.");
   if(!DEDUCTION_CHARACTERS.includes(character))character="tecnoia";
   const available=DEDUCTION_CHARACTERS.filter(c=>c!==character),rng=createBotBrain(0,seed);
@@ -113,7 +119,7 @@ export function createBotMatch({name="",character="tecnoia",mapId="boreal",count
   // Preserve the original single-infiltrator seeded choice for existing bot rounds.
   if(infiltrators===1)selected[0]=first;
   const players=[{id:0,name:name.trim().slice(0,24)||"Tú",character},...Array.from({length:count-1},(_,i)=>({id:i+1,name:`${names[i]} · bot`,character:available[i%available.length]}))];
-  const game=createDeduction(players,selected,getWorkshopMap(mapId).id,{specialRoles,roleSeed:seed});
+  const game=createDeduction(players,selected,getWorkshopMap(mapId).id,{mode,specialRoles,roleSeed:seed});
   return {game,brains:players.slice(1).map(p=>createBotBrain(p.id,seed)),inputs:{},nextThink:0};
 }
 export function stepBotMatch(match,input=still(),dt=.05) {

@@ -8,7 +8,7 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
 | 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Publicado · PR #45 |
 | 4a. Grupos mayores | Hasta 15 participantes, uno o dos infiltrados, aliados privados y victoria/votación coherentes | Publicado · PR #46 |
-| 4b. Persecución | Modalidad diferenciada del clásico, sin reuniones ni roles secretos | Pendiente |
+| 4b. Persecución | Modalidad diferenciada del clásico, sin reuniones ni roles secretos | En revisión |
 
 Cada entrega requiere pruebas del portal, compilación, comprobación de interfaz, revisión en GitHub, publicación coordinada del servidor y cliente y verificación del enlace principal. Las reglas de Firestore y los planes de hosting se conservan. El equilibrio con grupos humanos y teléfonos físicos se registra como pendiente hasta realizar ese piloto.
 
@@ -51,3 +51,11 @@ Expulsar al primer infiltrado no acaba la partida. El veredicto indica cuántos 
 295 pruebas aprobadas, compilación y lint correctos. Incluyen admisión hasta 15 y rechazo del participante 16, mínimo de siete para dos infiltrados con WebSockets reales, roles privados, aliados, ambas expulsiones, paridad y tareas de apoyo; posiciones iniciales válidas en todos los mapas. Capacidad: `groupsVersion: 1`. La carga y el equilibrio con 15 dispositivos humanos quedan pendientes del piloto.
 
 Publicado: integración `bc99b75107f9e468add667476ccab494fe70fbb3`, Render Free `dep-dce5bd0473hc73bnkkig`, Hosting `bfd3b885dbaf49aa`. GitHub Actions del PR y main aprobados (48863234986 y 48863511488). Salud, 66 recursos y reglas comprobados. Prueba pública: crear y cerrar una sala de dos infiltrados, mínimo siete y máximo quince correctos. [Registro](releases/taller-grupos-production-2026-12-11.json).
+
+## Entrega 4b · Persecución
+
+Modalidad opcional para 4–15 personas o bots en los tres mapas. El perseguidor es conocido desde el comienzo: nombre en una franja compacta y marca propia cuando está a la vista. **El equipo gana por todas las misiones, incluidas las de apoyo, o resistiendo ocho minutos. El perseguidor debe desactivar a todos**; llegar a paridad no acaba esta modalidad. Sus posiciones siguen filtradas por distancia y paredes. Tiene visión de 420 unidades frente a 280; velocidad y recarga de desactivación se conservan.
+
+No hay reportes, reuniones, sabotajes, pasadizos, observación o habilidades especiales en esta modalidad; el servidor rechaza esas acciones y se ocultan sus controles. El perseguidor no tiene coartadas. Los bots escapan de perseguidores visibles, continúan sus misiones y apoyo, o persiguen sin detenerse a reportar señales. La modalidad se valida al crear y se conserva al reiniciar. Clásico sigue siendo el valor por defecto y mantiene roles privados y todas sus reglas.
+
+302 pruebas aprobadas, compilación y lint correctos. Se comprueban opciones incompatibles, visibilidad, acciones prohibidas, recarga, captura de los tres guardianes, supervivencia, misiones de apoyo, navegación de bots en todos los mapas y cuatro WebSockets reales con reinicio. Capacidad: `pursuitVersion: 1`. Equilibrio con personas y teléfonos físicos pendiente de piloto.

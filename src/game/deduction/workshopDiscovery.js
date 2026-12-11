@@ -9,7 +9,7 @@ const gateOccupied=(g,door)=>g.players.some(m=>m.alive&&m.x>door.x-24&&m.x<door.
 
 export function nearestDiscovery(game) {
   const map=mapForGame(game),me=game.self,features=map.discovery;
-  if(!features || !me.alive || game.phase!=="playing") return null;
+  if(!features || !me.alive || game.phase!=="playing" || game.mode==="pursuit") return null;
   const targets=[{...features.terminal,kind:"console"},...features.passages];
   return targets.filter(t=>gap(me,t)<=110&&canSeeOnMap(map,me,t)).sort((a,b)=>gap(me,a)-gap(me,b))[0] || null;
 }

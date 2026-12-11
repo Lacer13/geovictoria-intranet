@@ -17,6 +17,24 @@ const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `P
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
 
+test("pursuit network rooms share their mode and known pursuer, reject incompatible options and preserve it on reset",async()=>{
+  const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
+  try{
+    const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,host=await peer(url);peers.push(host);
+    host.send({t:"create",name:"Persecucion QA",character:"tecnoia",mode:"invalid"});assert.match((await host.wait(m=>m.t==="error")).message,/modalidad/);
+    host.send({t:"create",name:"Persecucion QA",character:"tecnoia",mode:"pursuit",infiltrators:2});assert.match((await host.wait(m=>m.t==="error"&&/Persecución/.test(m.message))).message,/perseguidor/);
+    host.send({t:"create",name:"Persecucion QA",character:"tecnoia",mode:"pursuit",mapId:"boreal"});const joined=await host.wait(m=>m.t==="joined");
+    for(let i=1;i<4;i++){const p=await peer(url);peers.push(p);p.send({t:"join",name:`Escapa ${i}`,character:"ordenia",code:joined.code,mode:"classic"});await p.wait(m=>m.t==="joined");}
+    for(const p of peers)p.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});
+    const states=await Promise.all(peers.map(p=>p.wait(m=>m.t==="state"&&m.game)));
+    for(const s of states){assert.equal(s.mode,"pursuit");assert.equal(s.game.mode,"pursuit");assert.equal(s.game.roster.filter(p=>p.role==="infiltrator").length,1);assert.equal(s.game.self.special,null);}
+    const room=server.deductionRooms.get(joined.code),g=room.game,guardian=g.players.find(p=>p.role==="guardian");g.phase="playing";g.time=30;g.playTime=25;g.nextEmergencyAt=0;Object.assign(guardian,getWorkshopMap("boreal").meeting);
+    peers[guardian.id].send({t:"act",round:room.round,action:"meeting"});await new Promise(r=>setTimeout(r,180));assert.equal(g.phase,"playing");assert.equal(g.meeting,null);
+    finishDeduction(g,"guardians","survival");host.send({t:"reset"});const reset=await host.wait(m=>m.t==="state"&&!m.game&&m.players.every(p=>!p.ready));assert.equal(reset.mode,"pursuit");
+    assert.equal((await(await fetch(`http://127.0.0.1:${server.server.address().port}/health`)).json()).pursuitVersion,1);
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
+
 test("two-infiltrator network rooms require seven ready people and retain private teammates across a reset",async()=>{
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
   try{
