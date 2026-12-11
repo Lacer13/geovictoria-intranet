@@ -17,6 +17,24 @@ const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `P
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
 
+test("two-infiltrator network rooms require seven ready people and retain private teammates across a reset",async()=>{
+  const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
+  try{
+    const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,host=await peer(url);peers.push(host);
+    host.send({t:"create",name:"Equipo amplio",character:"tecnoia",infiltrators:3});assert.match((await host.wait(m=>m.t==="error")).message,/dos infiltrados/);
+    host.send({t:"create",name:"Equipo amplio",character:"tecnoia",mapId:"aurora",infiltrators:2});const joined=await host.wait(m=>m.t==="joined");
+    for(let i=1;i<7;i++){
+      if(i===4){for(const p of peers)p.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});assert.match((await host.wait(m=>m.t==="error"&&/7 a 15/.test(m.message))).message,/7 a 15/);}
+      const p=await peer(url);peers.push(p);p.send({t:"join",name:`Amplio ${i}`,character:"ordenia",code:joined.code,infiltrators:1});await p.wait(m=>m.t==="joined");
+    }
+    for(const p of peers)p.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.length===7&&m.players.every(p=>p.ready));host.send({t:"start"});
+    const states=await Promise.all(peers.map(p=>p.wait(m=>m.t==="state"&&m.game)));assert.equal(states.filter(s=>s.game.self.role==="infiltrator").length,2);
+    for(const s of states){assert.equal(s.infiltrators,2);assert.equal(s.game.infiltratorCount,2);assert.equal(s.game.self.allies.length,s.game.self.role==="infiltrator"?1:0);assert.ok(s.game.roster.every(p=>!("role"in p)&&!("allies"in p)));}
+    finishDeduction(server.deductionRooms.get(joined.code).game,"guardians","tasks");host.send({t:"reset"});const reset=await host.wait(m=>m.t==="state"&&!m.game&&m.players.every(p=>!p.ready));assert.equal(reset.infiltrators,2);
+    assert.equal((await(await fetch(`http://127.0.0.1:${server.server.address().port}/health`)).json()).groupsVersion,1);
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
+
 test("network special-role setting is validated, shared in lobby, privately assigned and retained on reset", async()=>{
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
   try {
@@ -263,9 +281,9 @@ test("practice repair requires both nearby panels, has no countdown and restarts
   const fresh = createPractice(); assert.deepEqual(practiceView(fresh).progress, { done: 0, total: 6 }); assert.equal(fresh.players[0].x, 500);
 });
 
-test("deduction invitations are distinct from arena invitations and rooms require 4–8 distinct players", () => {
+test("deduction invitations are distinct from arena invitations and rooms require 4–15 distinct players", () => {
   assert.equal(gameViewFromHash("#deduccion"), "deduccion"); assert.equal(gameViewFromHash("#deduccion=ABCDEF12"), "deduccion"); assert.equal(gameViewFromHash("#sala=ABCDEF12"), "arena");
-  assert.throws(() => createDeduction(roster(3), 0)); assert.throws(() => createDeduction(roster(9), 0)); assert.throws(() => createDeduction(roster(4), 4));
+  assert.throws(() => createDeduction(roster(3), 0)); assert.throws(() => createDeduction(roster(16), 0)); assert.throws(() => createDeduction(roster(4), 4));
   const duplicate = roster(4); duplicate[3].id = 0; assert.throws(() => createDeduction(duplicate, 0));
   for (const n of [4, 8]) assert.equal(createDeduction(roster(n), 2).players.filter(p => p.role === "infiltrator").length, 1);
 });
@@ -436,15 +454,15 @@ test("real WebSocket snapshots deliver the victim, actor and witness effects wit
     const health=await fetch(`http://127.0.0.1:${server.server.address().port}/health`);assert.equal((await health.json()).signalEffectsVersion,1);
   } finally { for(const p of peers)p.ws.terminate();await server.close(); }
 });
-test("room admission prevents duplicate aliases, a ninth player and joins after start; invalid origins are rejected", async () => {
+test("room admission prevents duplicate aliases, a sixteenth player and joins after start; invalid origins are rejected", async () => {
   const server = createArenaServer(); await new Promise(r => server.server.listen(0, "127.0.0.1", r)); const url = `ws://127.0.0.1:${server.server.address().port}/deduccion`, peers = [];
   try {
     await assert.rejects(peer(url, "https://example.invalid"));
     const a = await peer(url); peers.push(a); a.send({ t: "create", name: "Equipo 0", character: "tecnoia" }); const joined = await a.wait(m => m.t === "joined");
     const duplicate = await peer(url); peers.push(duplicate); duplicate.send({ t: "join", code: joined.code, name: "equipo 0", character: "tecnoia" }); const aliasError = await duplicate.wait(m => m.t === "error"); assert.match(aliasError.message, /alias/);
     duplicate.send({ t: "ping", at: 123 }); assert.equal((await duplicate.wait(m => m.t === "pong")).at, 123); assert.equal(duplicate.messages.filter(m => m.t === "error").length, 1);
-    for (let i = 1; i < 8; i++) { const p = await peer(url); peers.push(p); p.send({ t: "join", code: joined.code, name: `Equipo ${i}`, character: "ordenia" }); await p.wait(m => m.t === "joined"); }
-    const ninth = await peer(url); peers.push(ninth); ninth.send({ t: "join", code: joined.code, name: "Persona extra", character: "tecnoia" }); assert.match((await ninth.wait(m => m.t === "error")).message, /ocho/);
+    for (let i = 1; i < 15; i++) { const p = await peer(url); peers.push(p); p.send({ t: "join", code: joined.code, name: `Equipo ${i}`, character: "ordenia" }); await p.wait(m => m.t === "joined"); }
+    const ninth = await peer(url); peers.push(ninth); ninth.send({ t: "join", code: joined.code, name: "Persona extra", character: "tecnoia" }); assert.match((await ninth.wait(m => m.t === "error")).message, /15/);
     const health = await fetch(`http://127.0.0.1:${server.server.address().port}/health`, { headers: { Origin: "http://127.0.0.1:5174" } }); assert.equal(health.headers.get("access-control-allow-origin"), "http://127.0.0.1:5174"); assert.deepEqual((await health.json()).modes, ["arena", "deduction"]);
   } finally { for (const p of peers) p.ws.terminate(); await server.close(); }
 });

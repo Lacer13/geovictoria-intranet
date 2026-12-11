@@ -2,11 +2,12 @@ import { createDeduction, deductionAction, deductionView, stepDeduction, DEDUCTI
 import { getWorkshopMap, mapForGame, canSeeOnMap } from "./maps.js";
 import { pendingTaskTargets } from "./workshopTasks.js";
 import { repairTargets } from "./workshopSabotage.js";
+import { chooseInfiltrators } from "./matchConfig.js";
 import { roleAbilityTarget } from "./specialRoles.js";
 import { botDirection } from "./botNavigation.js";
 
 const still=()=>({x:0,y:0});
-const names=["Mila","Leo","Nora","Bruno","Luna","Teo","Sol"];
+const names=["Mila","Leo","Nora","Bruno","Luna","Teo","Sol","Dani","Alex","Vera","Sami","Iris","Nico","Cora"];
 function random(brain){let x=brain.seed;x^=x<<13;x^=x>>>17;x^=x<<5;brain.seed=x>>>0;return brain.seed/4294967296;}
 export function createBotBrain(id,seed=1){return {id,seed:(seed+id*9749)>>>0||1,suspects:{},knownGuardians:[],seen:{},seenEvents:[],nextStep:0,nextSabotage:0,goal:null,goalAt:0,meetingAt:null};}
 const near=(view,a,b,range)=>distance(a,b)<=range&&canSeeOnMap(mapForGame(view),a,b);
@@ -30,7 +31,7 @@ function suspicions(view,brain) {
       scores[p.id]=Math.max(scores[p.id]||0,speakers.size*.85);
     }
   }
-  return view.roster.filter(p=>p.alive&&p.id!==view.self.id&&!brain.knownGuardians.includes(p.id)).map(p=>({id:p.id,score:scores[p.id]||0})).sort((a,b)=>b.score-a.score||a.id-b.id);
+  return view.roster.filter(p=>p.alive&&p.id!==view.self.id&&!(view.self.allies||[]).includes(p.id)&&!brain.knownGuardians.includes(p.id)).map(p=>({id:p.id,score:scores[p.id]||0})).sort((a,b)=>b.score-a.score||a.id-b.id);
 }
 function meetingDecision(view,brain) {
   const meeting=view.meeting,elapsed=view.time-meeting.startedAt;
@@ -71,7 +72,7 @@ export function botDecision(view,brain) {
     return {input};
   }
   if(me.role==="infiltrator"&&me.alive){
-    const candidates=view.players.filter(p=>p.id!==me.id&&p.alive).sort((a,b)=>distance(me,a)-distance(me,b));
+    const candidates=view.players.filter(p=>p.id!==me.id&&p.alive&&!(me.allies||[]).includes(p.id)).sort((a,b)=>distance(me,a)-distance(me,b));
     if(!me.killIn&&candidates[0]&&near(view,me,candidates[0],66)){
       const witnesses=candidates.filter(p=>p.id!==candidates[0].id&&distance(p,candidates[0])<=view.vision);
       if(!witnesses.length||random(brain)<.08)return {input,action:{kind:"eliminate"}};
@@ -101,13 +102,18 @@ export function botDecision(view,brain) {
   return {input:botDirection(map,me,brain.goal,brain)};
 }
 
-export function createBotMatch({name="",character="tecnoia",mapId="boreal",count=6,role="guardian",specialRoles=false,seed=1}={}) {
-  if(![4,6,8].includes(count)||!["guardian","infiltrator","random"].includes(role))throw Error("Configuración de bots no válida.");
+export function createBotMatch({name="",character="tecnoia",mapId="boreal",count=6,role="guardian",specialRoles=false,infiltrators=1,seed=1}={}) {
+  if(![4,6,8,10,12,15].includes(count)||!["guardian","infiltrator","random"].includes(role))throw Error("Configuración de bots no válida.");
   if(!DEDUCTION_CHARACTERS.includes(character))character="tecnoia";
   const available=DEDUCTION_CHARACTERS.filter(c=>c!==character),rng=createBotBrain(0,seed);
-  const infiltrator=role==="infiltrator"?0:role==="guardian"?1+Math.floor(random(rng)*(count-1)):Math.floor(random(rng)*count);
-  const players=[{id:0,name:name.trim().slice(0,24)||"Tú",character},...Array.from({length:count-1},(_,i)=>({id:i+1,name:`${names[i]} · bot`,character:available[i]}))];
-  const game=createDeduction(players,infiltrator,getWorkshopMap(mapId).id,{specialRoles,roleSeed:seed});
+  const first=role==="infiltrator"?0:role==="guardian"?1+Math.floor(random(rng)*(count-1)):Math.floor(random(rng)*count);
+  const selected=chooseInfiltrators(count,infiltrators,n=>Math.floor(random(rng)*n));
+  if(role==="infiltrator"&&!selected.includes(0))selected[0]=0;
+  if(role==="guardian"&&selected.includes(0)){const other=Array.from({length:count-1},(_,i)=>i+1).find(i=>!selected.includes(i));selected[selected.indexOf(0)]=other;}
+  // Preserve the original single-infiltrator seeded choice for existing bot rounds.
+  if(infiltrators===1)selected[0]=first;
+  const players=[{id:0,name:name.trim().slice(0,24)||"Tú",character},...Array.from({length:count-1},(_,i)=>({id:i+1,name:`${names[i]} · bot`,character:available[i%available.length]}))];
+  const game=createDeduction(players,selected,getWorkshopMap(mapId).id,{specialRoles,roleSeed:seed});
   return {game,brains:players.slice(1).map(p=>createBotBrain(p.id,seed)),inputs:{},nextThink:0};
 }
 export function stepBotMatch(match,input=still(),dt=.05) {
