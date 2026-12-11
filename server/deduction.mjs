@@ -13,7 +13,7 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
   const members = room => [...room.players.values()];
   const broadcast = room => {
     const players = members(room).map(p => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, connected: connected(p) }));
-    for (const p of members(room)) send(p.ws, { t: "state", motionVersion: 1, inputAck: p.appliedSeq ?? -1, mapId: room.mapId, code: room.code, round: room.round, host: room.host, players, game: room.game ? deductionView(room.game, p.id) : null });
+    for (const p of members(room)) send(p.ws, { t: "state", motionVersion: 1, inputAck: p.appliedSeq ?? -1, mapId: room.mapId, specialRoles: room.specialRoles, code: room.code, round: room.round, host: room.host, players, game: room.game ? deductionView(room.game, p.id) : null });
   };
   const hostTransfer = room => { if (!room.players.has(room.host) || !connected(room.players.get(room.host))) room.host = members(room).find(connected)?.id ?? members(room)[0]?.id ?? null; };
   const bind = (ws, room, p) => {
@@ -47,11 +47,12 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
         if (name.length < 2 || name.length > 24 || [...name].some(c => c.codePointAt(0) < 32 || c.codePointAt(0) === 127) || !DEDUCTION_CHARACTERS.includes(m.character)) return fail(ws, "Escribe un alias de 2 a 24 caracteres y elige un guardián.");
         let room;
         if (m.t === "create") {
+          if (m.specialRoles !== undefined && typeof m.specialRoles !== "boolean") return fail(ws, "Roles especiales no válidos.");
           if (m.mapId !== undefined && !isWorkshopMap(m.mapId)) return fail(ws, "Elige un mapa disponible.");
           if (rooms.size >= roomLimit) return fail(ws, "Las salas están ocupadas. Intenta en unos minutos.");
           const code = nextDeductionRoomCode(rooms, randomInt(DEDUCTION_ROOM_CODE_COUNT));
           if (!code) return fail(ws, "Las salas están ocupadas. Intenta en unos minutos.");
-          room = { mapId: m.mapId || "clasico", code, players: new Map(), host: 0, round: null, game: null, createdAt: now(), finishedAt: null }; rooms.set(code, room);
+          room = { specialRoles: m.specialRoles === true, mapId: m.mapId || "clasico", code, players: new Map(), host: 0, round: null, game: null, createdAt: now(), finishedAt: null }; rooms.set(code, room);
         } else {
           const code = normalizeDeductionRoomCode(m.code);
           if (!isDeductionRoomCode(code)) return fail(ws, "Escribe el código con el formato 7A7B7: 7, letra, 7, letra, 7.");
@@ -70,7 +71,7 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
       if (m.t === "start" && room.host === p.id && !room.game) {
         const list = members(room);
         if (list.length < 4 || !list.every(p => p.ready && connected(p))) return fail(ws, "Se necesitan de 4 a 8 personas conectadas y listas.");
-        room.round = randomBytes(8).toString("hex"); room.game = createDeduction(list, randomInt(list.length), room.mapId); room.finishedAt = null;
+        room.round = randomBytes(8).toString("hex"); room.game = createDeduction(list, randomInt(list.length), room.mapId, {specialRoles:room.specialRoles,roleSeed:randomInt(0x100000000)}); room.finishedAt = null;
         for (const member of list) { member.ready = false; member.seq = -1; member.appliedSeq = -1; member.input = { x: 0, y: 0 }; }
         broadcast(room); return;
       }

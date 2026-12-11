@@ -17,6 +17,22 @@ const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `P
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
 
+test("network special-role setting is validated, shared in lobby, privately assigned and retained on reset", async()=>{
+  const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
+  try {
+    const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,host=await peer(url);peers.push(host);
+    host.send({t:"create",name:"Roles prueba",character:"tecnoia",specialRoles:"yes"});assert.match((await host.wait(m=>m.t==="error")).message,/Roles especiales/);
+    host.send({t:"create",name:"Roles prueba",character:"tecnoia",mapId:"boreal",specialRoles:true});const joined=await host.wait(m=>m.t==="joined");
+    for(let i=1;i<4;i++){const p=await peer(url);peers.push(p);p.send({t:"join",name:`Roles ${i}`,character:"tecnoia",code:joined.code,specialRoles:false});await p.wait(m=>m.t==="joined");}
+    for(const p of peers)p.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});
+    const views=await Promise.all(peers.map(p=>p.wait(m=>m.t==="state"&&m.game)));
+    assert.ok(views.every(v=>v.specialRoles));assert.equal(views.filter(v=>v.game.self.special).length,2);
+    for(const v of views)assert.ok(v.game.roster.every(p=>!("specialRole"in p)&&!("tracking"in p)));
+    const room=server.deductionRooms.get(joined.code);finishDeduction(room.game,"guardians","tasks");host.send({t:"reset"});const reset=await host.wait(m=>m.t==="state"&&!m.game&&m.players.length===4&&m.players.every(p=>!p.ready));assert.equal(reset.specialRoles,true);
+    const health=await(await fetch(`http://127.0.0.1:${server.server.address().port}/health`)).json();assert.equal(health.specialRolesVersion,1);
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
+
 test("the production Docker image includes every relative server dependency", async () => {
   const docker = await fs.readFile("server/Dockerfile", "utf8");
   const copied = new Set(docker.split("\n").filter(line=>line.startsWith("COPY ")).flatMap(line=>line.split(/\s+/).slice(1,-1)));

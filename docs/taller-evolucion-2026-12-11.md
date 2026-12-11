@@ -6,7 +6,7 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | --- | --- | --- |
 | 1. Pistas en reuniones | Frases con persona y sala, preguntas, vista previa del mensaje y validación compartida sin confirmar afirmaciones | Publicado · PR #43 |
 | 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
-| 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Pendiente |
+| 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | En revisión |
 | 4. Grupos y modalidad | Grupos mayores, soporte correcto de varios infiltrados y una modalidad de persecución diferenciada del clásico | Pendiente |
 
 Cada entrega requiere pruebas del portal, compilación, comprobación de interfaz, revisión en GitHub, publicación coordinada del servidor y cliente y verificación del enlace principal. Las reglas de Firestore y los planes de hosting se conservan. El equilibrio con grupos humanos y teléfonos físicos se registra como pendiente hasta realizar ese piloto.
@@ -30,3 +30,11 @@ Los controles son botones, ajustes discretos y objetivos por número, con toque 
 284 pruebas aprobadas, compilación y lint correctos. Nuevas comprobaciones para los tres escenarios y las cuatro semillas, respuestas incorrectas, pasos antiguos, cancelación, finalización como apoyo y privacidad. Capacidad añadida: `scenarioTasksVersion: 1`.
 
 Publicado: integración `ccdde1a57295c23f7a4d1308dbadf15d20b3e591`, Render Free `dep-dce4r6m1egvs73fkner0` y Hosting `d6ba91482f8a63bd`. GitHub Actions del PR y main aprobados (48855871883 y 48856443230). Se completaron las tres tareas en el navegador y se creó y cerró una sala desde producción. Salud y los 66 recursos comprobados; reglas sin cambios. Render requirió reconstruir sin caché para servir la nueva capacidad. [Registro](releases/taller-escenarios-production-2026-12-11.json).
+
+## Entrega 3 · Roles opcionales
+
+Casilla desactivada por defecto al crear una sala o preparar bots. El servidor asigna un **Vigía** y un **Técnico** entre los guardianes con una semilla aleatoria independiente del personaje. La sala anuncia la opción; solo cada titular conoce su habilidad. No se publican roles ni objetivos ajenos en el roster o las cámaras.
+
+El Vigía puede marcar a la persona más cercana dentro de 140 unidades y con visión directa: obtiene una orientación privada durante 12 segundos, sin revelar su rol. Tiene 45 segundos de recarga. La señal se corta en reuniones, comunicaciones caídas, desconexión del personaje o al comenzar otra interacción. El Técnico repara luces o comunicaciones desde el panel correspondiente con 60 segundos de recarga. No evita la cooperación de energía crítica ni abre puertas. Botón contextual y tecla H; las habilidades no están disponibles como apoyo.
+
+289 pruebas aprobadas, compilación y lint correctos. Incluyen asignación, privacidad, obstáculos, alcance, objetivo inválido, recarga, interrupción de señales, reparación en los tres mapas y sala con cuatro conexiones reales, validación de opciones y reinicio. Capacidad: `specialRolesVersion: 1`. El equilibrio entre personas reales se mantiene pendiente de piloto.

@@ -1,3 +1,4 @@
+import RoleAbility from "./RoleAbility.jsx";
 import { Radio, TriangleAlert, Wrench } from "lucide-react";
 import { distance } from "./rules.js";
 import { mapForGame } from "./maps.js";
@@ -14,6 +15,7 @@ export default function WorkshopActionBar({ game, connected, objective, interact
     <div className="deduction-context-actions">
       <DiscoveryAction game={game} act={act} disabled={!playing||solving}/>
       <button className="deduction-button workshop-primary-action" aria-label={taskLabel} disabled={!playing||!interaction||!!me.channel||solving} onClick={()=>act("task")}><Wrench size={19}/><span>{taskLabel}<small>{me.channel?"Quédate en la estación":interaction?interaction.hint:objective.target?"Acércate a una estación pendiente":"Sin estación al alcance"}</small></span></button>
+      <RoleAbility game={game} connected={connected} solving={solving} act={act}/>
       <ReportButton game={game} connected={connected} blocked={solving} onClick={()=>act("report")}/>
       <button aria-label={meetingLabel} disabled={!playing||!me.alive||me.emergencyUsed||me.meetingIn>0||!!game.sabotage||distance(me,map.meeting)>85} onClick={()=>act("meeting")}><Radio size={18}/><span>{meetingLabel}<small>{!me.alive?"Solo guardianes activos":meetingHint}</small></span></button>
       {me.role==="infiltrator"&&me.alive&&<><EliminateButton game={game} connected={connected} onClick={()=>act("eliminate")}/><button className="deduction-danger" aria-label={me.sabotageIn?`Sabotear · ${me.sabotageIn}s`:"Sabotear · F"} disabled={!playing||me.sabotageIn>0||!!game.sabotage} onClick={()=>act("sabotage")}><TriangleAlert size={18}/><span>Sabotear<small>{me.sabotageIn?`Recarga · ${me.sabotageIn} s`:game.sabotage?"Ya hay una falla activa":"Elige una falla · F"}</small></span></button></>}
