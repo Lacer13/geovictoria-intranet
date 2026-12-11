@@ -47,10 +47,13 @@ export const WorkshopStationArt = memo(function WorkshopStationArt({ id, w, h, t
       <rect x="38" y="10" width="17" height="8" rx="2" fill="#f1d697"/><path d="M74 9l22 7l-22 7" fill="#f2d59a" fillOpacity=".2"/>
       <circle cx="86" cy="36" r="8" fill="#2f5357" stroke="#c6d7bf"/><path d="M86 36l5-3" stroke="#f2d59a" strokeWidth="2"/>
     </>}
-    {id==="archivo"&&<>
+    {id==="archivo"&&theme!=="boreal"&&theme!=="aurora"&&theme!=="nebula"&&<>
       <rect x="8" y="6" width="26" height="37" rx="3" fill="#6d4c4b" stroke="#dbb89a"/><path d="M15 9v31M21 12h8m-8 7h8" stroke="#e0c9aa" strokeWidth="2"/>
       <path d="M42 9L69 12L65 40L39 36Z" fill="#f1e6c9" stroke="#bca782"/><path d="M46 16l16 2m-17 5l16 2m-17 5l11 2" stroke="#9b9c83" strokeWidth="2"/>
       <ellipse cx="87" cy="38" rx="13" ry="5" fill="#213f44"/><rect x="78" y="29" width="18" height="7" rx="2" fill="#d6b785"/><path d="M84 29V18H91V29" fill="#6e8278" stroke="#b6c2a9" strokeWidth="2"/><circle cx="87" cy="14" r="6" fill="#d7c69b" stroke="#566f67" strokeWidth="2"/>
     </>}
+    {id==="archivo"&&theme==="boreal"&&<g fill="#6d8271" stroke="#e7cca0" strokeWidth="3"><circle cx="30" cy="25" r="17"/><circle cx="65" cy="25" r="12"/><path d="M30 11v28m-14-14h28M65 15v20m-10-10h20"/><rect x="87" y="10" width="13" height="30" rx="3"/></g>}
+    {id==="archivo"&&theme==="aurora"&&<g><rect x="7" y="5" width="96" height="39" rx="5" fill="#17384d" stroke="#b6d3de"/><path d="M20 28L42 14L66 34L88 16" fill="none" stroke="#d7c08c" strokeWidth="2"/>{[[20,28],[42,14],[66,34],[88,16]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4" fill="#f4ddb0"/>)}</g>}
+    {id==="archivo"&&theme==="nebula"&&<g>{[0,1,2].map(n=><g key={n} transform={`translate(${14+n*33},10)`}><path d="M0 19h22l-4 15H4Z" fill="#a37b63" stroke="#e1c59a"/><path d="M11 19V2M11 12Q-3 13 1 3Q11 1 11 12M11 8Q25 9 22 0Q12 0 11 8" fill="#8eb78b" stroke="#c8dfb3" strokeWidth="1.5"/></g>)}</g>}
   </g>;
 });
