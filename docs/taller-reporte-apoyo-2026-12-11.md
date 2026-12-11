@@ -1,6 +1,6 @@
 # Reporte, modo apoyo y reunión por etapas · 11 de diciembre de 2026
 
-Primera entrega de las observaciones recibidas de jugadores. Preparada en una rama separada de main; la producción se conserva mientras se revisa la entrega.
+Primera entrega de las observaciones recibidas de jugadores. Publicada con autorización del usuario mediante el PR #42, con cliente y servidor actualizados.
 
 ## Cambios
 
@@ -21,15 +21,17 @@ Revisión de 1280 × 720 y 320 × 568: conversación, votación y espera legible
 
 Capturas: [reporte móvil](../design/deduction/2026-12-11/reporte-apoyo/reporte-mobile.png), [conversación](../design/deduction/2026-12-11/reporte-apoyo/conversacion.png), [conversación móvil](../design/deduction/2026-12-11/reporte-apoyo/conversacion-mobile.png), [voto recibido](../design/deduction/2026-12-11/reporte-apoyo/voto-recibido-mobile.png), [apoyo](../design/deduction/2026-12-11/reporte-apoyo/modo-apoyo.png) y [victoria por tareas](../design/deduction/2026-12-11/reporte-apoyo/victoria-por-tareas.png).
 
-## Vista previa y publicación pendiente
+## Publicación
 
-[Abrir vista previa](https://geovictoria-intranet-peru--taller-reporte-apoyo-u4nplgnu.web.app/juego#deduccion). La reunión puede revisarse desde **Probar en solitario → Más opciones → Ensayar reunión y votos**, y luego **Ensayar votación ahora**. Las partidas con bots usan las reglas nuevas sin servidor externo.
+[Abrir juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion). La reunión puede revisarse desde **Probar en solitario → Más opciones → Ensayar reunión y votos**, y luego **Ensayar votación ahora**. Las partidas con bots usan las reglas nuevas sin servidor externo.
 
-La publicación requiere desplegar primero el servidor actualizado en el mismo servicio Render Free y después promover la versión probada de Hosting. El cliente comprueba `supportMotionVersion: 1` antes de crear o recuperar una sala, evitando anunciar movimiento de apoyo incompatible con el servidor anterior. Hasta actualizarlo, la vista previa ofrece práctica y bots. Mapas versión 7, reportSceneVersion 1 y formato de salas se conservan. No cambia Firestore, dependencias ni planes de pago.
+El PR #42 se integró en `6e3c20e1956b58d672fd1e34305e4768b8fe8632`. Render Free desplegó ese commit en `dep-dce1k3gu01pc73c21500` y confirmó «Deploy succeeded | Live». Después se promovió la versión probada de Hosting `316e98953b29b470`. La salud pública confirma `supportMotionVersion: 1`, mapas versión 7 y reportSceneVersion 1. El cliente comprueba esa compatibilidad antes de crear o recuperar una sala. No cambia Firestore, dependencias ni planes de pago.
 
 [Registro de la vista previa y hashes](releases/taller-reporte-apoyo-preview-2026-12-11.json).
 
-Comprobación adicional del enlace de vista previa: práctica, conversación, cambio a votación, selección y confirmación de omisión y escena de resultado correctos; sin errores ni advertencias de consola. Los 66 recursos coinciden por SHA-256 con la compilación y Hosting principal continúa en `f80fdc4ba3d82f86`.
+La vista previa se comprobó con conversación, cambio a votación, confirmación de omisión y resultado. Tras publicar, los 66 recursos del juego principal coinciden por SHA-256 con la compilación. Se creó y se cerró una sala de comprobación desde el cliente público, confirmando la conexión con el servidor actualizado. Práctica, conversación y votación visibles en producción, sin errores ni advertencias de consola.
+
+GitHub Actions de la integración en main aprobado: ejecución [48816591746](https://github.com/Lacer13/geovictoria-intranet/actions/runs/48816591746), con pruebas, compilación y reglas en emulador. [Registro de publicación y reversión](releases/taller-reporte-apoyo-production-2026-12-11.json).
 
 ## Siguientes mejoras propuestas
 
