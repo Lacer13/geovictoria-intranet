@@ -1,3 +1,4 @@
+import { MEETING_MESSAGES_VERSION } from "./meetingMessages.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, DoorOpen, Eye, Map as MapIcon, Pause, Play, Bot, BookOpen } from "lucide-react";
 import { AREA_CHARACTERS } from "../roster.js";
@@ -99,6 +100,7 @@ export default function DeductionGame() {
       if (healthData.verdictRevealVersion !== VERDICT_REVEAL_VERSION) throw Error("Las nuevas escenas de votación se están actualizando. Prueba de nuevo en unos minutos; puedes verlas en práctica.");
       if (healthData.reportSceneVersion !== REPORT_SCENE_VERSION) throw Error("Las escenas de reporte se están actualizando. Puedes jugar con bots mientras terminan de publicarse.");
       if (healthData.supportMotionVersion !== SUPPORT_MOTION_VERSION) throw Error("El modo apoyo se está actualizando. Puedes jugar con bots mientras se habilita esta versión en línea.");
+      if (healthData.meetingMessagesVersion !== MEETING_MESSAGES_VERSION) throw Error("Las nuevas pistas se están actualizando. Puedes probar las reuniones en práctica o jugar con bots.");
       if (healthData.roomCodeVersion !== DEDUCTION_ROOM_CODE_VERSION) throw Error("Los códigos de sala se están actualizando. Intenta conectar de nuevo en unos minutos.");
     } catch (e) { if (mounted.current && attempt === pendingAttempt.current) { setError(e.name === "TimeoutError" ? "El servidor tardó en despertar. Intenta conectar otra vez." : e.message === "Failed to fetch" ? "No se pudo contactar al servidor. Revisa la conexión e inténtalo otra vez." : e.message); setStatus("offline"); } return; }
     if (!mounted.current || attempt !== pendingAttempt.current) return;

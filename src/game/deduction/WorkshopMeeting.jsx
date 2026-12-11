@@ -7,6 +7,8 @@ import { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 export { WorkshopVerdict } from "./WorkshopVerdict.jsx";
 import { getWorkshopMap } from "./maps.js";
 
+import { MEETING_PHRASES, meetingMessage } from "./meetingMessages.js";
+
 const portrait = id => AREA_CHARACTERS.find(c=>c.id===id)?.thumbnail;
 
 function MeetingFeed({ game }) {
@@ -18,16 +20,19 @@ function MeetingFeed({ game }) {
 }
 
 function MeetingComposer({ game, act, connected }) {
-  const [phrase,setPhrase]=useState("tasks"),[target,setTarget]=useState(""),[area,setArea]=useState(getWorkshopMap(game.mapId).stations[0].id);
-  const person=phrase==="with"||phrase==="suspect";
-  const canSend=connected&&!game.meeting.messageIn&&(!person||game.roster.some(p=>p.alive&&p.id!==game.self.id&&p.id===Number(target))&&target!=="");
-  return <form className="meeting-composer" onSubmit={e=>{e.preventDefault();if(canSend)act("message",{phrase,...(person?{target:Number(target)}:{}),...(phrase==="area"?{station:area}:{})});}}>
+  const [phrase,setPhrase]=useState("tasks"),[target,setTarget]=useState(""),[area,setArea]=useState("");
+  const definition=MEETING_PHRASES.find(p=>p.id===phrase),person=definition.person;
+  const draft={phrase,...(person&&target!==""?{target:Number(target)}:{}),...(definition.area?{station:area}:{})};
+  const preview=meetingMessage(getWorkshopMap(game.mapId),game.roster,game.self.id,draft);
+  const canSend=connected&&!game.meeting.messageIn&&!!preview;
+  return <form className="meeting-composer" onSubmit={e=>{e.preventDefault();if(canSend)act("message",draft);}}>
     <label>Tu mensaje<select value={phrase} onChange={e=>setPhrase(e.target.value)}>
-      <option value="tasks">Estaba haciendo tareas</option><option value="area">Decir dónde estaba</option><option value="with">Estaba con alguien</option><option value="suspect">Sospecho de alguien</option><option value="skip">Me faltan pistas</option>
+      {MEETING_PHRASES.filter(p=>p.person!=="inactive"||game.roster.some(member=>!member.alive)).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
     </select></label>
-    {phrase==="area"&&<label>Sala<select value={area} onChange={e=>setArea(e.target.value)}>{getWorkshopMap(game.mapId).stations.map(s=><option key={s.id} value={s.id}>{s.area}</option>)}</select></label>}
-    {person&&<label>Persona<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Elige a alguien</option>{game.roster.filter(p=>p.alive&&p.id!==game.self.id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+    {definition.area&&<label>Sala<select value={area} onChange={e=>setArea(e.target.value)}><option value="">Elige una sala</option>{getWorkshopMap(game.mapId).stations.map(s=><option key={s.id} value={s.id}>{s.area}</option>)}</select></label>}
+    {person&&<label>Persona<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Elige a alguien</option>{game.roster.filter(p=>p.id!==game.self.id&&(person==="any"||person==="active"&&p.alive||person==="inactive"&&!p.alive)).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
     <button className="deduction-button" type="submit" disabled={!canSend}>{game.meeting.messageIn?`Enviar en ${game.meeting.messageIn} s`:"Enviar mensaje"}</button>
+    {preview&&<output className="meeting-message-preview">Se enviará: {preview}</output>}
     <small>Son afirmaciones del equipo, no pruebas verificadas.</small>
   </form>;
 }

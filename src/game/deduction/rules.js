@@ -5,6 +5,7 @@ import { recordSignalLoss, signalEventsFor, SIGNAL_EFFECT_SECONDS } from "./sign
 import { createWorkshopTask, pendingTaskTargets, completeWorkshopTask } from "./workshopTasks.js";
 import { clearSabotage, expireNoncriticalSabotage, repairTargets, sabotageKind, sabotageSight, sabotageView, startSabotage } from "./workshopSabotage.js";
 import { clearDiscovery, discoveryAction, discoveryView, expireDiscovery } from "./workshopDiscovery.js";
+import { meetingMessage } from "./meetingMessages.js";
 export const VERDICT_REVEAL_VERSION = 1;
 export const REPORT_SCENE_VERSION = 1;
 export const SUPPORT_MOTION_VERSION = 1;
@@ -65,14 +66,8 @@ export function deductionAction(g, id, action) {
       return true;
     }
     if (action.kind === "message" && g.time >= p.messageAt) {
-      const target = participant(g, action.target), station = map.stations.find(s => s.id === action.station);
-      let text;
-      if (action.phrase === "suspect" && target?.alive && target.id !== p.id) text = `Sospecho de ${target.name}.`;
-      else if (action.phrase === "with" && target?.alive && target.id !== p.id) text = `Estaba con ${target.name}.`;
-      else if (action.phrase === "area" && station) text = `Estaba en ${station.area}.`;
-      else if (action.phrase === "tasks") text = "Estaba completando tareas.";
-      else if (action.phrase === "skip") text = "Prefiero omitir el voto; faltan pistas.";
-      else return false;
+      const text=meetingMessage(map,g.players,id,action);
+      if(!text)return false;
       p.messageAt = g.time + 2; g.meeting.messages.push({ id: p.id, text }); g.meeting.messages = g.meeting.messages.slice(-16); return true;
     }
     return false;
