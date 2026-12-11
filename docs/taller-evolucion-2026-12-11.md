@@ -7,7 +7,8 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | 1. Pistas en reuniones | Frases con persona y sala, preguntas, vista previa del mensaje y validación compartida sin confirmar afirmaciones | Publicado · PR #43 |
 | 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
 | 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Publicado · PR #45 |
-| 4. Grupos y modalidad | Grupos mayores, soporte correcto de varios infiltrados y una modalidad de persecución diferenciada del clásico | Pendiente |
+| 4a. Grupos mayores | Hasta 15 participantes, uno o dos infiltrados, aliados privados y victoria/votación coherentes | En revisión |
+| 4b. Persecución | Modalidad diferenciada del clásico, sin reuniones ni roles secretos | Pendiente |
 
 Cada entrega requiere pruebas del portal, compilación, comprobación de interfaz, revisión en GitHub, publicación coordinada del servidor y cliente y verificación del enlace principal. Las reglas de Firestore y los planes de hosting se conservan. El equilibrio con grupos humanos y teléfonos físicos se registra como pendiente hasta realizar ese piloto.
 
@@ -40,3 +41,11 @@ El Vigía puede marcar a la persona más cercana dentro de 140 unidades y con vi
 289 pruebas aprobadas, compilación y lint correctos. Incluyen asignación, privacidad, obstáculos, alcance, objetivo inválido, recarga, interrupción de señales, reparación en los tres mapas y sala con cuatro conexiones reales, validación de opciones y reinicio. Capacidad: `specialRolesVersion: 1`. El equilibrio entre personas reales se mantiene pendiente de piloto.
 
 Publicado: integración `eb4e76ffcfbd86da1fa322aecc3cfebda72d1068`, Render Free `dep-dce547egekts73cb2e1g`, Hosting `4363f21d4cfec94a`. GitHub Actions del PR y main aprobados (48860584325 y 48860897039). Salud y 66 recursos verificados; reglas sin cambios. [Registro](releases/taller-roles-production-2026-12-11.json).
+
+## Entrega 4a · Equipos grandes
+
+Salas de **4–15 personas con un infiltrado** o **7–15 con dos**, seleccionados sin reemplazo por el servidor. La sala indica su configuración y el mínimo para iniciar; invitados no pueden modificarla. Cada infiltrado conoce solo a su compañero, puede consultar su nombre en su rol y no puede desactivarlo. Los guardianes conservan los roles ajenos ocultos. Quince colores y alias distinguen a los participantes aunque se repita personaje.
+
+Expulsar al primer infiltrado no acaba la partida. El veredicto indica cuántos quedan y si corresponde continuar. Los guardianes ganan por todas las tareas (incluyendo apoyo) o expulsar al último infiltrado; los infiltrados por paridad, energía crítica o tiempo. Reiniciar conserva la configuración. Bots de 4, 6, 8, 10, 12 o 15 participantes, compatibles con ambos equipos y habilidades. Sin cambios de ritmo o sonidos.
+
+295 pruebas aprobadas, compilación y lint correctos. Incluyen admisión hasta 15 y rechazo del participante 16, mínimo de siete para dos infiltrados con WebSockets reales, roles privados, aliados, ambas expulsiones, paridad y tareas de apoyo; posiciones iniciales válidas en todos los mapas. Capacidad: `groupsVersion: 1`. La carga y el equilibrio con 15 dispositivos humanos quedan pendientes del piloto.

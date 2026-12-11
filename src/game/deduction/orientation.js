@@ -10,8 +10,8 @@ export function workshopPlan(game) {
     tasks:down ? [] : game.self.tasks.map(task=>({ ...taskDescription(map,task).target, id:task.id, done:task.done, route:task.route, detail:taskDescription(map,task).detail })),
     panels:game.sabotage&&(game.sabotage.kind||"energy")==="energy"?map.reactors.map(panel=>({...panel,done:game.sabotage.repaired.includes(panel.id)})):repairTargets(map,game.sabotage).map(panel=>({...panel,done:false})), communicationsDown:down };
 }
-export function lobbyGuidance(players, selfId, hostId) {
-  const missing = Math.max(0,4-players.length);
+export function lobbyGuidance(players, selfId, hostId, minimum=4) {
+  const missing = Math.max(0,minimum-players.length);
   if(missing) return `Falta${missing===1?"":"n"} ${missing} persona${missing===1?"":"s"} para empezar. Comparte la invitación.`;
   const disconnected=players.filter(p=>!p.connected).length;
   if(disconnected) return `Esperando que ${disconnected} persona${disconnected===1?" recupere":"s recuperen"} la conexión.`;
@@ -27,7 +27,7 @@ export function eliminationStatus(game, connected = true) {
   if (!me.alive || me.role !== "infiltrator") return { ready: false, hint: "Solo para el infiltrado activo" };
   if (me.killIn > 0) return { ready: false, hint: `Recarga · ${me.killIn} s` };
   const map = mapForGame(game);
-  const nearby = game.players.some(p => p.id !== me.id && p.alive && distance(me, p) <= 66 && canSeeOnMap(map, me, p));
+  const nearby = game.players.some(p => p.id !== me.id && p.alive && !(me.allies||[]).includes(p.id) && distance(me, p) <= 66 && canSeeOnMap(map, me, p));
   return { ready: nearby, hint: nearby ? "Al alcance · Pulsa Q o haz clic" : "Acércate a un guardián visible" };
 }
 export function reportStatus(game, connected = true, blocked = false) {
