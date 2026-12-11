@@ -64,7 +64,7 @@ test("four real clients share a report introduction and a resumed client receive
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function peer(){const ws=new WebSocket(url,{origin:"http://127.0.0.1:5175"}),messages=[];ws.on("message",b=>messages.push(JSON.parse(b)));await new Promise((resolve,reject)=>{ws.once("open",resolve);ws.once("error",reject);});const p={ws,messages,send:m=>ws.send(JSON.stringify(m)),wait:async predicate=>{for(let i=0;i<250;i++){const found=messages.find(predicate);if(found)return found;await delay(20);}throw Error("Report snapshot not received");}};peers.push(p);return p;}
   try{
-    const health=await(await fetch(`http://127.0.0.1:${arena.server.address().port}/health`)).json();assert.equal(health.reportSceneVersion,1);
+    const health=await(await fetch(`http://127.0.0.1:${arena.server.address().port}/health`)).json();assert.equal(health.reportSceneVersion,1);assert.equal(health.supportMotionVersion,1);
     const host=await peer();host.send({t:"create",name:"Reportero",character:"tecnoia",mapId:"boreal"});const joined=await host.wait(m=>m.t==="joined");
     const credentials=[];
     for(let i=1;i<4;i++){const p=await peer();p.send({t:"join",code:joined.code,name:`Invitado ${i}`,character:"ordenia"});credentials.push(await p.wait(m=>m.t==="joined"));}

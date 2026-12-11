@@ -64,6 +64,17 @@ test("practice animates between fixed simulation ticks and old servers safely fa
   assert.deepEqual(workshopInput(new Set(['right','down']),new Map([[1,{x:1,y:-1}]])),{x:1,y:0});
 });
 
+test("support prediction crosses a wall smoothly, reconciles inside it and restores collision after a new round",()=>{
+  const game=snapshot(),from={x:490,y:220};Object.assign(game.self,from,{alive:false});Object.assign(game.players[0],from,{alive:false});
+  const model=createWorkshopMotion();online(model,game,0);model.sent({seq:0,input:right},0);
+  const before=model.sample(right,140);assert.ok(before.self.x>507);
+  const next=structuredClone(game);next.self.x=510;next.players[0].x=510;next.time=.1;
+  online(model,next,150,0);const after=model.sample(right,150);assert.ok(Math.abs(after.self.x-before.self.x)<.001);
+  assert.ok(model.sample(right,180).self.x>after.self.x);
+  const active=snapshot();Object.assign(active.self,from);Object.assign(active.players[0],from);online(model,active,200,-1,{round:"new"});model.sent({seq:0,input:right},200);
+  assert.ok(model.sample(right,340).self.x<507);
+});
+
 test("100 ms snapshots can produce display positions on every frame with bounded prediction", () => {
   const game=snapshot(),model=createWorkshopMotion();online(model,game,0);let seq=0,lastX=1000,maxStep=0,changes=0;
   for(let t=0;t<=1000;t+=10){

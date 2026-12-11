@@ -205,3 +205,9 @@ Entrega de misiones manipulables y reporte publicada mediante el PR #40 el 7 de 
 Se sustituye la exclamación de los cuerpos por el personaje inactivo, un icono de desconexión y la etiqueta «Desconectado», tanto en mapa como en cámaras. El reporte y la reunión usan el mismo término; la práctica incluye una demostración. 278 pruebas aprobadas. [Detalle y estado](taller-desconectados-2026-12-07.md).
 
 Publicado mediante el PR #41 el 7 de diciembre: Hosting y Render verificados, 66 recursos coincidentes con la compilación, demostración pública correcta y GitHub Actions aprobado. Se conservan mapas versión 7, reportSceneVersion 1 y reglas de Firestore. [Registro](releases/taller-desconectados-production-2026-12-07.json).
+
+## Reporte, apoyo y votación por etapas · 11 de diciembre de 2026
+
+Primera entrega del feedback de jugadores: Reportar con resaltado y tecla R clara; apoyo que atraviesa paredes con movimiento compartido entre cliente y servidor; victoria por tareas de todo el equipo verificada; reunión con una etapa a la vez y espera tras confirmar el voto. 282 pruebas aprobadas, compilación y lint correctos. Vista previa preparada; publicación coordinada de Render y Hosting pendiente. [Alcance, comprobaciones y siguientes mejoras](taller-reporte-apoyo-2026-12-11.md).
+
+Próximas tandas propuestas: ritmo configurable, avisos de sonido opcionales, más misiones manipulables, práctica guiada y coartadas con sala y persona. Requieren implementación y validación propias; se mantienen como pendientes el piloto humano de cuatro/ocho participantes y la comprobación en teléfonos físicos.

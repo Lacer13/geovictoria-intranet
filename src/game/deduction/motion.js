@@ -1,5 +1,5 @@
 import { DEDUCTION } from "./rules.js";
-import { canSeeOnMap, canStandOnMap, mapForGame } from "./maps.js";
+import { canSeeOnMap, canStandOnMap, canMoveOnMap, mapForGame } from "./maps.js";
 
 const neutral = () => ({ x: 0, y: 0 });
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -15,13 +15,13 @@ export function workshopInput(keys, pointers) {
 }
 
 // Cosmetic prediction only. Game actions continue to use the server's positions.
-export function moveVisualPoint(map, from, input, milliseconds) {
+export function moveVisualPoint(map, from, input, milliseconds, alive = true) {
   const p = point(from), length = Math.max(1, Math.hypot(input.x, input.y));
   let left = Math.max(0, Math.min(MOTION.prediction, milliseconds));
   while (left > 0) {
     const step = Math.min(10, left), dx = input.x / length * DEDUCTION.speed * step / 1000, dy = input.y / length * DEDUCTION.speed * step / 1000;
-    if (canStandOnMap(map, p.x + dx, p.y)) p.x += dx;
-    if (canStandOnMap(map, p.x, p.y + dy)) p.y += dy;
+    if (canMoveOnMap(map, p.x + dx, p.y, alive)) p.x += dx;
+    if (canMoveOnMap(map, p.x, p.y + dy, alive)) p.y += dy;
     left -= step;
   }
   return p;
@@ -45,10 +45,10 @@ export function createWorkshopMotion() {
     for (const value of intents) {
       if (value.at <= start) { input = value.input; continue; }
       if (value.at > end) break;
-      p = moveVisualPoint(mapForGame(snapshot), p, input, value.at - cursor);
+      p = moveVisualPoint(mapForGame(snapshot), p, input, value.at - cursor, snapshot.self.alive);
       cursor = value.at; input = value.input;
     }
-    return moveVisualPoint(mapForGame(snapshot), p, input, Math.max(0, end - cursor));
+    return moveVisualPoint(mapForGame(snapshot), p, input, Math.max(0, end - cursor), snapshot.self.alive);
   }
   return {
     sent({ seq, input }, now) {
@@ -73,7 +73,7 @@ export function createWorkshopMotion() {
       if (enabled && now - at > MOTION.stale && displayed) return { ...displayed, moving: false, stale: true };
       const raw = predicted(now), decay = Math.exp(-(now - at) / MOTION.correction);
       let self = { x: raw.x + correction.x * decay, y: raw.y + correction.y * decay };
-      if (!canStandOnMap(map, self.x, self.y) || !canSeeOnMap(map, raw, self)) self = raw;
+      if (!canMoveOnMap(map, self.x, self.y, snapshot.self.alive) || snapshot.self.alive && !canSeeOnMap(map, raw, self)) self = raw;
       const blend = Math.max(0, Math.min(1, (now - at) / MOTION.interpolation));
       const moving = enabled && !!(current.x || current.y);
       const players = snapshot.players.map(p => {

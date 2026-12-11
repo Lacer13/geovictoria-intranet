@@ -1,9 +1,19 @@
 import { DeductionOverlay } from "./controls.jsx";
 import { SABOTAGES, sabotageKind } from "./workshopSabotage.js";
 import { carriedItems } from "./workshopTasks.js";
-import { Zap } from "lucide-react";
+import { Flag, Zap } from "lucide-react";
 import { useId } from "react";
-import { eliminationStatus } from "./orientation.js";
+import { eliminationStatus, reportStatus } from "./orientation.js";
+export function ReportButton({ game, connected, blocked, onClick }) {
+  const hintId = useId(), status = reportStatus(game, connected, blocked);
+  return <div className="workshop-report-action">
+    <button className={`deduction-report ${status.ready ? "is-ready" : ""}`} disabled={!status.ready} onClick={onClick} aria-label="Reportar personaje desconectado" aria-keyshortcuts="R" aria-describedby={hintId}>
+      <span><Flag size={19} aria-hidden="true"/><strong>Reportar</strong><kbd aria-hidden="true">R</kbd></span>
+      <small id={hintId}>{status.hint}<span className="report-keyboard-hint">{status.ready ? " · Pulsa R o haz clic" : " · Tecla R"}</span><span className="report-touch-hint">{status.ready ? " · Toca aquí" : ""}</span></small>
+    </button>
+    <span className="sr-only" role="status">{status.ready ? "Reporte disponible. Pulsa R o toca Reportar para reunir al equipo." : ""}</span>
+  </div>;
+}
 export function EliminateButton({ game, connected, onClick }) {
   const hintId = useId(), status = eliminationStatus(game, connected);
   return <button className={`deduction-danger deduction-eliminate ${status.ready ? "is-ready" : ""}`} disabled={!status.ready} onClick={onClick} aria-label="Desactivar · Q" aria-describedby={hintId}>
