@@ -4,8 +4,10 @@ import { Cable, FileCheck2, Gift, Radio, Telescope, Truck, X, Zap } from "lucide
 import { WireBoard, GiftSorter, PowerRegulator } from "./VisualTaskControls.jsx";
 import { roomVisual } from "./workshopVisuals.js";
 
+import { GearArchive, StarArchive, SeedArchive } from "./ScenarioTasks.jsx";
+
 const symbols = ["▲", "●", "◆", "★"];
-const titles = { wires: "Reconecta los circuitos", sort: "Clasifica los regalos", power: "Equilibra la energía", sequence: "Prepara la ruta de envíos", signal: "Sintoniza la antena", align: "Alinea el faro", stamp: "Verifica los registros del archivo" };
+const titles = { gears:"Sincroniza el archivador de Boreal",stars:"Traza la constelación de Aurora",seeds:"Conserva las semillas de Nébula", wires: "Reconecta los circuitos", sort: "Clasifica los regalos", power: "Equilibra la energía", sequence: "Prepara la ruta de envíos", signal: "Sintoniza la antena", align: "Alinea el faro", stamp: "Verifica los registros del archivo" };
 export default function TaskPanel({ puzzle, station, send, close, exit, connected = true }) {
   const [value, setValue] = useState(0), [pending, setPending] = useState(false), [settling,setSettling]=useState(true);
   useEffect(() => { setValue(0); setPending(false); setSettling(true); const timer=setTimeout(()=>setSettling(false),180);return()=>clearTimeout(timer); }, [puzzle.attempt,puzzle.step, puzzle.feedback]);
@@ -15,6 +17,9 @@ export default function TaskPanel({ puzzle, station, send, close, exit, connecte
   const Icon=({wires:Cable,sort:Gift,power:Zap,sequence:Truck,signal:Radio,align:Telescope,stamp:FileCheck2})[puzzle.type]||Zap,visual=roomVisual(station?.id||puzzle.station);
   return <section className={`task-panel task-kind-${puzzle.type}`} style={{"--mission-accent":visual.accent,"--mission-pale":visual.pale}} aria-labelledby="task-panel-title">
     <header><div className="task-panel-header"><span className="task-panel-icon"><Icon size={25}/></span><div><span className="deduction-eyebrow">{station?.area||station?.name||"Taller"} · Misión interactiva</span><h2 id="task-panel-title">{titles[puzzle.type]}</h2></div><button className="task-panel-close" aria-label="Cerrar misión y volver al mapa" disabled={!connected} onClick={close}><X size={19}/></button></div><div className="task-panel-progress"><progress value={puzzle.step} max={puzzle.total} aria-label="Progreso de la misión"/><span>Paso {puzzle.step+1} de {puzzle.total}</span></div></header>
+    {puzzle.type === "gears" && <GearArchive key={`${puzzle.attempt}:${puzzle.step}`} puzzle={puzzle} blocked={blocked} submit={submit}/>}
+    {puzzle.type === "stars" && <StarArchive puzzle={puzzle} blocked={blocked} submit={submit}/>}
+    {puzzle.type === "seeds" && <SeedArchive puzzle={puzzle} blocked={blocked} submit={submit}/>}
     {puzzle.type === "wires" && <WireBoard key={puzzle.attempt} puzzle={puzzle} blocked={blocked} submit={submit}/>}
     {puzzle.type === "sort" && <GiftSorter key={puzzle.attempt} puzzle={puzzle} blocked={blocked} submit={submit}/>}
     {puzzle.type === "power" && <PowerRegulator key={puzzle.attempt} puzzle={puzzle} blocked={blocked} submit={submit}/>}

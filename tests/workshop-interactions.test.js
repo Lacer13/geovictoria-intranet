@@ -12,6 +12,30 @@ const players=Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:
 function reported(){const g=createDeduction(players,0,"boreal"),map=getWorkshopMap("boreal");g.phase="playing";g.time=30;g.playTime=25;g.players[2].alive=false;Object.assign(g.players[1],{x:map.stations[0].x,y:map.stations[0].y});g.bodies=[{id:2,x:g.players[1].x,y:g.players[1].y}];assert.equal(deductionAction(g,1,{kind:"report"}),true);return g;}
 function advance(g,seconds){for(let remaining=seconds;remaining>1e-8;remaining-=.05)stepDeduction(g,{},Math.min(.05,remaining));}
 
+test("each scenario has a distinct archive task with server-confirmed steps and no early completion",()=>{
+  const types={boreal:"gears",aurora:"stars",nebula:"seeds"};
+  for(const [mapId,type] of Object.entries(types)){
+    const map=getWorkshopMap(mapId),station=map.stations.find(s=>s.id==="archivo");assert.equal(station.challenge,type);
+    for(let seed=0;seed<4;seed++){
+      const c=beginChallenge(station,{id:seed},0);assert.equal(c.type,type);
+      const first=challengeView(c),action={attempt:c.attempt,step:0,value:first.target};
+      assert.equal(advanceChallenge(c,action,0),false);
+      assert.equal(advanceChallenge(c,{...action,attempt:"viejo"},1),false);
+      assert.equal(advanceChallenge(c,{...action,value:99},1),true);assert.equal(c.step,0);
+      for(let n=0;n<c.total;n++){const v=challengeView(c);assert.equal(advanceChallenge(c,{attempt:v.attempt,step:v.step,value:v.target},2+n),true);}
+      assert.equal(c.step,c.total);
+    }
+    const g=createDeduction(players,0,mapId);g.phase="playing";g.time=30;g.playTime=25;const p=g.players[1];p.alive=false;p.tasks=[{id:"archivo",done:false}];Object.assign(p,{x:station.x,y:station.y});
+    assert.equal(deductionAction(g,1,{kind:"task",taskId:"archivo"}),true);const initial=deductionView(g,1).self.puzzle;assert.equal(initial.type,type);
+    assert.equal(deductionView(g,2).roster.some(v=>"puzzle"in v||"tasks"in v),false);
+    deductionAction(g,1,{kind:"cancelTask"});assert.equal(p.tasks[0].done,false);
+    deductionAction(g,1,{kind:"task",taskId:"archivo"});assert.notEqual(p.puzzle.attempt,initial.attempt);
+    while(p.puzzle){advance(g,.2);const v=deductionView(g,1).self.puzzle;assert.equal(deductionAction(g,1,{kind:"taskStep",attempt:v.attempt,step:v.step,value:v.target}),true);}
+    assert.equal(p.tasks[0].done,true);
+  }
+  assert.equal(beginChallenge({id:"archivo"},{id:0},0).type,"stamp","legacy archive stays compatible");
+});
+
 test("drag hit testing accepts every visible target including zero and rejects cancelled or outside drops",()=>{
   const bins=[{left:10,right:70,top:200,bottom:280,value:0},{left:80,right:140,top:200,bottom:280,value:1}];
   assert.equal(dropTarget({x:30,y:245},bins),0);assert.equal(dropTarget({x:120,y:210},bins),1);
