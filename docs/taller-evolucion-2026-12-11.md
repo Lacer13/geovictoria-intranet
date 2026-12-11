@@ -5,7 +5,7 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | Entrega | Alcance | Estado |
 | --- | --- | --- |
 | 1. Pistas en reuniones | Frases con persona y sala, preguntas, vista previa del mensaje y validación compartida sin confirmar afirmaciones | Publicado · PR #43 |
-| 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | En revisión |
+| 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
 | 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Pendiente |
 | 4. Grupos y modalidad | Grupos mayores, soporte correcto de varios infiltrados y una modalidad de persecución diferenciada del clásico | Pendiente |
 
@@ -28,3 +28,5 @@ Archivo tiene una máquina y tarea diferente por mapa: **Boreal**, alinear tres 
 Los controles son botones, ajustes discretos y objetivos por número, con toque o Tab/Enter. Cada paso requiere el intento vigente, la secuencia correcta y confirmación del servidor. Cerrar una tarea no la completa. Funciona con guardianes, coartadas, apoyo, práctica y bots; el mapa original conserva el sello anterior.
 
 284 pruebas aprobadas, compilación y lint correctos. Nuevas comprobaciones para los tres escenarios y las cuatro semillas, respuestas incorrectas, pasos antiguos, cancelación, finalización como apoyo y privacidad. Capacidad añadida: `scenarioTasksVersion: 1`.
+
+Publicado: integración `ccdde1a57295c23f7a4d1308dbadf15d20b3e591`, Render Free `dep-dce4r6m1egvs73fkner0` y Hosting `d6ba91482f8a63bd`. GitHub Actions del PR y main aprobados (48855871883 y 48856443230). Se completaron las tres tareas en el navegador y se creó y cerró una sala desde producción. Salud y los 66 recursos comprobados; reglas sin cambios. Render requirió reconstruir sin caché para servir la nueva capacidad. [Registro](releases/taller-escenarios-production-2026-12-11.json).
