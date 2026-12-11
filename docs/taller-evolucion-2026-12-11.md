@@ -8,7 +8,7 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
 | 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Publicado · PR #45 |
 | 4a. Grupos mayores | Hasta 15 participantes, uno o dos infiltrados, aliados privados y victoria/votación coherentes | Publicado · PR #46 |
-| 4b. Persecución | Modalidad diferenciada del clásico, sin reuniones ni roles secretos | En revisión |
+| 4b. Persecución | Modalidad diferenciada del clásico, sin reuniones ni roles secretos | Publicado · PR #47 |
 
 Cada entrega requiere pruebas del portal, compilación, comprobación de interfaz, revisión en GitHub, publicación coordinada del servidor y cliente y verificación del enlace principal. Las reglas de Firestore y los planes de hosting se conservan. El equilibrio con grupos humanos y teléfonos físicos se registra como pendiente hasta realizar ese piloto.
 
@@ -59,3 +59,7 @@ Modalidad opcional para 4–15 personas o bots en los tres mapas. El perseguidor
 No hay reportes, reuniones, sabotajes, pasadizos, observación o habilidades especiales en esta modalidad; el servidor rechaza esas acciones y se ocultan sus controles. El perseguidor no tiene coartadas. Los bots escapan de perseguidores visibles, continúan sus misiones y apoyo, o persiguen sin detenerse a reportar señales. La modalidad se valida al crear y se conserva al reiniciar. Clásico sigue siendo el valor por defecto y mantiene roles privados y todas sus reglas.
 
 302 pruebas aprobadas, compilación y lint correctos. Se comprueban opciones incompatibles, visibilidad, acciones prohibidas, recarga, captura de los tres guardianes, supervivencia, misiones de apoyo, navegación de bots en todos los mapas y cuatro WebSockets reales con reinicio. Capacidad: `pursuitVersion: 1`. Equilibrio con personas y teléfonos físicos pendiente de piloto.
+
+Publicado: integración `3e2d9effa6b6f95f3c4f9daefea87bc580613224`, Render Free `dep-dce5k1sipgvc7394c30g`, Hosting `bcd5a1cec8188fea`. GitHub Actions del PR y main aprobados (48866450166 y 48866810780). Salud, 66 recursos y reglas comprobados. Se probaron las dos perspectivas con bots y los textos finales en la vista previa, y se creó y cerró una sala de Persecución en producción, con mínimo cuatro y máximo quince correctos, sin errores de consola. [Registro](releases/taller-persecucion-production-2026-12-11.json).
+
+La serie queda implementada y publicada en cinco entregas independientes (PR #43–47). La siguiente validación es un piloto con personas y teléfonos físicos para observar equilibrio, claridad y carga con grupos grandes; los sonidos y el ritmo configurable continúan fuera del alcance solicitado.
