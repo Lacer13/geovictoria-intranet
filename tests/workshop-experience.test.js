@@ -8,12 +8,37 @@ import { repairTargets, startSabotage } from "../src/game/deduction/workshopSabo
 import { eliminationStatus, reportStatus, workshopObjective, workshopPlan, workshopInteraction } from "../src/game/deduction/orientation.js";
 import { moveVisualPoint } from "../src/game/deduction/motion.js";
 import { ambientVisible } from "../src/game/deduction/workshopAmbient.js";
+import { MEETING_PHRASES, meetingMessage } from "../src/game/deduction/meetingMessages.js";
 import WebSocket from "ws";
 import { createArenaServer } from "../server/arena.mjs";
 
 const roster=()=>Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"}));
 const round=(mapId="boreal")=>{const g=createDeduction(roster(),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++){if(g.practice)stepPractice(g);else stepDeduction(g);}};
+
+test("meeting claims validate people and rooms without verifying or exposing hidden observations",()=>{
+  for(const map of WORKSHOP_MAPS){
+    const g=round(map.id);g.players[3].alive=false;const roster=g.players;
+    assert.equal(meetingMessage(map,roster,1,{phrase:"seen",target:0,station:"regalos"}),"Vi a Persona 0 en Regalos.");
+    assert.equal(meetingMessage(map,roster,1,{phrase:"found",target:3,station:"faro"}),"Encontré a Persona 3 desconectado en Faro.");
+    assert.equal(meetingMessage(map,roster,1,{phrase:"where",target:0}),"¿Dónde estabas, Persona 0?");
+    for(const phrase of MEETING_PHRASES){
+      const action={phrase:phrase.id,...(phrase.person?{target:phrase.person==="inactive"?3:0}:{}),...(phrase.area?{station:"regalos"}:{})};
+      assert.equal(typeof meetingMessage(map,roster,1,action),"string");
+      if(phrase.person){assert.equal(meetingMessage(map,roster,1,{...action,target:1}),null);assert.equal(meetingMessage(map,roster,1,{...action,target:999}),null);assert.equal(meetingMessage(map,roster,1,{...action,target:"0"}),null);}
+      if(phrase.area)assert.equal(meetingMessage(map,roster,1,{...action,station:"inventada"}),null);
+    }
+    assert.equal(meetingMessage(map,roster,1,{phrase:"found",target:0,station:"regalos"}),null);
+    assert.equal(meetingMessage(map,roster,1,{phrase:"where",target:3}),null);
+    assert.equal(meetingMessage(map,roster,1,{phrase:"custom",text:"texto libre"}),null);
+    Object.assign(g.players[1],map.meeting);deductionAction(g,1,{kind:"meeting"});
+    assert.equal(deductionAction(g,0,{kind:"message",phrase:"seen",target:1,station:"faro"}),true,"infiltrators can make claims even without witnessing them");
+    const view=deductionView(g,2);assert.deepEqual(Object.keys(view.meeting.messages[0]).sort(),["id","text"]);
+    assert.equal(view.roster.some(p=>"role"in p||"tasks"in p),false);
+    assert.equal(deductionAction(g,0,{kind:"message",phrase:"where",target:1}),false,"cooldown still applies");
+    assert.equal(deductionAction(g,3,{kind:"message",phrase:"skip"}),false,"support cannot send claims");
+  }
+});
 
 test("report availability matches server range, sight, connection, phase and active status",()=>{
   for(const map of WORKSHOP_MAPS){
