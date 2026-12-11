@@ -219,3 +219,8 @@
 .deduction .deduction-context-actions>button.workshop-role-ability:disabled{opacity:.8}
 .deduction .deduction-context-actions>button.workshop-role-ability small{display:block;font-size:10px;line-height:1.3}
 @media(max-width:720px){.deduction .deduction-context-actions>button.workshop-role-ability{max-width:none;grid-column:1/-1;min-height:44px}.deduction .deduction-context-actions>button.workshop-role-ability small{display:block}}
+.deduction .workshop-mode-picker{margin-block:12px}
+.deduction .workshop-mode-picker p{font-size:12px;line-height:1.5;color:#c3d4c7;margin:7px 0 0}
+.workshop-pursuit-status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:none;padding:6px 14px;background:#4b3b2b;color:#f6dfb5;font-size:12px;line-height:1.4}
+.deduction .workshop-pursuit-objective p{font-size:13px;line-height:1.5;color:#c1d5c8;margin:8px 0}
+@media(max-width:720px){.workshop-pursuit-status{font-size:10px;padding:4px 8px;gap:3px 8px}}

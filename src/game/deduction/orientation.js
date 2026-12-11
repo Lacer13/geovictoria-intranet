@@ -31,6 +31,7 @@ export function eliminationStatus(game, connected = true) {
   return { ready: nearby, hint: nearby ? "Al alcance · Pulsa Q o haz clic" : "Acércate a un guardián visible" };
 }
 export function reportStatus(game, connected = true, blocked = false) {
+  if(game.mode==="pursuit")return {ready:false,hint:"Persecución no tiene reportes"};
   if (!connected) return { ready: false, hint: "Esperando conexión" };
   if (game.phase !== "playing") return { ready: false, hint: "Disponible al volver al mapa" };
   if (!game.self.alive) return { ready: false, hint: "Solo guardianes activos" };
@@ -42,6 +43,7 @@ export function reportStatus(game, connected = true, blocked = false) {
 export function workshopObjective(game, pinned, connected=true) {
   if(!connected) return {title:"Recuperando conexión",hint:"La ronda continúa. Espera a reconectar para actuar.",target:null};
   const map=mapForGame(game),me=game.self;
+  if(game.mode==="pursuit"&&me.role==="infiltrator")return {title:"Encuentra al equipo",hint:"Tu rol es conocido. Desactiva con Q o toca el botón. Debes encontrar a todos antes del final.",target:null};
   if(me.channel) return {title:"Quédate quieto",hint:"Moverte cancela el trabajo de esta estación.",target:null};
   if(game.sabotage && me.alive && sabotageKind(game)!=="doors") {
     const target=repairTargets(map,game.sabotage).sort((a,b)=>distance(me,a)-distance(me,b))[0], near=target&&distance(me,target)<=64&&canSeeOnMap(map,me,target);
@@ -49,14 +51,14 @@ export function workshopObjective(game, pinned, connected=true) {
   }
   if(communicationsDown(game)) return {title:"Sin comunicación",hint:"Puedes seguir con tus tareas, pero los objetivos están desconectados.",target:null};
   const pending=me.tasks.filter(t=>!t.done),task=pending.find(t=>t.id===pinned)||pending[0];
-  if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"Puedes atravesar paredes. Espera al equipo: sus tareas también cuentan para ganar.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":"Faltan las tareas del equipo para ganar. Observa y ayuda a reparar.",target:null};
+  if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"Puedes atravesar paredes. Espera al equipo: sus tareas también cuentan para ganar.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":game.mode==="pursuit"?"Escapa mientras el equipo termina sus misiones o resistan hasta que termine el reloj.":"Faltan las tareas del equipo para ganar. Observa y ayuda a reparar.",target:null};
   const description=taskDescription(map,task),target=description.target,near=distance(me,target)<=64&&canSeeOnMap(map,me,target);
   return {title:`${!me.alive?"Apoyo":me.role==="infiltrator"?"Coartada":"Tarea"}: ${description.title}`,hint:near?`${description.action} · E. ${task.route?description.detail:"Estación al alcance."}`:`${task.route?description.detail+". ":""}Ve a ${target.area}. Consulta los pasillos en el plano para encontrar el camino.`,target,taskId:task.id,action:description.action};
 }
 
 // A pinned mission guides the route; proximity determines what can be done here.
 export function workshopInteraction(game, pinned, connected=true) {
-  if(!connected || game.phase!=="playing")return null;
+  if(!connected || game.phase!=="playing" || game.mode==="pursuit"&&game.self.role==="infiltrator")return null;
   const map=mapForGame(game),me=game.self;
   if(me.channel||me.puzzle||game.discovery?.travel||game.discovery?.inspection)return null;
   const inReach=target=>target&&distance(me,target)<=64&&canSeeOnMap(map,me,target);
