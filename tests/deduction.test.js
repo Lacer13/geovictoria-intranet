@@ -17,6 +17,22 @@ const roster = count => Array.from({ length: count }, (_, id) => ({ id, name: `P
 const advance = (g, seconds) => { for (let i = 0; i < Math.ceil(seconds / .05); i++) step(g); };
 const playing = count => { const g = createDeduction(roster(count || 4), 0); advance(g, 5.05); assert.equal(g.phase, "playing"); return g; };
 
+test("lobby character choices are shared, validated, owner-only and require readiness again before starting",async()=>{
+  const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
+  try{
+    const url=`ws://127.0.0.1:${server.server.address().port}/deduccion`,host=await peer(url);peers.push(host);
+    host.send({t:"create",name:"Selector QA",character:"cierreia",mapId:"boreal"});const joined=await host.wait(m=>m.t==="joined");
+    for(let i=1;i<4;i++){const p=await peer(url);peers.push(p);p.send({t:"join",name:`Seleccion ${i}`,character:"ordenia",code:joined.code});await p.wait(m=>m.t==="joined");}
+    for(const p of peers)p.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));
+    host.send({t:"character",character:"not-a-character"});assert.match((await host.wait(m=>m.t==="error")).message,/personaje/);assert.equal(server.deductionRooms.get(joined.code).players.get(0).character,"cierreia");
+    host.send({t:"character",character:"prisma",id:1});
+    for(const p of peers){const s=await p.wait(m=>m.t==="state"&&m.players.find(p=>p.id===0)?.character==="prisma");assert.equal(s.players[0].ready,false);assert.equal(s.players[1].character,"ordenia");assert.equal(s.players[1].ready,true);}
+    host.send({t:"ready",ready:true});await host.wait(m=>m.t==="state"&&m.players.every(p=>p.ready));host.send({t:"start"});await host.wait(m=>m.game);
+    const g=server.deductionRooms.get(joined.code).game;assert.equal(g.players[0].character,"prisma");host.send({t:"character",character:"conectia"});await new Promise(r=>setTimeout(r,120));assert.equal(g.players[0].character,"prisma");
+    assert.equal((await(await fetch(`http://127.0.0.1:${server.server.address().port}/health`)).json()).characterChoiceVersion,1);
+  }finally{for(const p of peers)p.ws.terminate();await server.close();}
+});
+
 test("pursuit network rooms share their mode and known pursuer, reject incompatible options and preserve it on reset",async()=>{
   const server=createArenaServer();await new Promise(r=>server.server.listen(0,"127.0.0.1",r));const peers=[];
   try{

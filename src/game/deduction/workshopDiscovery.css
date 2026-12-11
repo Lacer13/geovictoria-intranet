@@ -16,3 +16,12 @@
 @media(max-width:600px){.discovery-panel{padding:16px}.discovery-sensors{gap:7px}.discovery-sensors article{padding:14px 7px}.discovery-sensors h3{font-size:12px}.discovery-sensors strong{font-size:34px}.discovery-guide,.discovery-cameras{grid-template-columns:1fr}.discovery-cameras article svg[role=img]{max-height:240px}.discovery-guide article{padding:14px}.discovery-panel p{font-size:13px}.discovery-hud-tools button{font-size:11px;padding:7px}.discovery-context small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.discovery-bookcase{transition:none}}
 @media(max-width:600px){.deduction-overlay .discovery-panel{padding:16px}.deduction-objective .discovery-hud-tools>button{font-size:11px;padding:6px}.deduction-controls .discovery-context{font-size:12px}}
+.camera-console-shortcut.is-ready{border-color:#f5dc9e!important;background:#416754!important;color:#fff1c5!important}
+.camera-guide-plan{display:block;width:100%;max-height:210px;border-radius:12px;background:#153b35;margin:12px 0}
+.camera-guide-steps{padding-left:23px;line-height:1.55;font-size:14px;display:grid;gap:8px}
+.camera-guide kbd{padding:2px 6px;border:1px solid #cabd8d;border-radius:4px}
+.camera-guide>.deduction-button{margin:5px 8px 5px 0;min-height:44px}
+.camera-view-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.camera-view-tabs button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #97bcab;background:#24493f;color:#e6efdb}
+.camera-view-tabs button[aria-pressed=true]{background:#e7d298;color:#1c3d32;border-color:#fff0ba}
+.workshop-plan-console{border:2px solid #fff0b8!important;z-index:2;background:#345347!important;color:#fff0b8!important}
