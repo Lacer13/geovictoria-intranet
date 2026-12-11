@@ -50,6 +50,7 @@ export function workshopObjective(game, pinned, connected=true) {
     return {title:target?.name||"Reparación terminada",hint:near?"Panel al alcance. Pulsa Reparar · E.":communicationsDown(game)?"La antena está marcada en el plano. Repara la señal para recuperar los objetivos.":"Abre el plano y busca el panel pendiente. La reparación tiene prioridad.",target,action:"Reparar",repair:true};
   }
   if(communicationsDown(game)) return {title:"Sin comunicación",hint:"Puedes seguir con tus tareas, pero los objetivos están desconectados.",target:null};
+  if(pinned==="console"&&me.alive&&map.discovery&&game.mode!=="pursuit")return {title:"Cámaras · Consola en la plaza",hint:"Ve a la consola, a la derecha de la mesa. Pulsa G en computadora o toca Ver cámaras. Puedes trabajar en otras estaciones durante el recorrido.",target:map.discovery.terminal};
   const pending=me.tasks.filter(t=>!t.done),task=pending.find(t=>t.id===pinned)||pending[0];
   if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"Puedes atravesar paredes. Espera al equipo: sus tareas también cuentan para ganar.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":game.mode==="pursuit"?"Escapa mientras el equipo termina sus misiones o resistan hasta que termine el reloj.":"Faltan las tareas del equipo para ganar. Observa y ayuda a reparar.",target:null};
   const description=taskDescription(map,task),target=description.target,near=distance(me,target)<=64&&canSeeOnMap(map,me,target);

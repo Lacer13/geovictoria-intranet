@@ -40,9 +40,9 @@ function makeMap({ id, name, description, width, height, theme, rooms, corridors
   const endpoint = (zoneIndex, key, kind, target) => ({ id: key, kind, target, area: zones[zoneIndex].label, x: rooms[zoneIndex].x + 76, y: rooms[zoneIndex].y + rooms[zoneIndex].h - 74 });
   const passages = [endpoint(6,"books-archive","books","books-lights"),endpoint(0,"books-lights","books","books-archive")];
   if (id === "boreal") passages.push(endpoint(1,"belt-gifts","belt","belt-shipping"),endpoint(3,"belt-shipping","belt","belt-gifts"));
-  const discovery = { terminal: { id:"console", x:meeting.x+105, y:meeting.y, mode:id==="aurora"?"cameras":"sensors" }, passages,
+  const discovery = { terminal: { id:"console", name:"Consola de cámaras", area:"Plaza del equipo", x:meeting.x+105, y:meeting.y, mode:"cameras" }, passages,
     rooms: (id==="boreal"?[0,3,5]:[2,4,6]).map(i=>zones[i].id),
-    cameras: id==="aurora"?[0,3,5].map((i,n)=>({id:zones[i].id,name:zones[i].label,number:n+1,x:rooms[i].x+rooms[i].w/2,y:rooms[i].y+72,range:280})):[],
+    cameras: (id==="nebula"?[2,4,6]:[0,3,5]).map((i,n)=>({id:zones[i].id,name:zones[i].label,number:n+1,x:rooms[i].x+rooms[i].w/2,y:rooms[i].y+72,range:280})),
     gateId: id==="nebula"?doors[0].id:null };
   return { id, name, description, width, height, theme, zones, floors, corridors, walls, obstacles, doors, meeting, discovery, interactive: true,
     stations: MAP_STATIONS.map((s, i) => ({ ...s, ...(s.id==="archivo"?{challenge:id==="boreal"?"gears":id==="aurora"?"stars":"seeds",name:id==="boreal"?"Sincronizar archivador":id==="aurora"?"Trazar constelación":"Conservar semillas"}:{}), x: rooms[i].x + rooms[i].w - 136, y: rooms[i].y + 162, workbench: obstacles.find(o=>o.station===s.id) })),

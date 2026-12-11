@@ -1,16 +1,26 @@
 import { canSeeOnMap, canStandOnMap, mapForGame } from "./maps.js";
 
 export const DISCOVERY = Object.freeze({ range:72, observation:12, observationCooldown:8, travel:1.2, travelCooldown:12, gate:10, gateCooldown:25 });
+export const CAMERA_CONSOLE_VERSION = 1;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const offline=g=>g.sabotage?.kind==="communications";
 const usable=(map,p,target)=>target && gap(p,target)<=DISCOVERY.range && canSeeOnMap(map,p,target);
 const fieldBusy=p=>p.puzzle || p.channel || p.travel || p.investigation;
 const gateOccupied=(g,door)=>g.players.some(m=>m.alive&&m.x>door.x-24&&m.x<door.x+door.w+24&&m.y>door.y-24&&m.y<door.y+door.h+24);
 
+export function cameraConsoleStatus(game,connected=true) {
+  const target=mapForGame(game).discovery?.terminal,p=game.self;
+  if(!target||game.mode==="pursuit")return {target:null,ready:false,hint:"No disponible en esta modalidad"};
+  const inRange=gap(p,target)<=DISCOVERY.range&&canSeeOnMap(mapForGame(game),p,target);
+  const hint=!connected?"Esperando conexión":!p.alive?"Solo participantes activos":game.phase!=="playing"?"Disponible al volver al mapa":p.puzzle||p.channel||game.discovery?.travel||game.discovery?.inspection?"Termina la interacción actual":!inRange?"Consola en la plaza del equipo":offline(game)?"Repara las comunicaciones":game.discovery?.inspectIn?`Recarga · ${game.discovery.inspectIn} s`:"Ver cámaras · G o toca el botón";
+  return {target,inRange,ready:connected&&p.alive&&game.phase==="playing"&&inRange&&!offline(game)&&!game.discovery?.inspectIn&&!p.puzzle&&!p.channel&&!game.discovery?.travel&&!game.discovery?.inspection,hint};
+}
+
 export function nearestDiscovery(game) {
   const map=mapForGame(game),me=game.self,features=map.discovery;
   if(!features || !me.alive || game.phase!=="playing" || game.mode==="pursuit") return null;
   const targets=[{...features.terminal,kind:"console"},...features.passages];
+  if(cameraConsoleStatus(game).inRange)return targets[0];
   return targets.filter(t=>gap(me,t)<=110&&canSeeOnMap(map,me,t)).sort((a,b)=>gap(me,a)-gap(me,b))[0] || null;
 }
 
@@ -74,11 +84,11 @@ export function discoveryView(g,p,vision=280) {
     inspection={mode:f.terminal.mode,remaining:Math.max(0,Math.ceil(p.investigation.endsAt-g.time)),offline:offline(g)};
     if(!inspection.offline){
       if(f.gateId&&p.role==="infiltrator")inspection.gateBusy=gateOccupied(g,map.doors.find(d=>d.id===f.gateId));
-      if(f.terminal.mode==="sensors")inspection.rooms=f.rooms.map(id=>{
+      inspection.rooms=f.rooms.map(id=>{
         const z=map.zones.find(z=>z.id===id);
         return{id,name:z.label,count:g.players.filter(m=>m.alive&&m.x>=z.x&&m.x<=z.x+z.w&&m.y>=z.y&&m.y<=z.y+z.h).length};
       });
-      else inspection.feeds=f.cameras.map(camera=>{
+      inspection.feeds=f.cameras.map(camera=>{
         const range=g.sabotage?.kind==="lights"?90:camera.range;
         const visible=m=>cameraSees(map,camera,m,range);
         return{...camera,range,players:g.players.filter(m=>m.alive&&visible(m)).map(m=>({id:m.id,x:m.x,y:m.y,name:m.name,character:m.character,color:m.color})),bodies:(g.bodies||[]).filter(visible).map(b=>{
@@ -105,7 +115,7 @@ export function cameraSees(map,camera,point,range=camera.range) {
 export function discoveryGuide(map) {
   if(!map.discovery)return [];
   return [
-    {id:"console",title:map.theme==="aurora"?"Observatorio de cámaras":map.theme==="nebula"?"Sensores del invernadero":"Sensores del taller",text:map.theme==="aurora"?"Solo Luces, Envíos y Faro tienen cámaras. Su piloto rojo avisa cuando alguien observa. Las paredes y el alcance limitan la imagen.":"Consulta cuántas personas activas hay en tres salas. Los sensores no muestran nombres ni roles.",target:map.discovery.terminal},
+    {id:"console",title:"Consola de cámaras y sensores",text:`Está en la plaza del equipo, a la derecha de la mesa. Acércate y pulsa G o toca Ver cámaras. Vigila ${map.discovery.cameras.map(c=>c.name).join(", ")}; las demás salas no tienen cámara. El piloto rojo avisa cuando alguien observa. También puedes consultar sensores sin nombres ni roles.`,target:map.discovery.terminal},
     {id:"books",title:"La estantería secreta",text:"Solo el infiltrado puede abrir los libros ocultos de Archivo y Luces para viajar entre ambas salas.",target:map.discovery.passages[0],infiltratorOnly:true},
     ...(map.theme==="boreal"?[{id:"belt",title:"Cinta de traslado",text:"Viaja entre Regalos y Envíos con la cinta del taller. Comparte la recarga de 12 segundos con los pasadizos.",target:map.discovery.passages.find(t=>t.kind==="belt")}]:[]),
     ...(map.theme==="nebula"?[{id:"gate",title:"Compuerta del invernadero",text:"Solo el infiltrado puede cerrar la galería este desde la consola durante 10 segundos. Hay otra ruta y la compuerta se abre sola.",target:map.discovery.terminal,infiltratorOnly:true}]:[]),

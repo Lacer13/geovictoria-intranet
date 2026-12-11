@@ -5,9 +5,10 @@ import { createArenaServer } from "../server/arena.mjs";
 import { createDeduction, deductionAction, deductionView, stepDeduction } from "../src/game/deduction/rules.js";
 import { createPractice, practiceAction, practiceView, advancePracticeFrame } from "../src/game/deduction/practice.js";
 import { WORKSHOP_MAPS, getWorkshopMap, mapForGame, canStandOnMap, canSeeOnMap } from "../src/game/deduction/maps.js";
-import { discoveryView, cameraSees } from "../src/game/deduction/workshopDiscovery.js";
+import { discoveryView, cameraSees, cameraConsoleStatus } from "../src/game/deduction/workshopDiscovery.js";
 import { startSabotage } from "../src/game/deduction/workshopSabotage.js";
 import { stationTaskState } from "../src/game/deduction/workshopTasks.js";
+import { workshopObjective } from "../src/game/deduction/orientation.js";
 
 const round=mapId=>{const g=createDeduction(Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"})),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++)stepDeduction(g,{},.05);};
@@ -52,15 +53,29 @@ test("guardian packets cannot open secret books, close the gate or change role; 
  }
 });
 
-test("Aurora monitors only the three marked rooms, with bounded coverage even through an open doorway",()=>{
- const map=getWorkshopMap("aurora");assert.deepEqual(map.discovery.cameras.map(c=>c.id),["luces","envios","faro"]);
+for(const scenario of ["boreal","aurora","nebula"])test(`${scenario} monitors exactly three marked rooms with bounded coverage`,()=>{
+ const map=getWorkshopMap(scenario);assert.deepEqual(map.discovery.cameras.map(c=>c.id),scenario==="nebula"?["energia","antena","archivo"]:["luces","envios","faro"]);
  for(const c of map.discovery.cameras){
   assert.ok(canStandOnMap(map,c.x,c.y));assert.equal(cameraSees(map,c,c),true);
   const zone=map.zones.find(z=>z.id===c.id),openPlan={...map,walls:[]};
   assert.equal(cameraSees(openPlan,c,{x:zone.x-1,y:c.y},1000),false);
   assert.equal(cameraSees(openPlan,c,{x:c.x,y:zone.y+zone.h+1},1000),false);
  }
- assert.equal(getWorkshopMap("boreal").discovery.cameras.length,0);assert.equal(getWorkshopMap("nebula").discovery.cameras.length,0);
+});
+
+test("camera console guidance respects range, sight, phase, communications, cooldown and support mode",()=>{
+ for(const map of WORKSHOP_MAPS){const g=round(map.id),p=g.players[1],target=map.discovery.terminal;
+  assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,false);locate(p,target);
+  assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,true);assert.equal(cameraConsoleStatus(deductionView(g,1),false).ready,false);
+  p.puzzle={};assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,false);p.puzzle=null;
+  assert.equal(use(g,1,"inspect"),true);const view=deductionView(g,1);assert.equal(view.discovery.inspection.feeds.length,3);assert.equal(view.discovery.inspection.rooms.length,3);assert.equal(cameraConsoleStatus(view).ready,false);
+  assert.equal(deductionView(g,0).discovery.inspection,null);use(g,1,"closeInspection");assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,false);advance(g,20.1);
+  startSabotage(g,map,"energy");assert.equal(workshopObjective(deductionView(g,1),"console").repair,true);g.sabotage=null;
+  startSabotage(g,map,"communications");assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,false);assert.equal(workshopObjective(deductionView(g,1),"console").repair,true);g.sabotage=null;
+  assert.equal(workshopObjective(deductionView(g,1),"console").target.id,"console");
+  p.alive=false;assert.equal(cameraConsoleStatus(deductionView(g,1)).ready,false);p.alive=true;
+  g.mode="pursuit";assert.equal(cameraConsoleStatus(deductionView(g,1)).target,null);
+ }
 });
 
 test("camera pilot information is visible only locally and never identifies the observer",()=>{
@@ -186,17 +201,18 @@ test("solo practice shares real passages, observation and gate expiry even at lo
  }
 });
 
-test("four WebSocket clients transport validated inspection and passage actions and recover private observations",async()=>{
+for(const scenario of ["boreal","aurora","nebula"])test(`four WebSocket clients use private cameras in ${scenario} and recover observations`,async()=>{
  const server=createArenaServer(),peers=[];await new Promise(r=>server.server.listen(0,"127.0.0.1",r));
  const connect=async()=>{const ws=new WebSocket(`ws://127.0.0.1:${server.server.address().port}/deduccion`,{origin:"http://127.0.0.1:5187"}),p={ws,messages:[]};peers.push(p);ws.on("message",b=>p.messages.push(JSON.parse(b.toString())));await new Promise((r,j)=>{ws.once("open",r);ws.once("error",j);});p.send=m=>ws.send(JSON.stringify(m));return p;};
  const wait=async(p,predicate)=>{const until=Date.now()+5000;while(Date.now()<until){const m=p.messages.find(predicate);if(m)return m;await new Promise(r=>setTimeout(r,10));}throw Error("Missing discovery snapshot");};
  try{
-  const host=await connect();host.send({t:"create",mapId:"aurora",name:"Cámara 0",character:"tecnoia"});const joined=await wait(host,m=>m.t==="joined");
+  const host=await connect();host.send({t:"create",mapId:scenario,name:"Cámara 0",character:"tecnoia"});const joined=await wait(host,m=>m.t==="joined");
   for(let i=1;i<4;i++){const p=await connect();p.send({t:"join",code:joined.code,name:`Cámara ${i}`,character:"armonia"});await wait(p,m=>m.t==="joined");}
   for(const p of peers)p.send({t:"ready",ready:true});await wait(host,m=>m.t==="state"&&m.players.length===4&&m.players.every(p=>p.ready));host.send({t:"start"});await wait(host,m=>m.game);
   const room=server.deductionRooms.get(joined.code),g=room.game,map=mapForGame(g);g.phase="playing";g.time=30;g.playTime=25;g.players.forEach((p,i)=>{p.role=i===1?"infiltrator":"guardian";});locate(g.players[1],map.discovery.terminal);locate(g.players[2],map.discovery.cameras[0]);
   const action=(p,kind,extra={})=>p.send({t:"act",round:room.round,action:kind,...extra});action(peers[1],"inspect");
   const inspected=await wait(peers[1],m=>m.game?.discovery?.inspection);assert.ok(inspected.game.discovery.inspection.feeds[0].players.some(p=>p.id===2));
+  assert.equal(inspected.game.discovery.inspection.feeds.length,3);assert.equal((await(await fetch(`http://127.0.0.1:${server.server.address().port}/health`)).json()).cameraConsoleVersion,1);
   const observer=await wait(peers[2],m=>m.game?.phase==="playing");assert.equal(observer.game.discovery.inspection,null);
   const token=(await wait(peers[1],m=>m.t==="joined")).token;peers[1].ws.close();await new Promise(r=>peers[1].ws.once("close",r));const recovered=await connect();recovered.send({t:"resume",code:joined.code,token});await wait(recovered,m=>m.game?.discovery?.inspection);
   await new Promise(r=>setTimeout(r,170));action(recovered,"closeInspection");await wait(recovered,m=>m.game?.phase==="playing"&&!m.game.discovery.inspection);

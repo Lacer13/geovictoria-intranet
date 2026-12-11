@@ -1,3 +1,4 @@
+import WorkshopCameraGuide, { CameraConsoleButton } from "./WorkshopCameraGuide.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Compass, Map as MapIcon, Pause, Play, RotateCcw } from "lucide-react";
 import { DeductionOverlay, MovementControls } from "./controls.jsx";
@@ -23,6 +24,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const model=useRef(null), keys=useRef(new Set()), pointers=useRef(new Map()), title=useRef(null), blockedInput=useRef(false);
   if(!model.current) model.current=createPractice({name,character,mapId});
   const [game,setGame]=useState(()=>practiceView(model.current,true));
+  const [cameraHelp,setCameraHelp]=useState(false);
   const [discoveryHelp,setDiscoveryHelp]=useState(false);
   const [paused,setPaused]=useState(false),[planShown,setPlanShown]=useState(false),[touchSettingsOpen,setTouchSettingsOpen]=useState(false);
   const [overview,setOverview]=useState(false),[limitedVision,setLimitedVision]=useState(true),[pinned,setPinned]=useState("energia");
@@ -32,7 +34,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   const [ambient,toggleAmbient]=useWorkshopAmbience();
   const demoEvent={id:"practice-signal",actor:signalDemo==="actor"?0:1,target:signalDemo==="actor"?1:0,age:0,perspective:signalDemo};
   const motion=useRef(null);if(!motion.current) motion.current=createWorkshopMotion();
-  const solving=!!game.self.puzzle||!!game.discovery?.inspection||!!game.discovery?.travel, suspended=paused||planShown||signalDemo||touchSettingsOpen||sabotagePicker||meetingDemo||discoveryHelp||disconnectedDemo;
+  const solving=!!game.self.puzzle||!!game.discovery?.inspection||!!game.discovery?.travel, suspended=cameraHelp||paused||planShown||signalDemo||touchSettingsOpen||sabotagePicker||meetingDemo||discoveryHelp||disconnectedDemo;
   blockedInput.current=suspended||solving;
   const readInput=useCallback(()=>document.hidden||blockedInput.current?{x:0,y:0}:workshopInput(keys.current,pointers.current),[]);
   const neutral=useCallback(()=>{keys.current.clear();pointers.current.clear();},[]);
@@ -45,6 +47,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
     refresh();
   },[limitedVision,pinned,refresh]);
   useEffect(()=>{title.current?.focus({preventScroll:true});},[]);
+  useEffect(()=>{if(game.discovery?.inspection&&pinned==="console")setPinned(null);},[game.discovery?.inspection,pinned]);
   useEffect(()=>{refresh();},[refresh]);
   useEffect(()=>{
     if(suspended){neutral();return;}
@@ -83,6 +86,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
   return <section className="deduction deduction-match deduction-practice" aria-label="Práctica individual del taller">
     <header className="deduction-hud"><div><h1 ref={title} tabIndex={-1} className="practice-title">Explora el taller</h1><small>{map.name} · Práctica: {me.role==="infiltrator"?"infiltrado":"guardián"} · Sin límite de tiempo · {limitedVision?"Visión limitada":"Taller iluminado"}</small></div><div className="deduction-team-progress"><span>{down?"Sin señal":"Tareas probadas"}</span>{!down&&<><progress max={game.progress.total} value={game.progress.done} aria-label="Tareas probadas"/><strong>{game.progress.done}/{game.progress.total}</strong></>}</div><button className="deduction-exit" onClick={onExit} aria-label="Salir de práctica"><ArrowLeft size={20}/></button></header>
     <div className="practice-toolbar" aria-label="Opciones de práctica"><span className="practice-location"><Compass size={15}/>{game.area}</span><button onClick={()=>setOverview(v=>!v)} aria-pressed={overview}><MapIcon size={15}/>{overview?"Seguir personaje":"Vista general"}</button><button onClick={()=>{neutral();setPlanShown(true);}}><MapIcon size={15}/>Plano de tareas</button>
+      <CameraConsoleButton game={game} blocked={suspended||solving} onUse={()=>{neutral();practiceAction(model.current,"inspect");refresh();}} onInfo={()=>{neutral();setCameraHelp(true);}}/>
       <button onClick={()=>{neutral();setDiscoveryHelp(true);}}>Secretos del mapa</button>
       <details className="practice-options"><summary>Más opciones</summary><div>
         <button onClick={e=>{setLimitedVision(v=>!v);closeOptions(e);}} aria-pressed={!limitedVision}>{limitedVision?"Iluminar todo":"Visión de partida"}</button>
@@ -105,6 +109,7 @@ export default function PracticeWorkshop({ name, character, mapId, onExit }) {
       <div className="deduction-map-space">{destination&&<span className="deduction-compass">{destination.area||destination.name} · {direction}</span>}<WorkshopMap game={game} pinned={destination?.id} overview={overview} motion={motion.current} readInput={readInput} practice enabled={!suspended&&!solving} ambient={ambient}/></div>
     </div><MissionCargo game={game}/>
     <footer className="deduction-controls"><DiscoveryAction game={game} disabled={suspended||solving} act={(kind,values)=>{neutral();practiceAction(model.current,kind,values);refresh();}}/><MovementControls pointers={pointers} disabled={paused||planShown||signalDemo||solving||sabotagePicker||meetingDemo} settingsOpen={touchSettingsOpen} onSettingsChange={setTouchSettingsOpen} practice/><div className="practice-action"><button className="deduction-button" disabled={suspended||solving||!!me.channel||!interaction} onClick={act}>{me.channel?`Trabajando… ${Math.max(1,Math.ceil(me.channel.end-model.current.time))} s`:interaction?.label||"Trabajar · E"}</button><span>{interaction?interaction.hint:objective.hint}</span></div><small className="deduction-keyboard-help">WASD o flechas · Esc pausa</small></footer>
+    {cameraHelp&&!paused&&<WorkshopCameraGuide game={game} onClose={()=>setCameraHelp(false)} onGuide={()=>{setPinned("console");setCameraHelp(false);setNotice("Sigue la guía hasta la consola de la plaza. Pulsa G o toca Ver cámaras.");}} onVisit={target=>{neutral();Object.assign(model.current.players[0],{x:target.x,y:target.y,puzzle:null,channel:null,investigation:null,travel:null});motion.current.reset();setCameraHelp(false);refresh();setNotice("Consola al alcance. Pulsa G o toca Ver cámaras para probarla.");}}/>}
     {discoveryHelp&&!paused&&<DiscoveryHelp game={game} onClose={()=>setDiscoveryHelp(false)} onVisit={(target,role)=>{neutral();if(role)practiceAction(model.current,"practiceRole",{role});Object.assign(model.current.players[0],{x:target.x,y:target.y,puzzle:null,channel:null,investigation:null,travel:null});motion.current.reset();setDiscoveryHelp(false);refresh();setNotice("Mecanismo al alcance. Usa el botón contextual o G para probarlo.");}}/>}
     {!paused&&<DiscoveryInspection game={game} practice act={(kind,values)=>{practiceAction(model.current,kind,values);refresh();}}/>}
     <DiscoveryTravel game={game}/>

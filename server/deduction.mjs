@@ -72,6 +72,10 @@ export function attachDeductionServer({ server, allowed, now = Date.now, roomLim
       const room = ws.room, p = ws.member;
       if (!rooms.has(room.code) || room.players.get(p.id) !== p || p.ws !== ws) return;
       if (m.t === "leave") { ws.explicitLeave = true; ws.close(1000, "Left room"); return; }
+      if(m.t==="character"&&!room.game){
+        if(!DEDUCTION_CHARACTERS.includes(m.character))return fail(ws,"Elige un personaje disponible.");
+        if(p.character!==m.character){p.character=m.character;p.ready=false;broadcast(room);}return;
+      }
       if (m.t === "ready" && !room.game && typeof m.ready === "boolean") { p.ready = m.ready; broadcast(room); return; }
       if (m.t === "start" && room.host === p.id && !room.game) {
         const list = members(room);
