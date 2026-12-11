@@ -324,6 +324,17 @@
 .deduction-eliminate small { font-size:12px;line-height:1.35;color:#eed5cb; }
 .deduction .deduction-context-actions>button.deduction-eliminate.is-ready { border-color:#ffc29c;background:#963d35;color:#fff1df;box-shadow:0 0 0 2px #ffc29c22; }
 .deduction-eliminate.is-ready small { color:#fff1df; }
+.workshop-report-action { min-width:0;max-width:235px; }
+.deduction .workshop-report-action>button { width:100%;min-height:54px;display:grid;gap:4px;text-align:left;border:2px solid #899c9380;border-radius:10px;background:#17352e;color:#b9c9be;padding:8px 11px;opacity:1;transition:background-color .15s,border-color .15s,box-shadow .15s; }
+.deduction-report>span { display:flex;align-items:center;gap:7px; }
+.deduction-report strong { font-size:14px; }.deduction-report kbd { margin-left:auto;border:1px solid currentColor;border-radius:4px;padding:1px 5px;font:inherit;font-size:12px; }
+.deduction-report small { font-size:11px;line-height:1.35; }.report-touch-hint { display:none; }
+.deduction .workshop-report-action>button.is-ready { background:#ecd39a;border-color:#fff0c9;color:#24372a;box-shadow:0 0 0 3px #f7d89622;cursor:pointer; }
+.deduction .workshop-report-action>button.is-ready:hover { background:#ffe6af; }.deduction-report:focus-visible { outline:3px solid #fff6d9;outline-offset:3px; }
+.workshop-report-action>.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+@media(hover:none) and (pointer:coarse) { .deduction-report kbd,.report-keyboard-hint { display:none; }.report-touch-hint { display:inline; } }
+@media(max-width:700px) { .workshop-report-action { max-width:none; }.deduction .workshop-report-action>button { min-height:44px;padding:6px; }.deduction-report strong { font-size:12px; }.deduction-report small { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .deduction .workshop-report-action>button { transition:none; } }
 @media(max-width:700px) {
  .deduction .deduction-context-actions>button.deduction-eliminate { min-width:0;max-width:none;padding:6px; }
  .deduction-eliminate>span { font-size:12px;gap:4px; }.deduction-eliminate small { font-size:11px; }.deduction-eliminate kbd { display:none; }
@@ -334,3 +345,26 @@
  .meeting-phases { margin:7px 0; }.meeting-phases li { padding:5px; }.meeting-clock { padding:6px 9px; }.meeting-clock span { font-size:18px; }.meeting-layout { margin-top:9px; }
  .meeting-stage-help { min-height:0;margin-bottom:8px; }.workshop-meeting .meeting-confirm { position:static; }
 }
+
+/* One meeting stage at a time; secondary controls stay behind disclosure. */
+.workshop-meeting.meeting-focused { width:min(100%,740px);max-width:740px; }
+.meeting-focused .meeting-stage-help { min-height:0;margin:12px 0; }
+.meeting-discussion-stage,.meeting-vote-stage { margin-top:12px; }
+.meeting-focused .deduction-message-feed { max-height:210px;border-radius:11px; }
+.meeting-composer { display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:10px; }
+.meeting-composer label { flex:1 1 190px;min-width:0;margin:0;font-size:12px;color:#c6d6c5; }
+.meeting-composer select { width:100%;min-height:44px;font-size:14px; }
+.meeting-composer>.deduction-button { flex:0 1 auto;min-height:44px;font-size:13px;padding:10px 14px; }
+.meeting-composer>small { width:100%;font-size:11px;color:#b9cdbd; }
+.meeting-focused .deduction-votes button { border-left:4px solid var(--voter-color,#94baa3); }
+.meeting-focused .deduction-votes button img { flex:none; }.meeting-focused .deduction-votes button>span { flex:1;min-width:0; }.meeting-focused .deduction-votes small:empty { display:none; }
+.meeting-focused .meeting-confirm { bottom:-22px;display:block;padding:10px 0; }.meeting-focused .meeting-confirm>.deduction-button { width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere; }
+.meeting-vote-received { display:grid;justify-items:center;gap:9px;text-align:center;padding:22px 12px;border:1px solid #a7d4ac55;border-radius:12px;background:#204936;color:#d8edcd; }
+.meeting-vote-received p { max-width:340px;margin:0;font-size:13px;line-height:1.5; }
+.meeting-vote-progress { display:grid;gap:7px;margin:12px 0;font-size:12px;color:#c5d9bd; }.meeting-vote-progress progress { width:100%;height:7px;accent-color:#c9d89a; }
+.meeting-message-history,.meeting-options { border-top:1px solid #b0c7a333;margin-top:12px;font-size:12px; }
+.meeting-message-history>summary,.meeting-options>summary { min-height:44px;display:flex;align-items:center;gap:7px;cursor:pointer;color:#c1d2b9;list-style:none; }
+.meeting-message-history>summary::before,.meeting-options>summary::before { content:"+"; }.meeting-message-history[open]>summary::before,.meeting-options[open]>summary::before { content:"−"; }
+.meeting-options button { min-height:44px; }
+@media(max-width:720px) { .meeting-focused .meeting-confirm { bottom:-14px; }.meeting-composer { gap:7px; }.meeting-composer label { flex-basis:100%; }.meeting-composer select { font-size:16px; }.meeting-composer>.deduction-button { width:100%; }.meeting-focused .deduction-message-feed { max-height:140px; }.meeting-focused .deduction-votes button { min-height:58px;padding:6px; }.meeting-focused .deduction-votes strong { font-size:11px; } }
+@media(max-width:360px) { .meeting-focused header h2 { font-size:20px; }.meeting-focused .deduction-votes { gap:5px; }.meeting-focused .deduction-votes button { gap:5px; }.meeting-focused .deduction-votes img { width:23px;height:30px; } }

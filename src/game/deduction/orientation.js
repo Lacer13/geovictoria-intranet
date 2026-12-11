@@ -30,6 +30,15 @@ export function eliminationStatus(game, connected = true) {
   const nearby = game.players.some(p => p.id !== me.id && p.alive && distance(me, p) <= 66 && canSeeOnMap(map, me, p));
   return { ready: nearby, hint: nearby ? "Al alcance · Pulsa Q o haz clic" : "Acércate a un guardián visible" };
 }
+export function reportStatus(game, connected = true, blocked = false) {
+  if (!connected) return { ready: false, hint: "Esperando conexión" };
+  if (game.phase !== "playing") return { ready: false, hint: "Disponible al volver al mapa" };
+  if (!game.self.alive) return { ready: false, hint: "Solo guardianes activos" };
+  if (blocked) return { ready: false, hint: "Cierra el panel para reportar" };
+  const map = mapForGame(game), me = game.self;
+  const ready = game.bodies.some(body => distance(me, body) <= 80 && canSeeOnMap(map, me, body));
+  return { ready, hint: ready ? "Personaje al alcance" : "Acércate a un personaje desconectado" };
+}
 export function workshopObjective(game, pinned, connected=true) {
   if(!connected) return {title:"Recuperando conexión",hint:"La ronda continúa. Espera a reconectar para actuar.",target:null};
   const map=mapForGame(game),me=game.self;
@@ -40,7 +49,7 @@ export function workshopObjective(game, pinned, connected=true) {
   }
   if(communicationsDown(game)) return {title:"Sin comunicación",hint:"Puedes seguir con tus tareas, pero los objetivos están desconectados.",target:null};
   const pending=me.tasks.filter(t=>!t.done),task=pending.find(t=>t.id===pinned)||pending[0];
-  if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"El equipo sigue jugando. Puedes recorrer el taller como apoyo.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":"Observa, comparte pistas en una reunión y ayuda a reparar.",target:null};
+  if(!task) return {title:me.role==="infiltrator"?"Tu coartada está completa":"¡Terminaste tus tareas!",hint:!me.alive?"Puedes atravesar paredes. Espera al equipo: sus tareas también cuentan para ganar.":me.role==="infiltrator"?"Observa al equipo y elige cuándo sabotear.":"Faltan las tareas del equipo para ganar. Observa y ayuda a reparar.",target:null};
   const description=taskDescription(map,task),target=description.target,near=distance(me,target)<=64&&canSeeOnMap(map,me,target);
   return {title:`${!me.alive?"Apoyo":me.role==="infiltrator"?"Coartada":"Tarea"}: ${description.title}`,hint:near?`${description.action} · E. ${task.route?description.detail:"Estación al alcance."}`:`${task.route?description.detail+". ":""}Ve a ${target.area}. Consulta los pasillos en el plano para encontrar el camino.`,target,taskId:task.id,action:description.action};
 }

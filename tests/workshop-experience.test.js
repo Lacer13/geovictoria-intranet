@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDeduction, deductionAction, deductionView, deductionProgress, stepDeduction, REPORT_INTRO_SECONDS } from "../src/game/deduction/rules.js";
 import { advancePracticeFrame, createPractice, practiceAction, practiceView, stepPractice } from "../src/game/deduction/practice.js";
-import { WORKSHOP_MAPS, canStandOnMap, canSeeOnMap, mapForGame } from "../src/game/deduction/maps.js";
+import { WORKSHOP_MAPS, canStandOnMap, canMoveOnMap, canSeeOnMap, mapForGame } from "../src/game/deduction/maps.js";
 import { taskDestination } from "../src/game/deduction/workshopTasks.js";
 import { repairTargets, startSabotage } from "../src/game/deduction/workshopSabotage.js";
-import { eliminationStatus, workshopObjective, workshopPlan, workshopInteraction } from "../src/game/deduction/orientation.js";
+import { eliminationStatus, reportStatus, workshopObjective, workshopPlan, workshopInteraction } from "../src/game/deduction/orientation.js";
 import { moveVisualPoint } from "../src/game/deduction/motion.js";
 import { ambientVisible } from "../src/game/deduction/workshopAmbient.js";
 import WebSocket from "ws";
@@ -14,6 +14,64 @@ import { createArenaServer } from "../server/arena.mjs";
 const roster=()=>Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:"tecnoia"}));
 const round=(mapId="boreal")=>{const g=createDeduction(roster(),0,mapId);g.phase="playing";g.time=30;g.playTime=25;return g;};
 const advance=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++){if(g.practice)stepPractice(g);else stepDeduction(g);}};
+
+test("report availability matches server range, sight, connection, phase and active status",()=>{
+  for(const map of WORKSHOP_MAPS){
+    for(const range of [79,80,80.1]){
+      const g=round(map.id),p=g.players[1];Object.assign(p,map.meeting);g.players[2].alive=false;g.bodies=[{id:2,x:p.x+range,y:p.y}];
+      const view=deductionView(g,1),ready=range<=80;
+      assert.equal(reportStatus(view).ready,ready);
+      assert.equal(reportStatus(view,false).ready,false);
+      assert.equal(reportStatus(view,true,true).ready,false);
+      assert.equal(reportStatus({...view,phase:"meeting"}).ready,false);
+      assert.equal(deductionAction(g,1,{kind:"report"}),ready);
+    }
+    const g=round(map.id);g.players[1].alive=false;g.bodies=[{id:2,x:g.players[1].x,y:g.players[1].y}];
+    assert.equal(reportStatus(deductionView(g,1)).ready,false);
+    assert.equal(deductionAction(g,1,{kind:"report"}),false);
+  }
+  const g=round();Object.assign(g.players[1],{x:490,y:220});g.bodies=[{id:2,x:540,y:268}];
+  assert.equal(reportStatus(deductionView(g,1)).ready,false);
+  assert.equal(deductionAction(g,1,{kind:"report"}),false);
+});
+
+test("support crosses solid furniture and closed doors on every map, without leaving bounds or gaining active powers",()=>{
+  for(const map of WORKSHOP_MAPS){
+    const g=round(map.id),p=g.players[1];p.alive=false;
+    for(const obstacle of map.obstacles){
+      const from={x:obstacle.x+obstacle.w/2,y:obstacle.y+obstacle.h/2};
+      assert.equal(canMoveOnMap(map,from.x,from.y,true),false);
+      assert.equal(canMoveOnMap(map,from.x,from.y,false),true);
+      Object.assign(p,from);const expected=moveVisualPoint(map,from,{x:1,y:0},50,false);
+      stepDeduction(g,{1:{x:1,y:0}},.05);assert.equal(p.x,expected.x);assert.ok(p.x>from.x);
+    }
+    startSabotage(g,map,"doors");const closed=mapForGame(g),door=closed.closedDoors[0];
+    Object.assign(p,{x:door.x+door.w/2,y:door.y+door.h/2});
+    assert.equal(canMoveOnMap(closed,p.x,p.y,true),false);assert.equal(canMoveOnMap(closed,p.x,p.y,false),true);
+    const x=p.x;stepDeduction(g,{1:{x:1,y:0}},.05);assert.ok(p.x>x);
+    Object.assign(p,{x:38,y:38});stepDeduction(g,{1:{x:-1,y:-1}},.05);assert.equal(p.x,38);assert.equal(p.y,38);
+    Object.assign(p,{x:map.width-38,y:map.height-38});stepDeduction(g,{1:{x:1,y:1}},.05);assert.equal(p.x,map.width-38);assert.equal(p.y,map.height-38);
+    for(const point of [[NaN,100],[100,Infinity],[-10,100],[map.width,100]])assert.equal(canMoveOnMap(map,...point,false),false);
+    for(const action of [{kind:"report"},{kind:"meeting"},{kind:"repair"},{kind:"sabotage"},{kind:"eliminate"}])assert.equal(deductionAction(g,1,action),false);
+    const own=deductionView(g,1),other=deductionView(g,2);assert.ok(own.players.some(v=>v.id===1));assert.equal(other.players.some(v=>v.id===1),false);
+    assert.equal(other.roster.some(v=>"role"in v||"tasks"in v),false);
+  }
+});
+
+test("finishing the last support delivery wins for guardians on all maps; preparation and infiltrator coartadas do not",()=>{
+  for(const map of WORKSHOP_MAPS){
+    const g=round(map.id),p=g.players[1];p.alive=false;
+    for(const member of g.players)for(const task of member.tasks)task.done=true;
+    p.tasks=[{id:"envios",done:false,route:true,stage:0}];
+    for(const task of g.players[0].tasks)task.done=false;
+    assert.deepEqual(deductionProgress(g),{done:6,total:7});
+    const origin=taskDestination(map,p.tasks[0]);Object.assign(p,{x:origin.x,y:origin.y});assert.equal(deductionAction(g,1,{kind:"task",taskId:"envios"}),true);finishPuzzle(g,1);
+    assert.equal(p.tasks[0].stage,1);assert.equal(g.phase,"playing");assert.equal(deductionProgress(g).done,6);
+    const destination=taskDestination(map,p.tasks[0]);Object.assign(p,{x:destination.x,y:destination.y});assert.equal(deductionAction(g,1,{kind:"task",taskId:"envios"}),true);finishPuzzle(g,1);
+    assert.equal(g.phase,"finished");assert.equal(g.winner,"guardians");assert.equal(g.reason,"tasks");
+    for(const member of g.players)assert.equal(deductionView(g,member.id).winner,"guardians");
+  }
+});
 test("eliminate guidance agrees with the server for cooldown, proximity, walls and active role",()=>{
   const g=round(),map=mapForGame(g),actor=g.players[0],target=g.players[1];
   actor.killAt=35;

@@ -32,5 +32,5 @@ export function SignalLossScene({ event, roster, onContinue, demo = false }) {
 }
 
 export function GhostGuide() {
-  return <details className="deduction-ghost-guide"><summary>Modo apoyo · Tus tareas siguen contando</summary><p>Puedes moverte y completar las tareas pendientes. Tu personaje solo es visible para ti. Ya no puedes votar, reportar, reparar paneles ni enviar mensajes al equipo.</p></details>;
+  return <details className="deduction-ghost-guide"><summary>Modo apoyo · Atraviesa paredes y termina tus tareas</summary><p>Puedes atravesar paredes, muebles y puertas para completar tus tareas. También cuentan para la victoria del equipo. Tu personaje solo es visible para ti. Ya no puedes votar, reportar, reparar paneles ni enviar mensajes al equipo.</p></details>;
 }

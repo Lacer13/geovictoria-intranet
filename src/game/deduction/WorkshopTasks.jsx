@@ -20,6 +20,6 @@ export default function WorkshopTasks({ map, me, activeId, onSelect, communicati
         <span className="workshop-task-copy"><strong>{info.title}</strong><small>{info.detail}</small>{active&&<em>Siguiendo esta misión</em>}</span>
       </button>;
     })}</div>}
-    <small className="workshop-task-note">{practice?"Elige una misión para ver su destino. Puedes probarlas en cualquier orden.":!me.alive?"Tus tareas siguen ayudando al equipo.":me.role==="infiltrator"?"Tus coartadas no suman al progreso del equipo.":"Completa tus misiones y ayuda a reparar el taller."}</small>
+    <small className="workshop-task-note">{practice?"Elige una misión para ver su destino. Puedes probarlas en cualquier orden.":!me.alive?"Atraviesa paredes. Tus tareas cuentan para ganar.":me.role==="infiltrator"?"Tus coartadas no suman al progreso del equipo.":"El equipo gana al completar todas sus misiones."}</small>
   </aside>;
 }

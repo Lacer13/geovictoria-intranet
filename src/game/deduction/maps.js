@@ -79,6 +79,11 @@ export function mapForGame(game) {
 export function canStandOnMap(map, x, y, radius = 18) {
   return x >= radius + 20 && x <= map.width - radius - 20 && y >= radius + 20 && y <= map.height - radius - 20 && !map.walls.some(w => x > w.x - radius && x < w.x + w.w + radius && y > w.y - radius && y < w.y + w.h + radius) && map.floors.some(r => inside({ x, y }, r));
 }
+// Inactive support can cross walls, furniture and doors, but stays inside the map.
+export function canMoveOnMap(map, x, y, alive = true) {
+  if (alive) return canStandOnMap(map, x, y);
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 38 && x <= map.width - 38 && y >= 38 && y <= map.height - 38;
+}
 function hitWall(a, b, wall) {
   let from = 0, to = 1;
   for (const [position, delta, low, high] of [[a.x,b.x-a.x,wall.x,wall.x+wall.w],[a.y,b.y-a.y,wall.y,wall.y+wall.h]]) {

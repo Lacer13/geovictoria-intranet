@@ -1,5 +1,5 @@
 export { WALLS, STATIONS, REACTORS } from "./legacyMap.js";
-import { getWorkshopMap, mapForGame, isWorkshopMap, canStandOnMap, canSeeOnMap } from "./maps.js";
+import { getWorkshopMap, mapForGame, isWorkshopMap, canMoveOnMap, canSeeOnMap } from "./maps.js";
 import { beginChallenge, advanceChallenge, challengeView } from "./taskChallenges.js";
 import { recordSignalLoss, signalEventsFor, SIGNAL_EFFECT_SECONDS } from "./signalEvents.js";
 import { createWorkshopTask, pendingTaskTargets, completeWorkshopTask } from "./workshopTasks.js";
@@ -7,6 +7,7 @@ import { clearSabotage, expireNoncriticalSabotage, repairTargets, sabotageKind, 
 import { clearDiscovery, discoveryAction, discoveryView, expireDiscovery } from "./workshopDiscovery.js";
 export const VERDICT_REVEAL_VERSION = 1;
 export const REPORT_SCENE_VERSION = 1;
+export const SUPPORT_MOTION_VERSION = 1;
 export const REPORT_INTRO_SECONDS = 3;
 export const DEDUCTION = Object.freeze({ minPlayers: 4, maxPlayers: 8, width: 1000, height: 640, radius: 18, speed: 150, reveal: 5, discussion: 20, voting: 25, verdict: 5, task: 2.5, killCooldown: 25, sabotageCooldown: 40, critical: 45, emergencyCooldown: 30, duration: 480 });
 export const DEDUCTION_CHARACTERS = ["tecnoia", "ordenia", "balance", "conectia", "norte", "cierreia", "festivia", "aliania", "prisma", "armonia", "radaria", "agilia"];
@@ -164,8 +165,8 @@ export function stepWorkshopPlayers(g, inputs = {}, dt = .05) {
     const dx = input.x / length * DEDUCTION.speed * dt, dy = input.y / length * DEDUCTION.speed * dt;
     p.moving = !!(dx || dy);
     if (dx) p.facing = dx < 0 ? -1 : 1;
-    if (canStandOnMap(map, p.x + dx, p.y)) p.x += dx;
-    if (canStandOnMap(map, p.x, p.y + dy)) p.y += dy;
+    if (canMoveOnMap(map, p.x + dx, p.y, p.alive)) p.x += dx;
+    if (canMoveOnMap(map, p.x, p.y + dy, p.alive)) p.y += dy;
     if (p.moving) p.puzzle = null;
     if (p.channel) {
       if (distance(p, p.channel) > 5 || p.moving) p.channel = null;
