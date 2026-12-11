@@ -6,7 +6,7 @@ Solicitud: implementar las mejoras de deducción, misiones, roles y modalidades 
 | --- | --- | --- |
 | 1. Pistas en reuniones | Frases con persona y sala, preguntas, vista previa del mensaje y validación compartida sin confirmar afirmaciones | Publicado · PR #43 |
 | 2. Identidad jugable por mapa | Misiones manipulables propias de cada escenario, con alternativas de toque y teclado | Publicado · PR #44 |
-| 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | En revisión |
+| 3. Roles especiales opcionales | Dos habilidades limitadas, asignadas por el servidor y separadas del personaje elegido; modo clásico disponible | Publicado · PR #45 |
 | 4. Grupos y modalidad | Grupos mayores, soporte correcto de varios infiltrados y una modalidad de persecución diferenciada del clásico | Pendiente |
 
 Cada entrega requiere pruebas del portal, compilación, comprobación de interfaz, revisión en GitHub, publicación coordinada del servidor y cliente y verificación del enlace principal. Las reglas de Firestore y los planes de hosting se conservan. El equilibrio con grupos humanos y teléfonos físicos se registra como pendiente hasta realizar ese piloto.
@@ -38,3 +38,5 @@ Casilla desactivada por defecto al crear una sala o preparar bots. El servidor a
 El Vigía puede marcar a la persona más cercana dentro de 140 unidades y con visión directa: obtiene una orientación privada durante 12 segundos, sin revelar su rol. Tiene 45 segundos de recarga. La señal se corta en reuniones, comunicaciones caídas, desconexión del personaje o al comenzar otra interacción. El Técnico repara luces o comunicaciones desde el panel correspondiente con 60 segundos de recarga. No evita la cooperación de energía crítica ni abre puertas. Botón contextual y tecla H; las habilidades no están disponibles como apoyo.
 
 289 pruebas aprobadas, compilación y lint correctos. Incluyen asignación, privacidad, obstáculos, alcance, objetivo inválido, recarga, interrupción de señales, reparación en los tres mapas y sala con cuatro conexiones reales, validación de opciones y reinicio. Capacidad: `specialRolesVersion: 1`. El equilibrio entre personas reales se mantiene pendiente de piloto.
+
+Publicado: integración `eb4e76ffcfbd86da1fa322aecc3cfebda72d1068`, Render Free `dep-dce547egekts73cb2e1g`, Hosting `4363f21d4cfec94a`. GitHub Actions del PR y main aprobados (48860584325 y 48860897039). Salud y 66 recursos verificados; reglas sin cambios. [Registro](releases/taller-roles-production-2026-12-11.json).
