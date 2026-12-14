@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-14",
+  "status": "published",
+  "url": "https://geovictoria-intranet-peru.web.app/juego#deduccion",
+  "channel": "live",
+  "hostingVersion": "dab3117b32a688d3",
+  "baseCommit": "8bca537d43003a189132d87f50f5003883da5656",
+  "portalTests": 310,
+  "buildPassed": true,
+  "lintPassed": true,
+  "serverDeploymentRequired": false,
+  "productionDeployed": true,
+  "firestoreRulesChanged": false,
+  "dependenciesChanged": false,
+  "previousHostingVersion": "386215eeb629c993",
+  "sourceHashes": [
+    {
+      "path": "src/game/deduction/TaskPanel.jsx",
+      "sha256": "1a08325642d845d3b7777c1a89caaca3f2dc56498246a6adb6d177a831b71f46"
+    },
+    {
+      "path": "src/game/deduction/WorkshopFurnishings.jsx",
+      "sha256": "630b34a105336d8f7aa6d33a55f7e375ae33d6744e6749ba81a734c5c17847e3"
+    },
+    {
+      "path": "src/game/deduction/WorkshopStationArt.jsx",
+      "sha256": "6b4fb806907896c241394a52eb7d05f979eedaff7afcb92a2a16a959f1b3ed05"
+    },
+    {
+      "path": "src/game/deduction/deduction.css",
+      "sha256": "1663c47c16910b5cd1558efb567d519756cfd2d230de413a9b48181af96e4b0f"
+    },
+    {
+      "path": "src/game/deduction/taskManipulation.js",
+      "sha256": "c2dad714a08ea2483fd7d4561f0769f866f0186837a97a7717b48bb7fffa0529"
+    },
+    {
+      "path": "src/game/deduction/workshopInteractions.css",
+      "sha256": "e8fe42f2f06cddc217cceb1e95ce64bcafa60fd2bd206035d7ed59fd50021349"
+    },
+    {
+      "path": "tests/workshop-interactions.test.js",
+      "sha256": "d4563bc6bcaf623b35269cafbdeac7981d990ae6a6250c0d85c12dd5dc41c304"
+    },
+    {
+      "path": "src/game/deduction/NavigationInstruments.jsx",
+      "sha256": "97ef74af3c9762327a8907468ccbf5f4361f9b18cb97e97fe412676429508da6"
+    },
+    {
+      "path": "src/game/deduction/WorkshopThemeFurniture.jsx",
+      "sha256": "25f03aa4f763f8daa859b76af3e92fcbe94bde707e6a7c8f817afae800190b10"
+    }
+  ],
+  "resources": [
+    {
+      "path": "/index.html",
+      "sha256": "0d373a4e98d4f9088836ac7e3f932dfb781264128ac7b2fbf440f7f8f8d6a030"
+    },
+    {
+      "path": "/assets/AccessManagement-GmGxr3jl.js",
+      "sha256": "ac55d6fda85770c7f7500daa780476497e4bfa29653ad4ac9360f0bd47b2f4d2"
+    },
+    {
+      "path": "/assets/Admin-CWKXHQ2z.css",
+      "sha256": "b3506f7c134535a820a81115db339091709f00d081c9273152a2b19c1907ca3b"
+    },
+    {
+      "path": "/assets/Admin-Dg92yGpB.js",
+      "sha256": "7e1db10902104e3a4d97882e3f71a6ed758cd94eded9f2eecec6d7c1d40cf4a0"
+    },
+    {
+      "path": "/assets/arrow-left-Cowx0KOi.js",
+      "sha256": "3261687f5c1f4a8f33cd0a5fcaf573292d17138cc5cbd9ed310b8ae54352f014"
+    },
+    {
+      "path": "/assets/auth-6DDmcFBi.js",
+      "sha256": "b603db72a368f3f8fbedd9f9f30d5fd3c2857c24b1fe41d12d66b81782e50074"
+    },
+    {
+      "path": "/assets/check-BIjFlQQA.js",
+      "sha256": "4f2768029a874d92e5da62d8183472ee4497bb4ece1366082d35d9f555901a9e"
+    },
+    {
+      "path": "/assets/Christmas-Cg1ap3ZA.js",
+      "sha256": "61a1e40b7cfd96bb42e7a79866523a957408d3ce5fa94dd4c4b9a8ae2523e656"
+    },
+    {
+      "path": "/assets/ChristmasWall-C4Eq8YsD.css",
+      "sha256": "2077d68de83e4c518d88fa0c5950588bc93e07165b489c3fa141f19943ceffcd"
+    },
+    {
+      "path": "/assets/ChristmasWall-CRCXcAtg.js",
+      "sha256": "5ce8912ed452426ac0fe03d97c65b338bcd28a66ebce76f255b430bce5b23d80"
+    },
+    {
+      "path": "/assets/circle-check-BSEiGgV7.js",
+      "sha256": "ccfa3d22098dd705f11537761faec1993bbd5b966423b15664570dfebb85efa1"
+    },
+    {
+      "path": "/assets/clock-3-DGnoHHVj.js",
+      "sha256": "999f3145564294d80fb37fbd1f9a18ca7ff870d897b41350865831a96f542452"
+    },
+    {
+      "path": "/assets/ContentSection-CJRk-tXK.js",
+      "sha256": "f80696e69b6aa874fdd75409fe8383b4427d6ceabf2dc28d64515f6a2a1279b7"
+    },
+    {
+      "path": "/assets/copy-C-O0DyBg.js",
+      "sha256": "068a584ae0e4a2fa0674f54f15fbf0f8479a0eb7f474986a0a6b464da3de55b0"
+    },
+    {
+      "path": "/assets/createLucideIcon-DkgbDv7J.js",
+      "sha256": "61b1726789437c53165e7fab35ff4f565215009f8eca768e878a4cba166075c8"
+    },
+    {
+      "path": "/assets/DeductionGame-BJ7XyYWx.css",
+      "sha256": "0c9177f59cf6b33b1c1472728c7575ac5a310e5ed96b7f1ddac48ae8140202a1"
+    },
+    {
+      "path": "/assets/DeductionGame-TKLCdbXf.js",
+      "sha256": "2cd312b750448951cd833eb7d88c672dab4d482f92aca56a4bed157e2f38ceba"
+    },
+    {
+      "path": "/assets/DeleteRecordDialog-w_eWpYVw.js",
+      "sha256": "d82c07cff317ac4c664814a7272daa5f066fa9793cd58fdcbeb6fda0efb92d5c"
+    },
+    {
+      "path": "/assets/download-CVh2wH3z.js",
+      "sha256": "33fdb2b1a703ea638bd3c789c5f87f6d0c3ed3e624b4514e4ea239e56339135d"
+    },
+    {
+      "path": "/assets/esm-BLwCZdJv.js",
+      "sha256": "b73f57f2be714c4d4d26209a30e913876105221613e38d8684d7b046b3b2b10e"
+    },
+    {
+      "path": "/assets/eye-off-B3NcHYDk.js",
+      "sha256": "58b818bbe3fa09f4f2b781b7cc4e9262f59ca81fc93cfffc05f15a07d4e3e181"
+    },
+    {
+      "path": "/assets/eye-XF-crv-5.js",
+      "sha256": "e7ad2ca9db95a778a43d6dc14a32d20db88458452d87c83badac4e885c44de09"
+    },
+    {
+      "path": "/assets/FeedbackForm-0LiH1WAZ.js",
+      "sha256": "fdba812f661fe66bbfc1081a12f6b7197031c6d7cd7907ba5531cc06766048e0"
+    },
+    {
+      "path": "/assets/firebase-auth-_NPQmi1t.js",
+      "sha256": "c35ad4569468931ffce58cf4a5bfb929452bef9aa657dda089a4dabe7d50f41b"
+    },
+    {
+      "path": "/assets/firebase-core-DWPvHpC5.js",
+      "sha256": "ec9e6da7193f48b19f697fd88347fccddf0e3ad2c9c4800f5203741b2059df72"
+    },
+    {
+      "path": "/assets/firebase-Cu0ARhY5.js",
+      "sha256": "1af53e4d3b7af5ee59a2c78d20eb6cd7748eaf70133d4c42e688b2cb7eb8feb3"
+    },
+    {
+      "path": "/assets/firebase-DIS0Dk25.js",
+      "sha256": "970ca4ac34c008a9cb8260ac4f050ba09c50e6c9169be540f80ec2cd0a9a276f"
+    },
+    {
+      "path": "/assets/GamePage-ck5i6R1Z.css",
+      "sha256": "b7a9126c7a3d0a72ed420ff1362e7c9e9c88a6d450ec39a64299b300cb0ff2b5"
+    },
+    {
+      "path": "/assets/GamePage-EcuXEEh_.js",
+      "sha256": "fe08a98554bc5fc24e280805cd5627800ee744a0392095596d203f0aed2aa46b"
+    },
+    {
+      "path": "/assets/geovictoria-intranet-BHz4lRi0.js",
+      "sha256": "72b5307cdf27a80f9ac7f06810edfdc9aed511e73e8eed2478ae28251e2b8b00"
+    },
+    {
+      "path": "/assets/geovictoria-intranet-CMHDHKbN.css",
+      "sha256": "2247b9657a87ed59300bbd20a3e0b98f64f1428cbd40a5d8c5f1df315f401e95"
+    },
+    {
+      "path": "/assets/HelpDirectory-B3-wUaEj.js",
+      "sha256": "ce586d48f42511a4a24d37aac078e484605889980263145d321e80d252811157"
+    },
+    {
+      "path": "/assets/index-DhfRB_TT.js",
+      "sha256": "3cfe1b5c2a53de39f9135cded417414f5643cb4352cf3de27a568f5365826099"
+    },
+    {
+      "path": "/assets/lock-keyhole-IQ4xWgMv.js",
+      "sha256": "5ab062bf0f3a2a6e511960d894bf4113071b72006edd501d21f3a7c67d9eb208"
+    },
+    {
+      "path": "/assets/mail-cFAW8Yjt.js",
+      "sha256": "062d5541769a291e60a7feedcc07b08f9807d138218796901c90ff738518c41b"
+    },
+    {
+      "path": "/assets/NewsPage-wigVrBAu.js",
+      "sha256": "7130be49177cb892ee260c2c3ec2934905ea1a589ee695b90d56dbf6a37cc1d8"
+    },
+    {
+      "path": "/assets/OrgChart-BlHQPGxu.js",
+      "sha256": "556e2de01df28e2d379ece778e4cc0c47fc7904d5416b6e06080316f0adfead6"
+    },
+    {
+      "path": "/assets/pencil-anzgP7Ck.js",
+      "sha256": "6734eb2699a45cae27974ab123065792256f0dbd1252d434c17fd87173f16718"
+    },
+    {
+      "path": "/assets/plus-COsp5OOR.js",
+      "sha256": "26f568a4f8e73027eb9c25cbcc173ceaf1738866a0d56afef90dac00281f19e4"
+    },
+    {
+      "path": "/assets/preferences-DJoDou0T.js",
+      "sha256": "3129de25b3451824b22984bb8d5c15514ff3fbeff200bd8cc678ce01a5a3f1ff"
+    },
+    {
+      "path": "/assets/quiz-C-Brlpdm.js",
+      "sha256": "7b1eb5ab1205ccde6a4bfd8824ae2bb21fecead58872c629eeb4125a894c36e7"
+    },
+    {
+      "path": "/assets/quiz-ChGAa421.css",
+      "sha256": "caf23fc982d6eccde323660cf809cfb7ad5ace8e2e2f8c6187e0b6ee13a21de8"
+    },
+    {
+      "path": "/assets/Quiz-DUYbV5_1.js",
+      "sha256": "efe70060f64140a72e7ed453808d06c169b8b61ee6ce47c1497fb8de2305807e"
+    },
+    {
+      "path": "/assets/QuizAdmin-DAS0Ml6F.js",
+      "sha256": "9c42a9aff36de9b3d157c316d0476ecb6b8519fa0d76e604ca1a3775c124a270"
+    },
+    {
+      "path": "/assets/QuizHost-3VpgGOfZ.js",
+      "sha256": "de706574111c6173b72846a73ee928d5fde60c071f236d854123ded581402eb8"
+    },
+    {
+      "path": "/assets/QuizPresentation-UVHiJMPz.js",
+      "sha256": "4c0592fe76f0fcfaaf1e0bef4869100e0592ce8bdb42f377c61e1a7e58cb048e"
+    },
+    {
+      "path": "/assets/radio-dc6vb8Iu.js",
+      "sha256": "fab263e60859dc767b814113657f80fff36ffd5deb30791b52fd9c445848e78d"
+    },
+    {
+      "path": "/assets/react-BVNqbF40.js",
+      "sha256": "ffc267103e7c1c4f6aee8d59dfbac804cc8ca717f0d0313c139da8164843005a"
+    },
+    {
+      "path": "/assets/ReportsSection-CK6iAkeZ.js",
+      "sha256": "115f3a1ef82de16a0763e89f3a2ccbff34deda236ab44d7258057f4ee9ec4ed3"
+    },
+    {
+      "path": "/assets/rolldown-runtime-8BhlS34s.js",
+      "sha256": "1cb5c6ead7e29370203f12e2d5cdf50ec1f02dd70ee2d050d909afbf2406f6b1"
+    },
+    {
+      "path": "/assets/roster-DQGKTreL.js",
+      "sha256": "1f178200b66d55686af4b2d76915a214b83b6e46f3dc77b52cb6bd4def208305"
+    },
+    {
+      "path": "/assets/SantaGreeting-2sr93-Jx.js",
+      "sha256": "f01fdea7846d760fa571ae76c217568e2d586d59c10357a7b047aad032fa7801"
+    },
+    {
+      "path": "/assets/SantaGreeting-2WFRsXaA.css",
+      "sha256": "d5442c7ec0f830a87ac37c9ee5fd18165dc48a0fd1c9b88d3b2e3a8313068126"
+    },
+    {
+      "path": "/assets/ScoresSection-5A33MmzM.js",
+      "sha256": "7c3eed0b75a172135be11d85558b44c5ec5b17546dd03c0f33c9b08672163c2c"
+    },
+    {
+      "path": "/assets/SearchPage-CTDF-nFB.js",
+      "sha256": "2b9f80dde7e123e872ed4c75d1b450c6b7272c59a3eb4ec292fe32a1556430f4"
+    },
+    {
+      "path": "/assets/secret-santa-experience-DuRqXPGs.css",
+      "sha256": "4c55327207c0a65264520b1e2560a66dc6edfe27641e929405192cacaf32d19f"
+    },
+    {
+      "path": "/assets/secret-santa-experience-DV0_Ifyf.js",
+      "sha256": "b32de4c06fece652a68a8ff18032019510fc823b58b15e7375e28f5f48e62633"
+    },
+    {
+      "path": "/assets/secretSanta-BAl3A6SF.js",
+      "sha256": "e1e3df162a38148f0a21a087aa7c58f6aba9f048f9fb08379ba10ad9f1b90c2d"
+    },
+    {
+      "path": "/assets/SecretSanta-DwSFOmFr.js",
+      "sha256": "cd6c560a5efcd185d3381b8470b5501d525739aca15a4573c50823d3c375770e"
+    },
+    {
+      "path": "/assets/SecretSantaAdmin-D9eqvj4x.css",
+      "sha256": "c33a4e70fd0493fd3db29069b6d4173591ad2bf79351801c03f8d92a8402bf86"
+    },
+    {
+      "path": "/assets/SecretSantaAdmin-Kt0YsLwz.js",
+      "sha256": "4e0119fd27c64bb22190af7d53de3bb81daf3eb0b6e44b197849a6368a6460e3"
+    },
+    {
+      "path": "/assets/send-CMBKyrk-.js",
+      "sha256": "e381d4970c035cbaeb757d661ea2c0c961b5e3c9d03e360c044990393764001e"
+    },
+    {
+      "path": "/assets/settings-2-CU2NyIM4.js",
+      "sha256": "4586af286dc34f0a6cf3450182c054e804ea9274939aa452ca6ed8ce8540b930"
+    },
+    {
+      "path": "/assets/shield-check-CLVg30K7.js",
+      "sha256": "46a210e359f48f8c076cd58c9ebc08d7aa76eb6cb0832af7903428c954390a47"
+    },
+    {
+      "path": "/assets/useAdminAccess-w04D1YRj.js",
+      "sha256": "7342c0f9e78e84ab0cb719f1d6538d49a249529d7d7b73487c22b74e43c678b6"
+    },
+    {
+      "path": "/assets/Wiki-CMAEXJ5R.js",
+      "sha256": "761b4ec419d1b32c1cf46934a8c66ae1c4a12f7b12e933df8361ae6ddf25550e"
+    }
+  ],
+  "allResourceHashesMatchBuild": true,
+  "mergeCommit": "6f97d8cfd231b22772c1ef9c0dcb13354ee249f5",
+  "releaseTime": "2026-12-14T14:33:37.608Z",
+  "render": {
+    "service": "srv-dc05vvuc6qcc73b7l8jg",
+    "commit": "2004f1d7765b3351ff9c47ac5f7e17a9baf987aa",
+    "deploy": "dep-dce7ahgn74is73fd4umg",
+    "plan": "Free",
+    "previousCommit": "2004f1d7765b3351ff9c47ac5f7e17a9baf987aa",
+    "previousDeploy": "dep-dce7ahgn74is73fd4umg",
+    "health": {
+      "ok": true,
+      "version": 1,
+      "modes": [
+        "arena",
+        "deduction"
+      ],
+      "workshopVersion": 7,
+      "signalEffectsVersion": 1,
+      "verdictRevealVersion": 1,
+      "reportSceneVersion": 1,
+      "supportMotionVersion": 1,
+      "meetingMessagesVersion": 1,
+      "scenarioTasksVersion": 1,
+      "specialRolesVersion": 1,
+      "groupsVersion": 1,
+      "pursuitVersion": 1,
+      "cameraConsoleVersion": 1,
+      "characterChoiceVersion": 1,
+      "roomCodeVersion": 2
+    }
+  },
+  "rulesetUnchanged": "projects/geovictoria-intranet-peru/rulesets/2aebd2df-bdba-4d65-b4fe-60b2763d9b55",
+  "rollbackHostingCommand": "firebase hosting:clone geovictoria-intranet-peru@386215eeb629c993 geovictoria-intranet-peru:live --project geovictoria-intranet-peru --non-interactive"
+}
