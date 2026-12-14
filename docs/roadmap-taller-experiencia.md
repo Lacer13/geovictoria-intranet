@@ -8,7 +8,7 @@ Publicado por solicitud del usuario: [instrumentos manipulables de Faro y Comuni
 
 Después de esta entrega quedan como siguientes prioridades propuestas el tutorial breve que reúna las ayudas existentes y un piloto humano de cuatro a ocho personas, seguido de validación de grupos de quince en dispositivos reales. No se consideran completados por las pruebas automáticas ni por la emulación del navegador.
 
-Nueva tanda solicitada al comparar con Among Us: [actuación de los doce guardianes y guía contextual de la partida](taller-actuacion-guia-2026-12-14.md), comprobada localmente y en proceso de publicación. La guía no identifica roles ajenos y trabajar/simular conserva la misma apariencia. Los siguientes estudios de arte y presentación final se separan de este incremento.
+Nueva tanda solicitada al comparar con Among Us: [actuación de los doce guardianes y guía contextual de la partida](taller-actuacion-guia-2026-12-14.md), publicada mediante el PR #50 con 314 pruebas y GitHub Actions aprobados. La guía no identifica roles ajenos y trabajar/simular conserva la misma apariencia. Los siguientes estudios de arte y presentación final se separan de este incremento.
 
 ## Historial del roadmap
 

@@ -1,6 +1,6 @@
 # Actuación de guardianes y guía de la partida
 
-Estado: comprobado localmente; publicación en curso. El usuario pidió revisar Among Us y mejorar animaciones y experiencia conservando los personajes del taller.
+Estado: publicado el 14 de diciembre de 2026 mediante el PR #50. El usuario pidió revisar Among Us y mejorar animaciones y experiencia conservando los personajes del taller.
 
 ## Referencia y decisiones
 
@@ -31,6 +31,12 @@ La revisión detectó que el adaptador de bots no enviaba modo, cantidad de infi
 Navegador: movimiento y detención de TecnoIA; trabajo con arte neutral e indicador; guía de práctica, retorno de foco y controles; Clásico con ocho participantes, dos infiltrados y habilidades opcionales; Persecución con tecla Q. La guía desapareció al comenzar una reunión. A 360 × 740 se midieron documento de 360 y panel de 330,4 sin desbordamiento horizontal; contraste del cierre corregido. Sin errores ni advertencias de consola. Rondas locales de prueba cerradas y tamaño del navegador restablecido. No se declara piloto en teléfonos físicos ni medición de FPS.
 
 Entrega del cliente, compatible con el servidor vigente. Sin cambios de reglas, geometría, tiempos, velocidad, sonidos, dependencias o planes.
+
+## Publicación
+
+[PR #50](https://github.com/Lacer13/geovictoria-intranet/pull/50), integración `77fd2a5ac60231ba0360feb5af66e4bb90a153e6`, con árbol idéntico al candidato revisado. GitHub Actions del PR (49316539921) y main (49317057168) aprobados. Hosting `877cd6d75d085044` promovido por ID inmutable al [juego principal](https://geovictoria-intranet-peru.web.app/juego#deduccion).
+
+Los 66 recursos comprobados coinciden con la compilación; salud del servidor y capacidades correctas, reglas sin cambios. En producción se comprobó reposo, desplazamiento, apertura de la guía, controles, cierre con Escape y salida de práctica. Sin errores ni advertencias de consola. Se cerró la pestaña temporal de comprobación. El [registro de producción](releases/taller-actuacion-guia-production-2026-12-14.json) conserva hashes, versiones y referencia para revertir Hosting.
 
 ## Siguiente revisión propuesta
 
