@@ -8,6 +8,8 @@ Publicado por solicitud del usuario: [instrumentos manipulables de Faro y Comuni
 
 Después de esta entrega quedan como siguientes prioridades propuestas el tutorial breve que reúna las ayudas existentes y un piloto humano de cuatro a ocho personas, seguido de validación de grupos de quince en dispositivos reales. No se consideran completados por las pruebas automáticas ni por la emulación del navegador.
 
+Nueva tanda solicitada al comparar con Among Us: [actuación de los doce guardianes y guía contextual de la partida](taller-actuacion-guia-2026-12-14.md), comprobada localmente y en proceso de publicación. La guía no identifica roles ajenos y trabajar/simular conserva la misma apariencia. Los siguientes estudios de arte y presentación final se separan de este incremento.
+
 ## Historial del roadmap
 
 El taller debe sentirse como un lugar que se pueda reconocer, explorar y aprender a jugar. Por indicación del usuario, Among Us es la referencia de experiencia: recorrer salas conectadas, realizar tareas, observar lo que ocurre cerca y discutir con información incompleta. La prioridad es poder probar a solas ese recorrido con visión limitada alrededor del personaje. La dirección visual será una vista desde arriba con volumen, iluminación suave y objetos propios del taller, usando los guardianes actuales.

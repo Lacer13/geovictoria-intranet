@@ -161,7 +161,7 @@ test("all twelve workshop guardians resolve movement, work and reaction frames; 
     const id = ["tecnoia","ordenia","balance","conectia","norte","cierreia","festivia","aliania","prisma","armonia","radaria","agilia"][member.id];
     const atlas = ["tecnoia","conectia","cierreia"].includes(id) ? JSON.parse(await fs.readFile(`public/characters/${id}/sprites-v2.json`,"utf8")) : null;
     const frames = [];
-    for (const motion of [{pose:"idle",seconds:.3},{pose:"moving",seconds:.3},{pose:"power",seconds:.3},{pose:"damage",seconds:.2},{pose:"defeat",seconds:.5}]) {
+    for (const motion of [{pose:"idle",seconds:.3},{pose:"moving",seconds:.3},{pose:"working",seconds:.3},{pose:"power",seconds:.3},{pose:"damage",seconds:.2},{pose:"defeat",seconds:.5}]) {
       const frame = guardianFrame(id,motion,atlas); frames.push(frame);
       assert.ok(frame.x >= 0 && frame.y >= 0 && frame.x+frame.w <= frame.sheetWidth && frame.y+frame.h <= frame.sheetHeight);
       const reduced = guardianFrame(id,motion,atlas,true);
@@ -170,7 +170,7 @@ test("all twelve workshop guardians resolve movement, work and reaction frames; 
     assert.notDeepEqual(frames[0],frames[1]);
   }
   assert.equal(guardianMotion({id:1,moving:true}).pose,"moving");
-  assert.equal(guardianMotion({id:1,working:true}).pose,"power");
+  assert.equal(guardianMotion({id:1,working:true}).pose,"working");
   assert.equal(guardianMotion({id:1},[{target:1,age:.1}]).pose,"damage");
   assert.equal(guardianMotion({id:1},[{target:1,age:.5}]).pose,"defeat");
 });
@@ -179,7 +179,7 @@ test("working animations do not distinguish real tasks from an infiltrator's coa
   const g = createDeduction(roster(4),0,"boreal"); advance(g,5.05);
   const map=getWorkshopMap("boreal");
   for (const id of [0,1]) { const station=map.stations.find(s=>s.id===g.players[id].tasks[0].id); Object.assign(g.players[id],{x:station.x,y:station.y}); assert.equal(act(g,id,{kind:"task"}),true); }
-  for (const id of [0,1]) { const self=deductionView(g,id).players.find(p=>p.id===id); assert.equal(self.working,true); assert.equal(guardianMotion(self).pose,"power"); }
+  for (const id of [0,1]) { const self=deductionView(g,id).players.find(p=>p.id===id); assert.equal(self.working,true); assert.equal(guardianMotion(self).pose,"working"); }
 });
 
 test("the consultation plan exposes only the viewer's position and tasks across all maps", () => {

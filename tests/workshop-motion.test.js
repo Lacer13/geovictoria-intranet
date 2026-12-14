@@ -4,9 +4,61 @@ import { createWorkshopMotion, moveVisualPoint, workshopInput } from "../src/gam
 import { createPractice, practiceView, stepPractice } from "../src/game/deduction/practice.js";
 import { canStandOnMap, getWorkshopMap, WORKSHOP_MAPS } from "../src/game/deduction/maps.js";
 import { connectArena } from "../src/game/arenaConnection.js";
+import { createGuardianPerformance } from "../src/game/deduction/guardianPerformance.js";
+import { guardianFrame, guardianMotion } from "../src/game/deduction/guardianMotion.js";
+import { matchGuideFacts } from "../src/game/deduction/matchGuide.js";
+import { connectWorkshopBots } from "../src/game/deduction/botConnection.js";
 
 const right = { x:1,y:0 }, still = { x:0,y:0 };
 const snapshot = () => practiceView(createPractice({ mapId:"boreal" }));
+
+test("bot snapshots carry public room configuration for the guide, including after restart",()=>{
+  for(const options of [{count:4,mode:"classic",infiltrators:1,specialRoles:false},{count:8,mode:"classic",infiltrators:2,specialRoles:true},{count:4,mode:"pursuit",infiltrators:1,specialRoles:false}]){
+    const messages=[],client=connectWorkshopBots(options,m=>messages.push(m),{now:()=>0,every:()=>1,clear:()=>{},hidden:()=>false});
+    try{client.startInputs(()=>({x:0,y:0}));client.send({t:"reset"});
+      for(const m of messages){assert.equal(m.mode,options.mode);assert.equal(m.specialRoles,options.specialRoles);assert.equal(m.infiltrators,options.infiltrators);assert.ok(m.players.every(p=>!("role"in p)&&!("tasks"in p)));assert.equal(matchGuideFacts(m).mode,options.mode==="pursuit"?"Persecución":"Clásico");}
+      assert.equal(messages.length,2);
+    }finally{client.close();}
+  }
+});
+
+test("cosmetic gait keeps its clock through repeated snapshots, freezes during suspension and never changes positions",()=>{
+  const model=createGuardianPerformance(3),player={id:1,moving:true,x:123,y:456},copy=structuredClone(player);
+  for(let now=0;now<=1000;now+=20){const acting=model.sample(now,guardianMotion(player,[],now/1000));assert.ok(Number.isFinite(acting.shadow));assert.ok(acting.shadow>.9&&acting.shadow<=1.02);assert.ok(!acting.transform.includes("NaN"));if(now===1000)assert.ok(acting.seconds>.99&&acting.seconds<1.01);}
+  const frozen=model.sample(1020,guardianMotion(player),{animate:false});
+  assert.deepEqual(model.sample(5020,guardianMotion(player),{animate:false}),frozen);
+  const resumed=model.sample(5040,guardianMotion(player));assert.ok(Math.abs(resumed.seconds-frozen.seconds-.02)<1e-8);
+  assert.deepEqual(player,copy);
+  const stopped=model.sample(5060,{pose:"idle",seconds:99});for(let now=5080;now<=6060;now+=20)model.sample(now,{pose:"idle",seconds:now});
+  assert.notEqual(stopped.transform,model.sample(6080,{pose:"idle",seconds:0}).transform);
+});
+
+test("working uses neutral art for real tasks and coartadas; hit and activation reactions keep priority",()=>{
+  const work=guardianMotion({id:1,working:true},[],.3);assert.equal(work.pose,"working");
+  assert.deepEqual(guardianFrame("ordenia",work),guardianFrame("ordenia",{pose:"idle",seconds:.3}));
+  assert.equal(guardianMotion({id:1,working:true},[{actor:1,age:.2}]).pose,"power");
+  assert.equal(guardianMotion({id:1,working:true},[{target:1,age:.2}]).pose,"damage");
+  for(let personality=0;personality<12;personality++){
+    const model=createGuardianPerformance(personality);
+    for(const pose of ["idle","moving","working","power","damage","defeat"]){
+      const neutral=model.sample(1000,{pose,seconds:.2},{reduced:true});
+      assert.deepEqual(model.sample(9000,{pose,seconds:9},{reduced:true}),neutral);
+      assert.equal(neutral.transform,"translate(0 0)");assert.equal(neutral.shadow,1);
+    }
+  }
+});
+
+test("match guide only reads public room settings and explains the selected mode without disclosing identities",()=>{
+  const classic=matchGuideFacts({mapId:"aurora",infiltrators:2,specialRoles:true});
+  assert.equal(classic.roles.length,4);assert.equal(classic.roles[1].name,"2 infiltrados");
+  const privateState={mapId:"aurora",infiltrators:2,specialRoles:true,self:{role:"infiltrator",tasks:["secret"]},players:[{name:"Private",role:"infiltrator",x:123,y:456}]};
+  assert.deepEqual(matchGuideFacts(privateState),classic);
+  const pursuit=matchGuideFacts({mode:"pursuit",specialRoles:true,infiltrators:2});
+  assert.equal(pursuit.roles.length,2);assert.equal(pursuit.controls.some(c=>["G","R","M","Q / F","H"].includes(c.key)),false);
+  assert.equal(pursuit.controls.some(c=>c.key==="Q"),true);
+  assert.match(pursuit.guardianGoal,/ocho minutos/);
+  const practice=matchGuideFacts({},true);assert.equal(practice.rivalGoal,null);assert.equal(practice.roles.length,0);assert.match(practice.guardianGoal,/sin límite/);
+});
 const online = (model, game, now, ackSeq=-1, extra={}) => model.receive(game,{ round:"a",ackSeq,enabled:true,practice:false,...extra },now);
 
 test("movement responds before the next 100 ms snapshot and never changes authoritative coordinates", () => {
