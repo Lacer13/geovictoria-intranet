@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { completedWires, dropTarget, dragPoint, WIRE_ORDER } from "../src/game/deduction/taskManipulation.js";
+import { completedWires, dropTarget, dragPoint, WIRE_ORDER, beaconDirection } from "../src/game/deduction/taskManipulation.js";
 import { beginChallenge, advanceChallenge, challengeView } from "../src/game/deduction/taskChallenges.js";
 import { createDeduction, deductionAction, deductionView, stepDeduction, REPORT_INTRO_SECONDS } from "../src/game/deduction/rules.js";
 import { botDecision, createBotBrain } from "../src/game/deduction/bots.js";
@@ -9,6 +9,33 @@ import WebSocket from "ws";
 import { createArenaServer } from "../server/arena.mjs";
 
 const players=Array.from({length:4},(_,id)=>({id,name:`Persona ${id}`,character:["tecnoia","ordenia","conectia","norte"][id]}));
+
+test("beacon dragging matches labelled clockwise directions after moving and resizing the dial",()=>{
+  for(const rect of [{left:0,top:0,width:300,height:300},{left:37,top:250,width:230,height:230},{left:120,top:40,width:200,height:160}]){
+    for(let n=0;n<8;n++){
+      const angle=n*Math.PI/4,point={x:rect.left+rect.width*(.5+.38*Math.sin(angle)),y:rect.top+rect.height*(.5-.38*Math.cos(angle))};
+      assert.equal(beaconDirection(point,rect),n);
+    }
+    assert.equal(beaconDirection({x:rect.left+rect.width/2,y:rect.top+rect.height/2},rect),null,"touching the hub does not jump north");
+    assert.equal(beaconDirection({x:NaN,y:0},rect),null);
+    assert.equal(beaconDirection({x:0,y:0},{...rect,width:0}),null);
+  }
+});
+
+test("radio and beacon retain authoritative three-step validation for every seed and map",()=>{
+  for(const mapId of ["boreal","aurora","nebula"])for(const id of ["antena","faro"])for(let seed=0;seed<4;seed++){
+    const station=getWorkshopMap(mapId).stations.find(s=>s.id===id),c=beginChallenge(station,{id:seed},0);
+    assert.equal(c.total,3);
+    for(let n=0;n<3;n++){
+      const v=challengeView(c),answer={attempt:v.attempt,step:v.step,value:v.target};
+      assert.ok(Number.isInteger(v.target)&&v.target>=0&&v.target<=(id==="antena"?10:7));
+      assert.equal(advanceChallenge(c,{...answer,value:-1},n+1),true);assert.equal(c.step,n);
+      assert.equal(advanceChallenge(c,{...answer,attempt:"expired"},n+1.2),false);
+      assert.equal(advanceChallenge(c,answer,n+1.3),true);assert.equal(c.step,n+1);
+      assert.equal(advanceChallenge(c,answer,n+1.5),false,"repeat confirmation cannot advance another step");
+    }
+  }
+});
 function reported(){const g=createDeduction(players,0,"boreal"),map=getWorkshopMap("boreal");g.phase="playing";g.time=30;g.playTime=25;g.players[2].alive=false;Object.assign(g.players[1],{x:map.stations[0].x,y:map.stations[0].y});g.bodies=[{id:2,x:g.players[1].x,y:g.players[1].y}];assert.equal(deductionAction(g,1,{kind:"report"}),true);return g;}
 function advance(g,seconds){for(let remaining=seconds;remaining>1e-8;remaining-=.05)stepDeduction(g,{},Math.min(.05,remaining));}
 

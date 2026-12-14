@@ -1,5 +1,15 @@
 # Roadmap del mapa y la experiencia de Sabotaje en el taller
 
+## Estado vigente · 14 de diciembre de 2026
+
+Las secciones siguientes conservan el historial de cada entrega; sus pendientes antiguos se sustituyen por los registros posteriores. La [serie de evolución](taller-evolucion-2026-12-11.md) está publicada: pistas en reuniones, misiones por escenario, roles opcionales, hasta 15 participantes y Persecución (PR #43–47). También están publicadas las [cámaras en los tres mapas clásicos y elección visible de personajes](taller-camaras-personajes-2026-12-11.md), PR #48.
+
+En curso por solicitud del usuario: [instrumentos manipulables de Faro y Comunicaciones y mobiliario/ambiente propio por mapa](taller-misiones-ambiente-2026-12-14.md). Se conservan los controles de movimiento reducido. Ritmo configurable y sonidos siguen excluidos por indicación del usuario.
+
+Después de esta entrega quedan como siguientes prioridades propuestas el tutorial breve que reúna las ayudas existentes y un piloto humano de cuatro a ocho personas, seguido de validación de grupos de quince en dispositivos reales. No se consideran completados por las pruebas automáticas ni por la emulación del navegador.
+
+## Historial del roadmap
+
 El taller debe sentirse como un lugar que se pueda reconocer, explorar y aprender a jugar. Por indicación del usuario, Among Us es la referencia de experiencia: recorrer salas conectadas, realizar tareas, observar lo que ocurre cerca y discutir con información incompleta. La prioridad es poder probar a solas ese recorrido con visión limitada alrededor del personaje. La dirección visual será una vista desde arriba con volumen, iluminación suave y objetos propios del taller, usando los guardianes actuales.
 
 Este roadmap amplía la modalidad publicada del [taller](sabotaje-en-el-taller.md). La versión publicada incorpora práctica, tres escenarios grandes, bloqueo de visión por paredes y seis familias de misiones interactivas. La entrega del 1 de diciembre añade orientación y una primera tanda de arte temático. El [análisis de Among Us](analisis-among-us-taller.md) explica las decisiones y las mejoras que faltan. Estado actualizado al 1 de diciembre de 2026.

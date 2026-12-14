@@ -7,3 +7,14 @@ export function dropTarget(point,targets){
   return targets.find(t=>point.x>=t.left&&point.x<=t.right&&point.y>=t.top&&point.y<=t.bottom)?.value??null;
 }
 export function dragPoint(point,rect){return {x:Math.max(0,Math.min(100,(point.x-rect.left)/Math.max(1,rect.width)*100)),y:Math.max(0,Math.min(224,(point.y-rect.top)/Math.max(1,rect.height)*224))};}
+
+// Eight clockwise directions, starting north. Ignore the hub and invalid geometry.
+export function beaconDirection(point,rect){
+  if(![point.x,point.y,rect.left,rect.top,rect.width,rect.height].every(Number.isFinite)||rect.width<=0||rect.height<=0)return null;
+  const x=(point.x-rect.left)/rect.width-.5,y=(point.y-rect.top)/rect.height-.5;
+  if(Math.hypot(x,y)<.12)return null;
+  return (Math.round(Math.atan2(x,-y)*4/Math.PI)+8)%8;
+}
+export function signalWave(level){
+  return Array.from({length:81},(_,i)=>`${i*4},${54-Math.sin(i/80*Math.PI*(2+level/2))*25}`).join(" ");
+}

@@ -8,6 +8,7 @@ export const WorkshopStationArt = memo(function WorkshopStationArt({ id, w, h, t
     <rect y="6" width={w} height={h-6} rx="6" fill="#17313b"/>
     <rect width={w} height={h-9} rx="6" fill={top} stroke={trim} strokeWidth="2"/>
     <path d={`M5 ${h-12}H${w-5}M8 ${h-7}v7M${w-8} ${h-7}v7`} stroke="#263c3b" strokeWidth="3"/>
+    {theme==="boreal"?<g stroke="#e5c389" strokeWidth="1" opacity=".6"><path d={`M5 ${h-6}h20m6 0h7m42 0h22`}/><circle cx="73" cy={h-6} r="2"/></g>:theme==="aurora"?<path d={`M6 ${h-6}h18l4-3h24l4 3h46`} stroke="#badce8" strokeWidth="1.5" fill="none"/>:<path d={`M7 ${h-6}h94m-85-2v4m20-4v4m20-4v4m20-4v4m20-4v4`} stroke="#c5d6a2" strokeWidth="1.2"/>}
     {id==="luces"&&<>
       <rect x="9" y="6" width="64" height="35" rx="4" fill="#29454a" stroke="#b8d0c5"/>
       {[0,1,2].map(i=><g key={i} transform={`translate(${21+i*20},14)`}><circle className="workshop-ambient-motion ambient-star" r="5" fill={["#f4cb81","#b6debc","#a9cfee"][i]}/><path d="M0 9v11" stroke="#142d38" strokeWidth="7"/><path d="M-4 12h8" stroke="#edf0d4" strokeWidth="4"/></g>)}
@@ -44,7 +45,7 @@ export const WorkshopStationArt = memo(function WorkshopStationArt({ id, w, h, t
       <ellipse cx="48" cy="42" rx="25" ry="5" fill="#203f47"/><path d="M30 40L35 17H58L65 40Z" fill="#c6d3c3" stroke="#63888b" strokeWidth="2"/>
       <path d="M37 39L40 19H48L47 40Z" fill="#849d99"/>
       <rect x="30" y="7" width="34" height="14" rx="3" fill="#254e59" stroke="#d6dec4" strokeWidth="2"/><path d="M27 7L47 1L68 7Z" fill="#658588"/>
-      <rect x="38" y="10" width="17" height="8" rx="2" fill="#f1d697"/><path d="M74 9l22 7l-22 7" fill="#f2d59a" fillOpacity=".2"/>
+      <rect x="38" y="10" width="17" height="8" rx="2" fill="#f1d697"/><g className="workshop-ambient-motion ambient-beacon"><path d="M69 10L101 5V25L69 19Z" fill="#f2d59a" fillOpacity=".22"/><path d="M73 14H96" stroke="#f5dfa3" strokeOpacity=".4"/></g>
       <circle cx="86" cy="36" r="8" fill="#2f5357" stroke="#c6d7bf"/><path d="M86 36l5-3" stroke="#f2d59a" strokeWidth="2"/>
     </>}
     {id==="archivo"&&theme!=="boreal"&&theme!=="aurora"&&theme!=="nebula"&&<>
